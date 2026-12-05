@@ -1,0 +1,953 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1560" width="2560" height="1560" style="background:#F8FAFC;">
+  <defs>
+    <!-- Background Dot Grid Pattern -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#CBD5E1" opacity="0.6"/>
+    </pattern>
+
+    <!-- Card Drop Shadows -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="objectBoundingBox">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.04"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.03"/>
+    </filter>
+
+    <filter id="accent-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0D9488" flood-opacity="0.12"/>
+    </filter>
+
+    <!-- Marker Arrows -->
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+
+    <!-- Linear Gradients -->
+    <linearGradient id="grad-teal-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <linearGradient id="grad-blue-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="grad-indigo-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <linearGradient id="grad-amber-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="grad-emerald-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Layer -->
+  <rect width="2560" height="1560" fill="#F8FAFC"/>
+  <rect width="2560" height="1560" fill="url(#dot-grid)"/>
+
+  <!-- ========================================== -->
+  <!-- 1. TOP HEADER & METRIC COCKPIT              -->
+  <!-- ========================================== -->
+  <g transform="translate(48, 36)">
+    <!-- Main Header Card -->
+    <rect width="2464" height="108" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Title & Subtitle -->
+    <text x="32" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="25" font-weight="800" fill="#0F172A" letter-spacing="-0.02em">
+      FocusFlow SOBEL 智能边缘吸附算法全景架构与执行流水线 (Phase 0 ~ Phase 1.8 工业级全套件)
+    </text>
+    
+    <rect x="1135" y="24" width="210" height="26" rx="13" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+    <text x="1240" y="41" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="12" font-weight="700" fill="#0D9488">
+      SPEC-INTERNAL-10 / KB-002
+    </text>
+
+    <text x="32" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#475569">
+      空间可分离各向异性形态学闭运算 · 微分切点双模态圆角拟合 · 正交长程微梯度投影积分 · 纯前端 TypedArray 零外部权重毫秒级吸附引擎
+    </text>
+
+    <!-- Cockpit Metric Pills -->
+    <g transform="translate(1620, 20)">
+      <!-- Pill 1 -->
+      <g transform="translate(0, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#2563EB">&lt; 2.5 ms</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">全流程端到端执行延迟</text>
+      </g>
+      <!-- Pill 2 -->
+      <g transform="translate(206, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#0D9488">&lt; 450 KB</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">TypedArray 堆显存占用</text>
+      </g>
+      <!-- Pill 3 -->
+      <g transform="translate(412, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#059669">20 / 20 PASS</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">工业级 E2E 用例通过率</text>
+      </g>
+      <!-- Pill 4 -->
+      <g transform="translate(618, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#4F46E5">0 KB</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">网络外部模型依赖</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2. LAYER 1: 交互触发与多模态输入分发 (Left Column, x=48)      -->
+  <!-- ========================================================= -->
+  <g transform="translate(48, 168)">
+    <rect width="400" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 384 0 Q 400 0 400 16 L 400 64 L 0 64 Z" fill="#EFF6FF"/>
+    <circle cx="36" cy="32" r="14" fill="#2563EB"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">1</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#1E3A8A">交互触发与输入分发层</text>
+
+    <!-- Sub-blocks -->
+    <!-- 1.1 Click to snap -->
+    <g transform="translate(20, 84)">
+      <rect width="360" height="236" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🎯 单击吸附 (Alt + Click)</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        用户按住 Alt 键在画布任意图元内部点击：
+      </text>
+      
+      <!-- Mini diagram: Click Point on Card -->
+      <g transform="translate(20, 68)">
+        <rect width="320" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <rect x="20" y="16" width="280" height="52" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+        <text x="36" y="46" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#38BDF8">OrderService 120k QPS 🐘</text>
+        <circle cx="170" cy="42" r="7" fill="#EF4444" opacity="0.8"/>
+        <circle cx="170" cy="42" r="2" fill="#FFFFFF"/>
+        <line x1="170" y1="28" x2="170" y2="56" stroke="#EF4444" stroke-width="1.5"/>
+        <line x1="156" y1="42" x2="184" y2="42" stroke="#EF4444" stroke-width="1.5"/>
+        <text x="184" y="28" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#EF4444">(clickX, clickY)</text>
+      </g>
+
+      <rect x="18" y="172" width="324" height="46" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+      <text x="28" y="192" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#1E40AF">ROI = [x - W/2, y - H/2, W_roi, H_roi]</text>
+      <text x="28" y="208" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#3B82F6">局部自适应视窗裁切 (最大 2600×1800px)</text>
+    </g>
+
+    <!-- 1.2 Bubble Hierarchy -->
+    <g transform="translate(20, 336)">
+      <rect width="360" height="210" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🫧 多层级冒泡穿透 (Levels)</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        800ms 内连击或 Option+Shift 强制穿透：
+      </text>
+
+      <!-- Mini diagram: Nested Boxes -->
+      <g transform="translate(20, 66)">
+        <rect width="320" height="84" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="10" y="18" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">Level 1: VPC Container (Parent)</text>
+        <rect x="30" y="26" width="260" height="46" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1"/>
+        <text x="40" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0F172A">Level 0: Microservice Leaf Card</text>
+        <path d="M 160 52 L 160 18" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+        <text x="170" y="36" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#4F46E5">Bubbling</text>
+      </g>
+
+      <rect x="18" y="162" width="324" height="34" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+      <text x="28" y="183" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#4338CA">extractParentContainer: N 层尾递归冒泡</text>
+    </g>
+
+    <!-- 1.3 Rubberband Drag-to-Snap -->
+    <g transform="translate(20, 562)">
+      <rect width="360" height="236" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🧲 粗框框选磁吸 (Rubberband)</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        拉出粗糙选框松手瞬间，四边毫秒级自动回弹贴合：
+      </text>
+
+      <!-- Mini diagram: Rubberband to snapped -->
+      <g transform="translate(20, 68)">
+        <rect width="320" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <!-- Real Box -->
+        <rect x="50" y="14" width="220" height="60" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+        <text x="90" y="48" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0F766E">目标真实图元轮廓</text>
+        <!-- Raw Dragged Box -->
+        <rect x="34" y="6" width="250" height="76" rx="4" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Inward Snap arrows -->
+        <path d="M 34 44 L 48 44" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <path d="M 284 44 L 272 44" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <text x="6" y="20" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#EF4444">粗框</text>
+      </g>
+
+      <rect x="18" y="172" width="324" height="46" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+      <text x="28" y="192" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#1E40AF">snapBoxBounds: 容差 ±24~48px 寻峰</text>
+      <text x="28" y="208" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#3B82F6">中心 25% 核心底色聚类 + 双侧不对称鉴别</text>
+    </g>
+
+    <!-- 1.4 Three Tier Architecture Card -->
+    <g transform="translate(20, 814)">
+      <rect width="360" height="496" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="36" rx="12" fill="#F1F5F9"/>
+      <text x="18" y="24" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#334155">
+        🏛️ 三阶段严格互补分层架构 (3-Tier)
+      </text>
+
+      <!-- Tier 1 -->
+      <g transform="translate(16, 50)">
+        <rect width="328" height="116" rx="8" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#0F766E">主引擎：阶段 1 ~ 1.8 形态学加固套件</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0D9488">延迟: &lt; 2.5ms | 内存: &lt; 450KB 缓冲区</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+          三同心环聚类 + 动态漂移泛洪 + 各向异性闭运算 + 5 大加固特性。
+        </text>
+        <text x="12" y="80" font-family="-apple-system, sans-serif" font-size="11" fill="#059669" font-weight="600">
+          ✓ 覆盖 100% 工业级实心/渐变/虚线/圆角卡片
+        </text>
+        <rect x="238" y="86" width="80" height="20" rx="4" fill="#0D9488"/>
+        <text x="278" y="100" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#FFFFFF">生产主干</text>
+      </g>
+
+      <!-- Fallback Arrow -->
+      <path d="M 180 170 L 180 196" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrow-amber)"/>
+      <text x="190" y="186" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#D97706">未过守卫/平滑降级</text>
+
+      <!-- Tier 0 -->
+      <g transform="translate(16, 204)">
+        <rect width="328" height="106" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#92400E">保底引擎：阶段 0 自适应平行射线雷达</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#D97706">延迟: &lt; 0.8ms | 内存: 0 KB 堆内存</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#78350F">
+          4 向多路平行射线雷达 + 几何门禁 + 亚像素精修。
+        </text>
+        <text x="12" y="80" font-family="-apple-system, sans-serif" font-size="11" fill="#B45309" font-weight="600">
+          ✓ 纯色实心卡片、简单线框、强对比边缘保底
+        </text>
+        <rect x="238" y="78" width="80" height="20" rx="4" fill="#D97706"/>
+        <text x="278" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#FFFFFF">救生绳兜底</text>
+      </g>
+
+      <!-- Tier 2 Future -->
+      <g transform="translate(16, 334)">
+        <rect width="328" height="126" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#475569">规划中：阶段 2 MobileSAM WebGPU 模型</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#64748B">延迟: 50~150ms | 显存: ~30 MB (ONNX)</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#64748B">
+          端侧小模型分割，专为圆柱体、菱形、手绘云团等异形拓扑预留。
+        </text>
+        <text x="12" y="80" font-family="-apple-system, sans-serif" font-size="10.5" fill="#EF4444" font-weight="600">
+          ⚠️ 架构铁律：常规矩形卡片严格禁止降级调用大模型！
+        </text>
+        <rect x="238" y="96" width="80" height="20" rx="4" fill="#64748B"/>
+        <text x="278" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">远期储备</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 1 to Layer 2 -->
+  <path d="M 448 360 L 496 360" stroke="#0D9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 3. LAYER 2: 阶段 1.6 工业级形态学闭运算引擎核心 (Center-Left, x=508)      -->
+  <!-- ===================================================================== -->
+  <g transform="translate(508, 168)">
+    <rect width="780" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 764 0 Q 780 0 780 16 L 780 64 L 0 64 Z" fill="#F0FDFA"/>
+    <circle cx="36" cy="32" r="14" fill="#0D9488"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">2</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0F766E">
+      阶段 1.6 工业级形态学闭运算引擎核心算子 (Phase 1.6 Core Pipeline)
+    </text>
+    <rect x="620" y="20" width="140" height="24" rx="6" fill="#CCFBF1"/>
+    <text x="690" y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F766E">单次耗时 &lt; 2.0ms</text>
+
+    <!-- 2.1 Compact 3-Ring Background Profiler -->
+    <g transform="translate(24, 84)">
+      <rect width="732" height="276" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ① 紧凑三同心环平坦度加权底色采样器 (Compact 3-Ring Profiler)
+      </text>
+
+      <!-- Sub text & math -->
+      <text x="20" y="50" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">
+        传统单点采样极易正中粗体字或 Emoji 杂色块。围绕点击点布设紧凑 4 环（33 采样点），结合局部 Sobel 梯度平坦度逆权值加权聚类：
+      </text>
+
+      <!-- Visual Diagram: Concentric Rings with weighted dots -->
+      <g transform="translate(30, 68)">
+        <!-- Canvas representation -->
+        <rect width="260" height="180" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="20" font-family="ui-monospace, monospace" font-size="10" fill="#64748B">33-Point Radar Ring Grid</text>
+
+        <!-- Center Cross -->
+        <g transform="translate(130, 100)">
+          <!-- Rings -->
+          <circle cx="0" cy="0" r="16" fill="none" stroke="#99F6E4" stroke-width="1.2" stroke-dasharray="2 2"/>
+          <circle cx="0" cy="0" r="38" fill="none" stroke="#5EEAD4" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="0" cy="0" r="64" fill="none" stroke="#2DD4BF" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+          <!-- Ring Labels -->
+          <text x="18" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r1=8px</text>
+          <text x="40" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r2=16px</text>
+          <text x="66" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r3=24px</text>
+
+          <!-- Center Click Dot -->
+          <circle cx="0" cy="0" r="4" fill="#EF4444"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#EF4444" stroke-width="1.2"/>
+          <line x1="0" y1="-8" x2="0" y2="8" stroke="#EF4444" stroke-width="1.2"/>
+
+          <!-- Dots on Ring 1 (8 dots) -->
+          <circle cx="16" cy="0" r="2.5" fill="#0D9488"/><circle cx="-16" cy="0" r="2.5" fill="#0D9488"/>
+          <circle cx="0" cy="16" r="2.5" fill="#0D9488"/><circle cx="0" cy="-16" r="2.5" fill="#0D9488"/>
+          <circle cx="11.3" cy="11.3" r="2.5" fill="#0D9488"/><circle cx="-11.3" cy="11.3" r="2.5" fill="#0D9488"/>
+          <circle cx="11.3" cy="-11.3" r="2.5" fill="#0D9488"/><circle cx="-11.3" cy="-11.3" r="2.5" fill="#0D9488"/>
+
+          <!-- Dots on Ring 2 (12 dots sample) -->
+          <circle cx="38" cy="0" r="3" fill="#0D9488"/><circle cx="-38" cy="0" r="3" fill="#0D9488"/>
+          <circle cx="0" cy="38" r="3" fill="#0D9488"/><circle cx="0" cy="-38" r="3" fill="#0D9488"/>
+          <circle cx="27" cy="27" r="3" fill="#0D9488"/><circle cx="-27" cy="27" r="3" fill="#0D9488"/>
+          <circle cx="27" cy="-27" r="3" fill="#0D9488"/><circle cx="-27" cy="-27" r="3" fill="#0D9488"/>
+          
+          <!-- Dots on Ring 3 (12 dots sample) -->
+          <circle cx="64" cy="0" r="3.5" fill="#0D9488"/><circle cx="-64" cy="0" r="3.5" fill="#0D9488"/>
+          <circle cx="0" cy="64" r="3.5" fill="#0D9488"/><circle cx="0" cy="-64" r="3.5" fill="#0D9488"/>
+        </g>
+      </g>
+
+      <!-- Math formulas right side -->
+      <g transform="translate(310, 68)">
+        <rect width="400" height="180" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="18" y="24" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">数学模型与聚类公式：</text>
+        
+        <rect x="18" y="34" width="364" height="40" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="26" y="52" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#0F766E">
+          采样平坦度权重: W_i = max(1, 35 - G_i)
+        </text>
+        <text x="26" y="66" font-family="-apple-system, sans-serif" font-size="9.5" fill="#0D9488">平坦底色赋予高权重，文字边缘高梯度降为低权 1</text>
+
+        <rect x="18" y="82" width="364" height="42" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="26" y="100" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" font-weight="700" fill="#0F766E">
+          ΔE(C1,C2) = √(2ΔR² + 4ΔG² + 3ΔB²)
+        </text>
+        <text x="26" y="116" font-family="-apple-system, sans-serif" font-size="9.5" fill="#0D9488">针对人眼绿色/红色敏感度加权的空间欧氏感知色差</text>
+
+        <text x="18" y="142" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+          <tspan x="18" dy="0">• 半径 16px 跨越 22px 粗体笔画，直击真实底色</tspan><tspan x="18" dy="18">• 半径 24px 严格受限于 64px 微型 Badge 内部不外溢</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- 2.2 Top-3 Candidate Cluster Fallback Loop -->
+    <g transform="translate(24, 380)">
+      <rect width="732" height="236" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ② Top-3 候选底色回退容错循环 (Top-3 Candidate Cluster Fallback)
+      </text>
+      <text x="20" y="50" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">
+        当点击点落在图标或加粗标题时，第一候选生成的碎片框被几何守卫熔断拦截，算法自动回退提取第二底色：
+      </text>
+
+      <!-- State Machine Diagram -->
+      <g transform="translate(20, 68)">
+        <!-- Cluster 1 -->
+        <g transform="translate(0, 0)">
+          <rect width="180" height="136" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <rect x="12" y="12" width="156" height="24" rx="4" fill="#E0F2FE"/>
+          <text x="90" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0284C7">候选 1: 粗体字色</text>
+          <text x="14" y="56" font-family="-apple-system, sans-serif" font-size="10.5" fill="#64748B">点击正中 120k QPS</text>
+          <text x="14" y="74" font-family="-apple-system, sans-serif" font-size="10.5" fill="#64748B">产生 120×22px 碎片</text>
+          <rect x="14" y="90" width="152" height="32" rx="4" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+          <text x="90" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#B91C1C">H = 22 &lt; 24px (拦截)</text>
+        </g>
+
+        <!-- Arrow 1 to 2 -->
+        <path d="M 188 68 L 228 68" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <text x="208" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#EF4444">回退</text>
+
+        <!-- Cluster 2 -->
+        <g transform="translate(236, 0)">
+          <rect width="210" height="136" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+          <rect x="12" y="12" width="186" height="24" rx="4" fill="#CCFBF1"/>
+          <text x="105" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F766E">候选 2: 卡片真实底色</text>
+          <text x="14" y="56" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">次级高置信底色 (#0f172a)</text>
+          <text x="14" y="74" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">执行浮动泛洪与闭运算</text>
+          <rect x="14" y="90" width="182" height="32" rx="4" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+          <text x="105" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#065F46">450×180px 校验通过! ✓</text>
+        </g>
+
+        <!-- Arrow 2 to output -->
+        <path d="M 454 68 L 494 68" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+        <!-- Cluster 3 Fallback note -->
+        <g transform="translate(502, 0)">
+          <rect width="190" height="136" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+          <text x="14" y="24" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">候选 3 &amp; 阶段 0 兜底：</text>
+          <text x="14" y="46" font-family="-apple-system, sans-serif" font-size="10.5" fill="#78350F">若三级候选全部耗尽，平滑降级至阶段 0 平行射线雷达。</text>
+          <rect x="14" y="80" width="162" height="42" rx="4" fill="#FEF3C7"/>
+          <text x="95" y="98" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#B45309">消灭点击静默无反应</text>
+          <text x="95" y="112" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#B45309">100% 容错闭环</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- 2.3 Floating Gradient BFS & Fast Path -->
+    <g transform="translate(24, 636)">
+      <rect width="732" height="316" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ③ 邻域动态漂移容差泛洪与平坦像素 Sobel 快通道 (Floating Gradient BFS &amp; Fast Path)
+      </text>
+      <text x="20" y="50" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">
+        兼顾“穿透 CSS 线性渐变”与“阻断在闭合物理边框”，通过状态转移导数微分约束与平坦豁免机制：
+      </text>
+
+      <!-- Diagram: BFS Wavefront & Fast Path -->
+      <g transform="translate(20, 68)">
+        <!-- Wavefront Visualization -->
+        <rect width="320" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">泛洪波前扩散与边界阻断：</text>
+
+        <!-- Simulated Gradient Card -->
+        <g transform="translate(20, 36)">
+          <!-- Outer border -->
+          <rect width="280" height="144" rx="8" fill="#F1F5F9" stroke="#E11D48" stroke-width="2.5"/>
+          <text x="200" y="20" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#E11D48">G &gt; 22 (物理边框阻断)</text>
+
+          <!-- Core Fast Path Area -->
+          <circle cx="100" cy="72" r="42" fill="#D1FAE5" opacity="0.6"/>
+          <circle cx="100" cy="72" r="4" fill="#059669"/>
+          <text x="100" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#065F46">ΔE ≤ 8</text>
+          <text x="100" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#065F46">平坦核心区</text>
+          <text x="100" y="93" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#047857">⚡ Skip Sobel</text>
+
+          <!-- Floating Gradient Wavefront Rings -->
+          <path d="M 60 72 C 60 30, 140 30, 180 50 C 220 70, 220 110, 170 125 C 120 140, 60 110, 60 72" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <text x="175" y="115" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#0F766E">动态漂移泛洪区</text>
+          <text x="175" y="128" font-family="ui-monospace, monospace" font-size="8.5" fill="#0D9488">ΔE_step ≤ 18</text>
+        </g>
+      </g>
+
+      <!-- Right formulas -->
+      <g transform="translate(360, 68)">
+        <rect width="350" height="216" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="16" y="24" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">双准则状态转移条件：</text>
+
+        <rect x="16" y="36" width="318" height="66" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="24" y="54" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          1. 邻域单步阶跃: ΔE(P_cur, P_next) ≤ 18
+        </text>
+        <text x="24" y="70" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          2. 全局漂移上限: ΔE(P_next, C_seed) ≤ 85
+        </text>
+        <text x="24" y="86" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          3. 边缘梯度防波堤: G(P_next) ≤ 22
+        </text>
+
+        <rect x="16" y="112" width="318" height="86" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+        <text x="24" y="132" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#065F46">
+          ⚡ 平坦像素快通道提速收益 (Fast Path):
+        </text>
+        <text x="24" y="152" font-family="-apple-system, sans-serif" font-size="10.5" fill="#047857">
+          在 1300×300px 大卡片内部，95% 像素满足 ΔE ≤ 8，直接豁免 3×3 Sobel 卷积计算！
+        </text>
+        <text x="24" y="174" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#059669">
+          耗时从 106ms ➔ 骤降至 1.8ms (58倍加速)
+        </text>
+      </g>
+    </g>
+
+    <!-- 2.4 Anisotropic Separable Morphological Closing -->
+    <g transform="translate(24, 972)">
+      <rect width="732" height="344" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ④ 非对称可分离各向异性形态学闭运算 (Anisotropic Separable Morphology)
+      </text>
+      <text x="20" y="50" font-family="-apple-system, sans-serif" font-size="12" fill="#475569">
+        西文/中文排版横向字间距极小 (2~6px)，行间距较大 (14~18px)。采用各向异性非对称核彻底消除文本空洞：
+      </text>
+
+      <!-- Visual Kernel Comparison -->
+      <g transform="translate(20, 68)">
+        <!-- Wrong Isotropic Square -->
+        <g transform="translate(0, 0)">
+          <rect width="180" height="236" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#EF4444">❌ 传统各向同性方核 (11×11)</text>
+          <rect x="45" y="40" width="90" height="90" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="90" y="88" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#B91C1C">r = 11px</text>
+          <text x="14" y="150" font-family="-apple-system, sans-serif" font-size="10.5" fill="#475569">致命缺陷：</text>
+          <text x="14" y="170" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• 横向过度膨胀</text>
+          <text x="14" y="188" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• 冲破左右 1px 细边框</text>
+          <text x="14" y="206" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• 2D 卷积复杂度 K²=121</text>
+        </g>
+
+        <!-- Right Anisotropic Kernel -->
+        <g transform="translate(196, 0)">
+          <rect width="250" height="236" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#0F766E">✅ 空间可分离非对称各向异性核</text>
+          
+          <!-- Anisotropic Kernel Shapes -->
+          <g transform="translate(40, 40)">
+            <!-- Vertical high, horizontal narrow -->
+            <rect x="50" y="0" width="36" height="100" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+            <text x="68" y="54" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#0F766E">ry=14</text>
+            <text x="68" y="120" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#0F766E">rx=6px</text>
+            <!-- Dimensions -->
+            <line x1="38" y1="0" x2="38" y2="100" stroke="#0D9488" stroke-width="1.2"/>
+            <text x="32" y="55" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">28px</text>
+            <line x1="50" y1="108" x2="86" y2="108" stroke="#0D9488" stroke-width="1.2"/>
+          </g>
+
+          <text x="14" y="166" font-family="-apple-system, sans-serif" font-size="10.5" fill="#0F766E" font-weight="700">两大核心优势：</text>
+          <text x="14" y="184" font-family="-apple-system, sans-serif" font-size="10" fill="#334155">1. 水平 rx=6px：严格锁定左右物理边界 (≤1px)</text>
+          <text x="14" y="202" font-family="-apple-system, sans-serif" font-size="10" fill="#334155">2. 垂直 ry=14px：无缝跨越 2~3 行密集文本</text>
+        </g>
+
+        <!-- Right Side Optimization box -->
+        <g transform="translate(460, 0)">
+          <rect width="232" height="236" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">空间可分离加速比：</text>
+
+          <rect x="12" y="34" width="208" height="42" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+          <text x="20" y="52" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#334155">K_aniso = K_(rx×1) * K_(1×ry)</text>
+          <text x="20" y="66" font-family="-apple-system, sans-serif" font-size="9" fill="#64748B">水平膨胀➔垂直膨胀➔水平腐蚀➔垂直腐蚀</text>
+
+          <text x="14" y="96" font-family="ui-monospace, monospace" font-size="10" fill="#0D9488" font-weight="700">
+            运算量: 从 K² ➔ 降为 2K (5.5倍加速)
+          </text>
+
+          <rect x="12" y="112" width="208" height="110" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+          <text x="18" y="132" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" fill="#0F766E">活跃包围盒限制优化：</text>
+          <text x="18" y="152" font-family="-apple-system, sans-serif" font-size="9.5" fill="#334155">
+            形态学闭运算仅限制在实际泛洪的活跃视窗内执行：
+          </text>
+          <text x="18" y="172" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0D9488">
+            [actX0, actY0] ~ [actX1, actY1]
+          </text>
+          <text x="18" y="196" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#059669">
+            像素量从 200 万 ➔ 骤降至 20 万 (90%削减)
+          </text>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 2 to Layer 3 -->
+  <path d="M 1288 360 L 1336 360" stroke="#4F46E5" stroke-width="3" marker-end="url(#arrow-indigo)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 4. LAYER 3: 阶段 1.7 / 1.8 语义正则化与工业级加固套件 (Center-Right, x=1348)-->
+  <!-- ===================================================================== -->
+  <g transform="translate(1348, 168)">
+    <rect width="800" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 784 0 Q 800 0 800 16 L 800 64 L 0 64 Z" fill="#EEF2FF"/>
+    <circle cx="36" cy="32" r="14" fill="#4F46E5"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">3</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#3730A3">
+      阶段 1.7 / 1.8 语义正则化与五大工业加固套件 (Generalization Hardening)
+    </text>
+    <rect x="640" y="20" width="140" height="24" rx="6" fill="#E0E7FF"/>
+    <text x="710" y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#4338CA">去特化 · 消除魔数</text>
+
+    <!-- Task 1: rx Corner Radius -->
+    <g transform="translate(24, 80)">
+      <rect width="752" height="230" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 1: 物理圆角自适应拟合与 2px 离散令牌正则化 (Adaptive rx Fitting)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <!-- Left: Geometric diagram of 45 deg vs tangent -->
+        <rect width="280" height="168" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">尺度自适应双模态拟合：</text>
+
+        <!-- Corner Arc drawing -->
+        <g transform="translate(50, 40)">
+          <!-- Straight axes -->
+          <line x1="0" y1="0" x2="160" y2="0" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="0" y1="0" x2="0" y2="100" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Arc -->
+          <path d="M 0 50 Q 0 0 50 0" fill="none" stroke="#4F46E5" stroke-width="2.5"/>
+          <!-- Tangent Setback vectors -->
+          <line x1="0" y1="50" x2="0" y2="0" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <line x1="50" y1="0" x2="0" y2="0" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="-8" y="28" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#EF4444">sv</text>
+          <text x="25" y="-6" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#EF4444">sh</text>
+          <!-- 45 degree ray -->
+          <line x1="0" y1="0" x2="50" y2="50" stroke="#0D9488" stroke-width="1.8"/>
+          <circle cx="15" cy="15" r="3" fill="#0D9488"/>
+          <text x="32" y="34" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0D9488">45° Peak</text>
+        </g>
+      </g>
+
+      <!-- Right: Formulas & Rules -->
+      <g transform="translate(316, 42)">
+        <rect width="416" height="168" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">双模态交叉准则 (去魔数化):</text>
+
+        <rect x="14" y="28" width="388" height="52" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          1. 微圆角 (R &lt; 10px): 切线退缩测距法 (保 1.0px 高分辨率)
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          2. 中大圆角 (R ≥ 10px): 45° 对角线正交峰值反解 R = s(2+√2)
+        </text>
+
+        <text x="14" y="100" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• 拐角双翼局部采样：独立采样外侧两翼，避开中央流程图连线</tspan><tspan x="14" dy="18">• 2px 离散令牌量化：投影至 {0, 2, 4, 6, 8, 12, 16, 20, 24, H/2}</tspan><tspan x="14" dy="18">• 彻底废除写死 rx: 16，直角卡片实体瞬时归零 rx = 0</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 2: Hierarchy Bubbling -->
+    <g transform="translate(24, 324)">
+      <rect width="752" height="230" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 2: 父子嵌套容器多级阶梯提取 (Hierarchical Level Snapping)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <!-- Diagram of normal ray sliding window -->
+        <rect width="280" height="168" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">法向平坦段滑窗扫描示意：</text>
+
+        <g transform="translate(20, 36)">
+          <rect width="100" height="100" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+          <text x="16" y="54" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0F172A">Leaf Card</text>
+          
+          <!-- Sibling card close by -->
+          <rect x="140" y="0" width="90" height="100" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" opacity="0.6"/>
+          <text x="150" y="54" font-family="-apple-system, sans-serif" font-size="9" fill="#64748B">兄弟卡片</text>
+
+          <!-- Sliding Window Ray -->
+          <line x1="100" y1="50" x2="140" y2="50" stroke="#4F46E5" stroke-width="2"/>
+          <!-- 5px sliding window box -->
+          <rect x="110" y="38" width="16" height="24" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1"/>
+          <text x="118" y="32" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#4338CA">L=5px</text>
+          <text x="118" y="74" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="8" fill="#4338CA">平坦底色窄缝</text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="168" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">滑窗扫描与双重自然闭合守卫：</text>
+        
+        <rect x="14" y="28" width="388" height="50" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          1D 滑窗扫描: d ∈ [3, 64]px, 窗口 L=5px (G&lt;16, ΔE≥14)
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          双重内生闭合: 拒斥触碰全图边缘 (0 Unbounded Leak)
+        </text>
+
+        <text x="14" y="98" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• 彻底废除全图四角 (8,8) 背景假设，支持渐变/复杂底图</tspan><tspan x="14" dy="18">• 窄间隙 (10px) 绝不刺入隔壁兄弟卡片，捕获中点即刻止步</tspan><tspan x="14" dy="18">• 四边外框贯穿度校验 (≥0.55)，支持 Pod➔Node➔Subnet➔VPC 4层递归</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 3: Wireframe & Dashed -->
+    <g transform="translate(24, 568)">
+      <rect width="752" height="240" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 3: 纯透明线框与双尺度虚线架桥 (Wireframe &amp; Dashed Border)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="178" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">双尺度架桥与脉冲波形：</text>
+
+        <!-- Dashed pulse waveform -->
+        <g transform="translate(20, 36)">
+          <!-- Square pulse representing dashed line -->
+          <path d="M 0 50 L 30 50 L 30 20 L 50 20 L 50 50 L 80 50 L 80 20 L 100 20 L 100 50 L 130 50 L 130 20 L 150 20 L 150 50 L 180 50" fill="none" stroke="#64748B" stroke-width="1.5"/>
+          <text x="0" y="70" font-family="ui-monospace, monospace" font-size="9" fill="#64748B">原始断续虚线脉冲 (间隙 12px)</text>
+          
+          <!-- Bridged waveform -->
+          <path d="M 0 100 L 180 100 L 180 90 L 0 90 Z" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.2"/>
+          <text x="0" y="124" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#4338CA">双尺度 1D 膨胀架桥 (r=4, 7px)</text>
+          <text x="0" y="138" font-family="-apple-system, sans-serif" font-size="8.5" fill="#4338CA">桥接后连续性跃升 ≥ 0.72</text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="178" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">变异系数门禁与正交微线段过滤：</text>
+
+        <rect x="14" y="28" width="388" height="52" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          脉冲间距变异系数: CV_gap = σ_gap / μ_gap ≤ 0.35
+        </text>
+        <text x="22" y="60" font-family="-apple-system, sans-serif" font-size="9.5" fill="#4338CA">等距规律排列确认为虚线，滤除散落文字噪点</text>
+
+        <text x="14" y="100" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• 突破 6 6 虚线硬编码，覆盖稀疏虚线 (4 12) 与圆点虚线 (1 5)</tspan><tspan x="14" dy="18">• 梯度域正交切向 ±6px 微线段快速过滤，剔除孤立噪点</tspan><tspan x="14" dy="18">• 碰撞点 1D 聚类从 Top-3 扩容至 Top-5，防止内部表格线挤占</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 4: Drop Shadow Decoupling -->
+    <g transform="translate(24, 822)">
+      <rect width="752" height="246" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 4: 物理边框与弥散投影/发光剥离 (Drop-Shadow Decoupling)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="184" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">陡峭物理脉冲 vs 缓坡阴影：</text>
+
+        <!-- Peak diagram -->
+        <g transform="translate(20, 32)">
+          <!-- Axis -->
+          <line x1="0" y1="110" x2="220" y2="110" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Shadow slow Gaussian curve -->
+          <path d="M 0 110 L 60 110 Q 70 30 80 20 Q 90 30 100 110" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+          <text x="80" y="14" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="800" fill="#2563EB">1px 物理框 (K* ≥ 1.75)</text>
+
+          <!-- Shadow tail -->
+          <path d="M 80 20 Q 110 50 170 106 L 220 110" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <text x="160" y="65" font-family="-apple-system, sans-serif" font-size="8.5" fill="#D97706">弥散阴影长尾</text>
+          <text x="160" y="78" font-family="ui-monospace, monospace" font-size="8.5" fill="#D97706">exp(-Δd/2.5)</text>
+
+          <line x1="80" y1="20" x2="80" y2="110" stroke="#2563EB" stroke-width="1" stroke-dasharray="2 2"/>
+          <circle cx="80" cy="20" r="3.5" fill="#2563EB"/>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="184" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">广义盒式顶帽峰度与长程投影积分：</text>
+
+        <rect x="14" y="28" width="388" height="56" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          广义峰度: K*(i) = max_{w∈{1,2,3}} [max E(i+k) / 背景均值]
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          长程积分: G_bar(x) = (1/81) * Σ |G_x(x, y_click + dy)|
+        </text>
+
+        <text x="14" y="104" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• 自适应半宽 w 彻底兼容 1px~5px 粗实线边框 + 外部阴影</tspan><tspan x="14" dy="18">• 80px 正交条带长程积分，信噪比放大 √N 倍</tspan><tspan x="14" dy="18">• 解决白底白卡穿透，检测阴影下限从 α=0.32 下探至 α=0.06</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 5: Drag-to-Snap Hardening -->
+    <g transform="translate(24, 1082)">
+      <rect width="752" height="236" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 5: 拖拽粗框双侧底色不对称鉴别 (Anti-Collapse Magnetic Snap)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="174" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">左侧 Accent Bar 抗内缩机制：</text>
+
+        <!-- Accent bar diagram -->
+        <g transform="translate(20, 32)">
+          <!-- Card with accent bar -->
+          <rect width="220" height="100" rx="6" fill="#F8FAFC" stroke="#0D9488" stroke-width="2"/>
+          <!-- Left Accent bar -->
+          <rect x="18" y="0" width="6" height="100" fill="#F59E0B"/>
+          <text x="32" y="55" font-family="-apple-system, sans-serif" font-size="8.5" fill="#D97706">内部装饰色条</text>
+
+          <text x="28" y="20" font-family="ui-monospace, monospace" font-size="8" fill="#059669">ΔEin ≤ 18</text>
+          <text x="28" y="86" font-family="ui-monospace, monospace" font-size="8" fill="#059669">ΔEout ≤ 18</text>
+          <text x="6" y="122" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#EF4444">
+            双侧亲和卡片底色 ➔ 剔除首峰资格!
+          </text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="174" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">核心底色前置提取与多峰竞争：</text>
+
+        <rect x="14" y="28" width="388" height="56" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          步骤 1: 粗框中心安全区 25% 聚类提取卡片主底色 interiorRGB
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          步骤 2: 大半径模式 (radius &gt; 14px) 取消内侧首峰无条件 break
+        </text>
+
+        <text x="14" y="104" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• 只有“内侧亲和底色、外侧偏离底色”的点方可锁定为物理边框</tspan><tspan x="14" dy="18">• 彻底根除拖拽粗框向卡片内部装饰竖线缩水的问题</tspan><tspan x="14" dy="18">• 寻峰误差精准收敛至 ≤ 1px</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 3 to Layer 4 -->
+  <path d="M 2148 360 L 2196 360" stroke="#059669" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 5. LAYER 4: 输出契约与设计令牌注入 (Right Column, x=2208)             -->
+  <!-- ===================================================================== -->
+  <g transform="translate(2208, 168)">
+    <rect width="304" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 288 0 Q 304 0 304 16 L 304 64 L 0 64 Z" fill="#ECFDF5"/>
+    <circle cx="32" cy="32" r="14" fill="#059669"/>
+    <text x="32" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">4</text>
+    <text x="56" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#065F46">输出契约与设计令牌</text>
+
+    <!-- Sub-blocks -->
+    <!-- SnappedBox Payload -->
+    <g transform="translate(16, 80)">
+      <rect width="272" height="340" rx="12" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="4" fill="#059669"/>
+      <text x="14" y="26" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#0F172A">📦 SnappedBox 契约结构体</text>
+      
+      <!-- Code box -->
+      <g transform="translate(12, 38)">
+        <rect width="248" height="282" rx="6" fill="#0F172A"/>
+        <text x="12" y="24" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" fill="#38BDF8">interface SnappedBox {</text>
+        <text x="24" y="46" font-family="ui-monospace, monospace" font-size="10" fill="#94A3B8">// 物理空间几何基准</text>
+        <text x="24" y="66" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">x: number;</text>
+        <text x="24" y="86" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">y: number;</text>
+        <text x="24" y="106" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">width: number;</text>
+        <text x="24" y="126" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">height: number;</text>
+        <text x="24" y="152" font-family="ui-monospace, monospace" font-size="10" fill="#34D399">// 离散设计令牌</text>
+        <text x="24" y="172" font-family="ui-monospace, monospace" font-size="10.5" fill="#A7F3D0">rx: number;</text>
+        <text x="24" y="198" font-family="ui-monospace, monospace" font-size="10" fill="#818CF8">// 多层级容器包含链</text>
+        <text x="24" y="218" font-family="ui-monospace, monospace" font-size="10" fill="#C7D2FE">levels?: SnappedBoxLevel[];</text>
+        <text x="24" y="242" font-family="ui-monospace, monospace" font-size="10" fill="#94A3B8">// 算子自省元数据</text>
+        <text x="24" y="260" font-family="ui-monospace, monospace" font-size="9.5" fill="#FDE68A">meta?: SnapperMeta;</text>
+        <text x="12" y="278" font-family="ui-monospace, monospace" font-size="10.5" fill="#38BDF8">}</text>
+      </g>
+    </g>
+
+    <!-- Subpixel Fine-tuning Box -->
+    <g transform="translate(16, 436)">
+      <rect width="272" height="236" rx="12" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="4" fill="#059669"/>
+      <text x="14" y="26" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#0F172A">📐 亚像素微调 (snapRectBounds)</text>
+      <text x="14" y="48" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+        输出前执行 ±4px 窄带微调，吸收栅格抗锯齿走样：
+      </text>
+
+      <rect x="14" y="74" width="244" height="66" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="24" y="96" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">
+        Peak(d) = argmax [K*(d) * Cont(d)]
+      </text>
+      <text x="24" y="114" font-family="ui-monospace, monospace" font-size="9" fill="#047857">d ∈ [-4, 4]px 二阶极值寻峰</text>
+      <text x="24" y="128" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#059669">物理外框误差死死锁定 ≤ 1px</text>
+
+      <text x="14" y="160" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+        <tspan x="14" dy="0">• 空间定位与几何曲率严格解耦</tspan><tspan x="14" dy="18">• 生成干净离散令牌，直通 React / SVG / Canvas 矢量渲染引擎</tspan><tspan x="14" dy="18">• 杜绝 Git diff 脏浮点数</tspan>
+      </text>
+    </g>
+
+    <!-- Benchmark Matrix Dashboard Card -->
+    <g transform="translate(16, 688)">
+      <rect width="272" height="476" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="36" rx="12" fill="#F1F5F9"/>
+      <text x="14" y="24" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#334155">
+        📊 工业级 E2E 验证基准矩阵
+      </text>
+
+      <g transform="translate(14, 48)">
+        <text x="0" y="16" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-01: 标准双行字卡片</text>
+        <text x="180" y="16" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="38" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-02: 微型 64px Badge</text>
+        <text x="180" y="38" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-03: 1330px 渐变大卡</text>
+        <text x="180" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="82" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-04: 彩色 Emoji 🐘 免疫</text>
+        <text x="180" y="82" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="104" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-06: 直角自适应 rx=0</text>
+        <text x="180" y="104" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="126" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-07: 胶囊 rx=H/2 标</text>
+        <text x="180" y="126" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="148" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-08: 父子嵌套卡多层级</text>
+        <text x="180" y="148" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="170" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-10: 纯透明线框吸附</text>
+        <text x="180" y="170" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="192" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-11: 虚线编组框 (6 6)</text>
+        <text x="180" y="192" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="214" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-13: 强弥散阴影 1px 框</text>
+        <text x="180" y="214" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="236" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-14: 白底白卡纯高程</text>
+        <text x="180" y="236" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="258" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-15: 粗框大容差磁吸</text>
+        <text x="180" y="258" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="280" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-16: 稀疏虚线 (4 12)</text>
+        <text x="180" y="280" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="302" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-17: 紧凑网格 (10px)</text>
+        <text x="180" y="302" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="324" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-18: 浅阴影 (α=0.08)</text>
+        <text x="180" y="324" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="346" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0D9488">TC-SNAP-20: 左侧 Accent Bar</text>
+        <text x="180" y="346" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#059669">PASS</text>
+      </g>
+
+      <!-- Bottom Summary Box -->
+      <g transform="translate(14, 420)">
+        <rect width="244" height="42" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+        <text x="122" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#065F46">20/20 项 E2E 100% 绿灯</text>
+        <text x="122" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#047857">TypeScript 0 错误 · 0 GC 停顿</text>
+      </g>
+    </g>
+
+    <!-- Guardrail summary -->
+    <g transform="translate(16, 1176)">
+      <rect width="272" height="136" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="12" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#0F172A">🛡️ 架构红线 (Guardrails):</text>
+      <text x="12" y="40" font-family="-apple-system, sans-serif" font-size="9.5" fill="#475569">
+        <tspan x="12" dy="0">1. 100% 纯前端零外部模型依赖</tspan><tspan x="12" dy="16">2. 严禁破坏空间可分离性 (2D➔2×1D)</tspan><tspan x="12" dy="16">3. 遵守三级降级防御 (Phase 1➔0)</tspan><tspan x="12" dy="16">4. 严禁引入测试集区间特判魔数</tspan>
+      </text>
+      <rect x="12" y="96" width="248" height="26" rx="4" fill="#0F172A"/>
+      <text x="136" y="113" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#38BDF8">FocusFlow Core Vision Engine</text>
+    </g>
+  </g>
+
+</svg>

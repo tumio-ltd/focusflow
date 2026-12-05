@@ -6,6 +6,7 @@
 export interface TTSVoiceOption {
   id: string;
   name: string;
+  nameEn?: string;
   lang: string;
 }
 

@@ -24,6 +24,11 @@ export interface OrderResponseDto {
      * @nullable
      */
   planId?: string | null;
+  /**
+     * Target Project TypeID for project-specific passes
+     * @nullable
+     */
+  projectId?: string | null;
   /** Order payment status */
   status: OrderResponseDtoStatus;
   /** Total payable amount in cents */
@@ -34,6 +39,34 @@ export interface OrderResponseDto {
   refundedAmountCents: number;
   /** Currency ISO code */
   currency: string;
+  /** Statutory accounting base currency */
+  baseCurrency?: string;
+  /** Locked exchange rate snapshot to baseCurrency */
+  exchangeRate?: number;
+  /** Amount converted to baseCurrency in minor units */
+  baseAmountCents?: number;
+  /** Determined pricing region code */
+  pricingRegionCode?: string;
+  /** Audited incoming GeoIP country code */
+  geoIpCountry?: string;
+  /** Audited workspace billing country code */
+  workspaceBillingCountry?: string;
+  /** Audited payment channel country code */
+  paymentCountry?: string;
+  /** Audited decision rule applied */
+  regionDecisionRule?: string;
+  /** Order subtotal before tax in cents */
+  subtotalCents?: number;
+  /** Order tax amount in cents */
+  taxAmountCents?: number;
+  /** Nominal tax rate applied */
+  taxRate?: number;
+  /** Applied discount coupon TypeID */
+  couponId?: string;
+  /** Discount amount in minor currency units */
+  discountAmountCents?: number;
+  /** Active plan price version snapshot TypeID */
+  planPriceVersionId?: string;
   /** 15-minute countdown expiration ISO timestamp */
   expiresAt: string;
   /** Order creation ISO timestamp */

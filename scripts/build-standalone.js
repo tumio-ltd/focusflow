@@ -34,10 +34,11 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
     const cleanImgPath = dsl.asset.url.startsWith('./') ? dsl.asset.url.slice(2) : dsl.asset.url;
     const absImgPath = path.join(exampleDir, cleanImgPath);
     if (fs.existsSync(absImgPath)) {
-      const ext = path.extname(absImgPath).slice(1) || 'png';
+      const ext = path.extname(absImgPath).slice(1).toLowerCase() || 'png';
+      const mime = ext === 'svg' ? 'image/svg+xml' : (ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
       const b64 = fs.readFileSync(absImgPath).toString('base64');
-      dsl.asset.url = `data:image/${ext};base64,${b64}`;
-      console.log(`  ✓ Inlined main asset: ${cleanImgPath} (${(b64.length / 1024).toFixed(1)} KB base64)`);
+      dsl.asset.url = `data:${mime};base64,${b64}`;
+      console.log(`  ✓ Inlined main asset: ${cleanImgPath} (${(b64.length / 1024).toFixed(1)} KB base64, mime: ${mime})`);
     }
   }
 
@@ -48,10 +49,30 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
         const cleanImgPath = img.url.startsWith('./') ? img.url.slice(2) : img.url;
         const absImgPath = path.join(exampleDir, cleanImgPath);
         if (fs.existsSync(absImgPath)) {
-          const ext = path.extname(absImgPath).slice(1) || 'png';
+          const ext = path.extname(absImgPath).slice(1).toLowerCase() || 'png';
+          const mime = ext === 'svg' ? 'image/svg+xml' : (ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
           const b64 = fs.readFileSync(absImgPath).toString('base64');
-          img.url = `data:image/${ext};base64,${b64}`;
-          console.log(`  ✓ Inlined overlay image: ${cleanImgPath} (${(b64.length / 1024).toFixed(1)} KB base64)`);
+          img.url = `data:${mime};base64,${b64}`;
+          console.log(`  ✓ Inlined overlay image: ${cleanImgPath} (${(b64.length / 1024).toFixed(1)} KB base64, mime: ${mime})`);
+        }
+      }
+    });
+  }
+
+  // 3.5. Base64-encode audio tracks
+  if (dsl.audio?.tracks && Array.isArray(dsl.audio.tracks)) {
+    dsl.audio.tracks.forEach((track) => {
+      if (track.url && !track.url.startsWith('data:') && !track.url.startsWith('http')) {
+        const cleanAudioPath = track.url.startsWith('./') ? track.url.slice(2) : track.url;
+        const absAudioPath = path.join(exampleDir, cleanAudioPath);
+        if (fs.existsSync(absAudioPath)) {
+          const ext = path.extname(absAudioPath).slice(1).toLowerCase() || 'mp3';
+          const mime = ext === 'wav' ? 'audio/wav' : (ext === 'ogg' ? 'audio/ogg' : 'audio/mp3');
+          const b64 = fs.readFileSync(absAudioPath).toString('base64');
+          track.url = `data:${mime};base64,${b64}`;
+          console.log(`  ✓ Inlined audio track: ${cleanAudioPath} (${(b64.length / 1024).toFixed(1)} KB base64, mime: ${mime})`);
+        } else {
+          console.warn(`  ⚠️ Audio track file not found: ${absAudioPath}`);
         }
       }
     });
@@ -96,6 +117,7 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
   // 6. Assemble Single HTML
   const title = dsl.meta?.title || 'FocusFlow Standalone Showcase';
   const bgColor = dsl.meta?.theme?.bg || '#0a0e17';
+  const lang = dsl.meta?.lang || (dsl.meta?.title && /[一-龥]/.test(dsl.meta.title) ? 'zh-CN' : 'en');
 
   const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg" class="ff-watermark-icon">
     <defs>
@@ -119,8 +141,10 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
     <circle cx="100" cy="32" r="7" fill="#ffffff" filter="url(#ffWatermarkGlow)" />
   </svg>`;
 
+  const showWatermark = dsl.meta?.branding?.mode !== 'NONE';
+
   const standaloneHtml = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -288,7 +312,7 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
 <body>
   <div id="app"></div>
 
-  <!-- FocusFlow Official Watermark Badge (开源版官方微型水印角标) -->
+  ${showWatermark ? `<!-- FocusFlow Official Watermark Badge (开源版官方微型水印角标) -->
   <a
     href="https://tumio-ltd.github.io/focusflow/"
     target="_blank"
@@ -304,7 +328,7 @@ async function buildStandalone(exampleDirArg = 'examples/overlay-demo', outputFi
       <span class="ff-watermark-prefix">Powered by</span>
       <span class="ff-watermark-brand">FocusFlow</span>
     </span>
-  </a>
+  </a>` : ''}
 
   <!-- FocusFlow Engine Bundle -->
   <script>

@@ -9,6 +9,7 @@ import exportLocales from './export';
 import audio from './audio';
 import pricing from './pricing';
 import billing from './billing';
+import auth from './auth';
 
 export default {
   common,
@@ -22,4 +23,5 @@ export default {
   audio,
   pricing,
   billing,
+  auth,
 };

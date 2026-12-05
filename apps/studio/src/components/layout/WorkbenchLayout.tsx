@@ -16,7 +16,7 @@ export function WorkbenchLayout({
   bottomTimeline,
 }: WorkbenchLayoutProps) {
   return (
-    <div className="fixed inset-0 flex flex-col bg-background text-foreground overflow-hidden select-none">
+    <div className="fixed inset-0 flex flex-col bg-background text-foreground overflow-hidden">
       {/* 1. 顶部全局控制台 (TopBar) */}
       {topBar}
 

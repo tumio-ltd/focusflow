@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAppealResponseDto,
+  CreateWorkspaceAppealDto,
   CreateWorkspaceDto,
   InviteWorkspaceMemberDto,
   RemoveWorkspaceMemberResponseDto,
@@ -60,7 +62,166 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Create a new tenant workspace
  */
-export const platformWorkspacesControllerCreateWorkspace = (
+export const platformWorkspacesControllerCreateWorkspace0 = (
+    createWorkspaceDto: CreateWorkspaceDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceResponseDto>(
+      {url: `/workspaces`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createWorkspaceDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerCreateWorkspace0QueryKey = (createWorkspaceDto?: CreateWorkspaceDto,) => {
+    return [
+    'POST', `/workspaces`, createWorkspaceDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerCreateWorkspace0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError = void>(createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerCreateWorkspace0QueryKey(createWorkspaceDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>> = ({ signal }) => platformWorkspacesControllerCreateWorkspace0(createWorkspaceDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerCreateWorkspace0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>>
+export type PlatformWorkspacesControllerCreateWorkspace0QueryError = void
+
+
+export function usePlatformWorkspacesControllerCreateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerCreateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerCreateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Create a new tenant workspace
+ */
+
+export function usePlatformWorkspacesControllerCreateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerCreateWorkspace0QueryOptions(createWorkspaceDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary List all workspaces accessible to the authenticated user
+ */
+export const platformWorkspacesControllerListUserWorkspaces0 = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceResponseDto[]>(
+      {url: `/workspaces`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerListUserWorkspaces0MutationKey = () => ['platformWorkspacesControllerListUserWorkspaces0'] as const;
+
+export const getPlatformWorkspacesControllerListUserWorkspaces0MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>, TError,void, TContext> => {
+
+const mutationKey = getPlatformWorkspacesControllerListUserWorkspaces0MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>, void> = () => {
+
+
+          return  platformWorkspacesControllerListUserWorkspaces0(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformWorkspacesControllerListUserWorkspaces0MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>>
+
+    export type PlatformWorkspacesControllerListUserWorkspaces0MutationError = unknown
+
+
+    /**
+ * @summary List all workspaces accessible to the authenticated user
+ */
+export const usePlatformWorkspacesControllerListUserWorkspaces0 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces0>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPlatformWorkspacesControllerListUserWorkspaces0MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Create a new tenant workspace
+ */
+export const platformWorkspacesControllerCreateWorkspace1 = (
     createWorkspaceDto: CreateWorkspaceDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -77,69 +238,69 @@ export const platformWorkspacesControllerCreateWorkspace = (
 
 
 
-export const getPlatformWorkspacesControllerCreateWorkspaceQueryKey = (createWorkspaceDto?: CreateWorkspaceDto,) => {
+export const getPlatformWorkspacesControllerCreateWorkspace1QueryKey = (createWorkspaceDto?: CreateWorkspaceDto,) => {
     return [
     'POST', `/platform/workspaces`, createWorkspaceDto
     ] as const;
     }
 
 
-export const getPlatformWorkspacesControllerCreateWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError = void>(createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformWorkspacesControllerCreateWorkspace1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError = void>(createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerCreateWorkspaceQueryKey(createWorkspaceDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerCreateWorkspace1QueryKey(createWorkspaceDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>> = ({ signal }) => platformWorkspacesControllerCreateWorkspace(createWorkspaceDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>> = ({ signal }) => platformWorkspacesControllerCreateWorkspace1(createWorkspaceDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformWorkspacesControllerCreateWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>>
-export type PlatformWorkspacesControllerCreateWorkspaceQueryError = void
+export type PlatformWorkspacesControllerCreateWorkspace1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>>
+export type PlatformWorkspacesControllerCreateWorkspace1QueryError = void
 
 
-export function usePlatformWorkspacesControllerCreateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError = void>(
- createWorkspaceDto: CreateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData>> & Pick<
+export function usePlatformWorkspacesControllerCreateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerCreateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError = void>(
- createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData>> & Pick<
+export function usePlatformWorkspacesControllerCreateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerCreateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError = void>(
- createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformWorkspacesControllerCreateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Create a new tenant workspace
  */
 
-export function usePlatformWorkspacesControllerCreateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError = void>(
- createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformWorkspacesControllerCreateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError = void>(
+ createWorkspaceDto: CreateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerCreateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformWorkspacesControllerCreateWorkspaceQueryOptions(createWorkspaceDto,options)
+  const queryOptions = getPlatformWorkspacesControllerCreateWorkspace1QueryOptions(createWorkspaceDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -154,7 +315,7 @@ export function usePlatformWorkspacesControllerCreateWorkspace<TData = Awaited<R
 /**
  * @summary List all workspaces accessible to the authenticated user
  */
-export const platformWorkspacesControllerListUserWorkspaces = (
+export const platformWorkspacesControllerListUserWorkspaces1 = (
 
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -169,13 +330,13 @@ export const platformWorkspacesControllerListUserWorkspaces = (
 
 
 
-export const getPlatformWorkspacesControllerListUserWorkspacesMutationKey = () => ['platformWorkspacesControllerListUserWorkspaces'] as const;
+export const getPlatformWorkspacesControllerListUserWorkspaces1MutationKey = () => ['platformWorkspacesControllerListUserWorkspaces1'] as const;
 
-export const getPlatformWorkspacesControllerListUserWorkspacesMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>, TError,void, TContext> => {
+export const getPlatformWorkspacesControllerListUserWorkspaces1MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>, TError,void, TContext> => {
 
-const mutationKey = getPlatformWorkspacesControllerListUserWorkspacesMutationKey();
+const mutationKey = getPlatformWorkspacesControllerListUserWorkspaces1MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -185,10 +346,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>, void> = () => {
 
 
-          return  platformWorkspacesControllerListUserWorkspaces(requestOptions)
+          return  platformWorkspacesControllerListUserWorkspaces1(requestOptions)
         }
 
 
@@ -198,28 +359,194 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PlatformWorkspacesControllerListUserWorkspacesMutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>>
+    export type PlatformWorkspacesControllerListUserWorkspaces1MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>>
 
-    export type PlatformWorkspacesControllerListUserWorkspacesMutationError = unknown
+    export type PlatformWorkspacesControllerListUserWorkspaces1MutationError = unknown
 
 
     /**
  * @summary List all workspaces accessible to the authenticated user
  */
-export const usePlatformWorkspacesControllerListUserWorkspaces = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePlatformWorkspacesControllerListUserWorkspaces1 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces>>,
+        Awaited<ReturnType<typeof platformWorkspacesControllerListUserWorkspaces1>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getPlatformWorkspacesControllerListUserWorkspacesMutationOptions(options), queryClient);
+      return useMutation(getPlatformWorkspacesControllerListUserWorkspaces1MutationOptions(options), queryClient);
     }
     /**
  * @summary Get workspace details by ID
  */
-export const platformWorkspacesControllerGetWorkspace = (
+export const platformWorkspacesControllerGetWorkspace0 = (
+    workspaceId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceResponseDto>(
+      {url: `/workspaces/${workspaceId}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerGetWorkspace0MutationKey = () => ['platformWorkspacesControllerGetWorkspace0'] as const;
+
+export const getPlatformWorkspacesControllerGetWorkspace0MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>, TError,PlatformWorkspacesControllerGetWorkspace0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>, TError,PlatformWorkspacesControllerGetWorkspace0MutationVariables, TContext> => {
+
+const mutationKey = getPlatformWorkspacesControllerGetWorkspace0MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>, PlatformWorkspacesControllerGetWorkspace0MutationVariables> = (props) => {
+          const {workspaceId} = props ?? {};
+
+          return  platformWorkspacesControllerGetWorkspace0(workspaceId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformWorkspacesControllerGetWorkspace0MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>>
+
+    export type PlatformWorkspacesControllerGetWorkspace0MutationError = void
+    export type PlatformWorkspacesControllerGetWorkspace0MutationVariables = {workspaceId: string}
+
+    /**
+ * @summary Get workspace details by ID
+ */
+export const usePlatformWorkspacesControllerGetWorkspace0 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>, TError,PlatformWorkspacesControllerGetWorkspace0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace0>>,
+        TError,
+        PlatformWorkspacesControllerGetWorkspace0MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformWorkspacesControllerGetWorkspace0MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Update workspace metadata
+ */
+export const platformWorkspacesControllerUpdateWorkspace0 = (
+    workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceResponseDto>(
+      {url: `/workspaces/${workspaceId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateWorkspaceDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerUpdateWorkspace0QueryKey = (workspaceId: string,
+    updateWorkspaceDto?: UpdateWorkspaceDto,) => {
+    return [
+    'PATCH', `/workspaces/${workspaceId}`, updateWorkspaceDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerUpdateWorkspace0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError = void>(workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateWorkspace0QueryKey(workspaceId,updateWorkspaceDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>> = ({ signal }) => platformWorkspacesControllerUpdateWorkspace0(workspaceId,updateWorkspaceDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerUpdateWorkspace0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>>
+export type PlatformWorkspacesControllerUpdateWorkspace0QueryError = void
+
+
+export function usePlatformWorkspacesControllerUpdateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError = void>(
+ workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerUpdateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError = void>(
+ workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerUpdateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError = void>(
+ workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Update workspace metadata
+ */
+
+export function usePlatformWorkspacesControllerUpdateWorkspace0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError = void>(
+ workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerUpdateWorkspace0QueryOptions(workspaceId,updateWorkspaceDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get workspace details by ID
+ */
+export const platformWorkspacesControllerGetWorkspace1 = (
     workspaceId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -234,13 +561,13 @@ export const platformWorkspacesControllerGetWorkspace = (
 
 
 
-export const getPlatformWorkspacesControllerGetWorkspaceMutationKey = () => ['platformWorkspacesControllerGetWorkspace'] as const;
+export const getPlatformWorkspacesControllerGetWorkspace1MutationKey = () => ['platformWorkspacesControllerGetWorkspace1'] as const;
 
-export const getPlatformWorkspacesControllerGetWorkspaceMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>, TError,PlatformWorkspacesControllerGetWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>, TError,PlatformWorkspacesControllerGetWorkspaceMutationVariables, TContext> => {
+export const getPlatformWorkspacesControllerGetWorkspace1MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>, TError,PlatformWorkspacesControllerGetWorkspace1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>, TError,PlatformWorkspacesControllerGetWorkspace1MutationVariables, TContext> => {
 
-const mutationKey = getPlatformWorkspacesControllerGetWorkspaceMutationKey();
+const mutationKey = getPlatformWorkspacesControllerGetWorkspace1MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -250,10 +577,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>, PlatformWorkspacesControllerGetWorkspaceMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>, PlatformWorkspacesControllerGetWorkspace1MutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  platformWorkspacesControllerGetWorkspace(workspaceId,requestOptions)
+          return  platformWorkspacesControllerGetWorkspace1(workspaceId,requestOptions)
         }
 
 
@@ -263,28 +590,28 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PlatformWorkspacesControllerGetWorkspaceMutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>>
+    export type PlatformWorkspacesControllerGetWorkspace1MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>>
 
-    export type PlatformWorkspacesControllerGetWorkspaceMutationError = void
-    export type PlatformWorkspacesControllerGetWorkspaceMutationVariables = {workspaceId: string}
+    export type PlatformWorkspacesControllerGetWorkspace1MutationError = void
+    export type PlatformWorkspacesControllerGetWorkspace1MutationVariables = {workspaceId: string}
 
     /**
  * @summary Get workspace details by ID
  */
-export const usePlatformWorkspacesControllerGetWorkspace = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>, TError,PlatformWorkspacesControllerGetWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePlatformWorkspacesControllerGetWorkspace1 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>, TError,PlatformWorkspacesControllerGetWorkspace1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace>>,
+        Awaited<ReturnType<typeof platformWorkspacesControllerGetWorkspace1>>,
         TError,
-        PlatformWorkspacesControllerGetWorkspaceMutationVariables,
+        PlatformWorkspacesControllerGetWorkspace1MutationVariables,
         TContext
       > => {
-      return useMutation(getPlatformWorkspacesControllerGetWorkspaceMutationOptions(options), queryClient);
+      return useMutation(getPlatformWorkspacesControllerGetWorkspace1MutationOptions(options), queryClient);
     }
     /**
  * @summary Update workspace metadata
  */
-export const platformWorkspacesControllerUpdateWorkspace = (
+export const platformWorkspacesControllerUpdateWorkspace1 = (
     workspaceId: string,
     updateWorkspaceDto: UpdateWorkspaceDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -302,7 +629,7 @@ export const platformWorkspacesControllerUpdateWorkspace = (
 
 
 
-export const getPlatformWorkspacesControllerUpdateWorkspaceQueryKey = (workspaceId: string,
+export const getPlatformWorkspacesControllerUpdateWorkspace1QueryKey = (workspaceId: string,
     updateWorkspaceDto?: UpdateWorkspaceDto,) => {
     return [
     'PATCH', `/platform/workspaces/${workspaceId}`, updateWorkspaceDto
@@ -310,67 +637,67 @@ export const getPlatformWorkspacesControllerUpdateWorkspaceQueryKey = (workspace
     }
 
 
-export const getPlatformWorkspacesControllerUpdateWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError = void>(workspaceId: string,
-    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformWorkspacesControllerUpdateWorkspace1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError = void>(workspaceId: string,
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateWorkspaceQueryKey(workspaceId,updateWorkspaceDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateWorkspace1QueryKey(workspaceId,updateWorkspaceDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>> = ({ signal }) => platformWorkspacesControllerUpdateWorkspace(workspaceId,updateWorkspaceDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>> = ({ signal }) => platformWorkspacesControllerUpdateWorkspace1(workspaceId,updateWorkspaceDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformWorkspacesControllerUpdateWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>>
-export type PlatformWorkspacesControllerUpdateWorkspaceQueryError = void
+export type PlatformWorkspacesControllerUpdateWorkspace1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>>
+export type PlatformWorkspacesControllerUpdateWorkspace1QueryError = void
 
 
-export function usePlatformWorkspacesControllerUpdateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError = void>(
  workspaceId: string,
-    updateWorkspaceDto: UpdateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData>> & Pick<
+    updateWorkspaceDto: UpdateWorkspaceDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerUpdateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError = void>(
  workspaceId: string,
-    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData>> & Pick<
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerUpdateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError = void>(
  workspaceId: string,
-    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Update workspace metadata
  */
 
-export function usePlatformWorkspacesControllerUpdateWorkspace<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateWorkspace1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError = void>(
  workspaceId: string,
-    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateWorkspaceDto: UpdateWorkspaceDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateWorkspace1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformWorkspacesControllerUpdateWorkspaceQueryOptions(workspaceId,updateWorkspaceDto,options)
+  const queryOptions = getPlatformWorkspacesControllerUpdateWorkspace1QueryOptions(workspaceId,updateWorkspaceDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -385,7 +712,173 @@ export function usePlatformWorkspacesControllerUpdateWorkspace<TData = Awaited<R
 /**
  * @summary Invite or add a member to the workspace
  */
-export const platformWorkspacesControllerInviteMember = (
+export const platformWorkspacesControllerInviteMember0 = (
+    workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceMemberResponseDto>(
+      {url: `/workspaces/${workspaceId}/members`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: inviteWorkspaceMemberDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerInviteMember0QueryKey = (workspaceId: string,
+    inviteWorkspaceMemberDto?: InviteWorkspaceMemberDto,) => {
+    return [
+    'POST', `/workspaces/${workspaceId}/members`, inviteWorkspaceMemberDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerInviteMember0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError = void>(workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerInviteMember0QueryKey(workspaceId,inviteWorkspaceMemberDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>> = ({ signal }) => platformWorkspacesControllerInviteMember0(workspaceId,inviteWorkspaceMemberDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerInviteMember0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>>
+export type PlatformWorkspacesControllerInviteMember0QueryError = void
+
+
+export function usePlatformWorkspacesControllerInviteMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError = void>(
+ workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerInviteMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError = void>(
+ workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerInviteMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError = void>(
+ workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Invite or add a member to the workspace
+ */
+
+export function usePlatformWorkspacesControllerInviteMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError = void>(
+ workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerInviteMember0QueryOptions(workspaceId,inviteWorkspaceMemberDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary List all members in the workspace
+ */
+export const platformWorkspacesControllerListMembers0 = (
+    workspaceId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceMemberListResponseDto>(
+      {url: `/workspaces/${workspaceId}/members`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerListMembers0MutationKey = () => ['platformWorkspacesControllerListMembers0'] as const;
+
+export const getPlatformWorkspacesControllerListMembers0MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>, TError,PlatformWorkspacesControllerListMembers0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>, TError,PlatformWorkspacesControllerListMembers0MutationVariables, TContext> => {
+
+const mutationKey = getPlatformWorkspacesControllerListMembers0MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>, PlatformWorkspacesControllerListMembers0MutationVariables> = (props) => {
+          const {workspaceId} = props ?? {};
+
+          return  platformWorkspacesControllerListMembers0(workspaceId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformWorkspacesControllerListMembers0MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>>
+
+    export type PlatformWorkspacesControllerListMembers0MutationError = void
+    export type PlatformWorkspacesControllerListMembers0MutationVariables = {workspaceId: string}
+
+    /**
+ * @summary List all members in the workspace
+ */
+export const usePlatformWorkspacesControllerListMembers0 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>, TError,PlatformWorkspacesControllerListMembers0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformWorkspacesControllerListMembers0>>,
+        TError,
+        PlatformWorkspacesControllerListMembers0MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformWorkspacesControllerListMembers0MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Invite or add a member to the workspace
+ */
+export const platformWorkspacesControllerInviteMember1 = (
     workspaceId: string,
     inviteWorkspaceMemberDto: InviteWorkspaceMemberDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -403,7 +896,7 @@ export const platformWorkspacesControllerInviteMember = (
 
 
 
-export const getPlatformWorkspacesControllerInviteMemberQueryKey = (workspaceId: string,
+export const getPlatformWorkspacesControllerInviteMember1QueryKey = (workspaceId: string,
     inviteWorkspaceMemberDto?: InviteWorkspaceMemberDto,) => {
     return [
     'POST', `/platform/workspaces/${workspaceId}/members`, inviteWorkspaceMemberDto
@@ -411,67 +904,67 @@ export const getPlatformWorkspacesControllerInviteMemberQueryKey = (workspaceId:
     }
 
 
-export const getPlatformWorkspacesControllerInviteMemberQueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError = void>(workspaceId: string,
-    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformWorkspacesControllerInviteMember1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError = void>(workspaceId: string,
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerInviteMemberQueryKey(workspaceId,inviteWorkspaceMemberDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerInviteMember1QueryKey(workspaceId,inviteWorkspaceMemberDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>> = ({ signal }) => platformWorkspacesControllerInviteMember(workspaceId,inviteWorkspaceMemberDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>> = ({ signal }) => platformWorkspacesControllerInviteMember1(workspaceId,inviteWorkspaceMemberDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformWorkspacesControllerInviteMemberQueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>>
-export type PlatformWorkspacesControllerInviteMemberQueryError = void
+export type PlatformWorkspacesControllerInviteMember1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>>
+export type PlatformWorkspacesControllerInviteMember1QueryError = void
 
 
-export function usePlatformWorkspacesControllerInviteMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError = void>(
+export function usePlatformWorkspacesControllerInviteMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError = void>(
  workspaceId: string,
-    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData>> & Pick<
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerInviteMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError = void>(
+export function usePlatformWorkspacesControllerInviteMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError = void>(
  workspaceId: string,
-    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData>> & Pick<
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerInviteMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError = void>(
+export function usePlatformWorkspacesControllerInviteMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError = void>(
  workspaceId: string,
-    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Invite or add a member to the workspace
  */
 
-export function usePlatformWorkspacesControllerInviteMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError = void>(
+export function usePlatformWorkspacesControllerInviteMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError = void>(
  workspaceId: string,
-    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    inviteWorkspaceMemberDto: InviteWorkspaceMemberDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerInviteMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformWorkspacesControllerInviteMemberQueryOptions(workspaceId,inviteWorkspaceMemberDto,options)
+  const queryOptions = getPlatformWorkspacesControllerInviteMember1QueryOptions(workspaceId,inviteWorkspaceMemberDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -486,7 +979,7 @@ export function usePlatformWorkspacesControllerInviteMember<TData = Awaited<Retu
 /**
  * @summary List all members in the workspace
  */
-export const platformWorkspacesControllerListMembers = (
+export const platformWorkspacesControllerListMembers1 = (
     workspaceId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -501,13 +994,13 @@ export const platformWorkspacesControllerListMembers = (
 
 
 
-export const getPlatformWorkspacesControllerListMembersMutationKey = () => ['platformWorkspacesControllerListMembers'] as const;
+export const getPlatformWorkspacesControllerListMembers1MutationKey = () => ['platformWorkspacesControllerListMembers1'] as const;
 
-export const getPlatformWorkspacesControllerListMembersMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>, TError,PlatformWorkspacesControllerListMembersMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>, TError,PlatformWorkspacesControllerListMembersMutationVariables, TContext> => {
+export const getPlatformWorkspacesControllerListMembers1MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>, TError,PlatformWorkspacesControllerListMembers1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>, TError,PlatformWorkspacesControllerListMembers1MutationVariables, TContext> => {
 
-const mutationKey = getPlatformWorkspacesControllerListMembersMutationKey();
+const mutationKey = getPlatformWorkspacesControllerListMembers1MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -517,10 +1010,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>, PlatformWorkspacesControllerListMembersMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>, PlatformWorkspacesControllerListMembers1MutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  platformWorkspacesControllerListMembers(workspaceId,requestOptions)
+          return  platformWorkspacesControllerListMembers1(workspaceId,requestOptions)
         }
 
 
@@ -530,28 +1023,235 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PlatformWorkspacesControllerListMembersMutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>>
+    export type PlatformWorkspacesControllerListMembers1MutationResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>>
 
-    export type PlatformWorkspacesControllerListMembersMutationError = void
-    export type PlatformWorkspacesControllerListMembersMutationVariables = {workspaceId: string}
+    export type PlatformWorkspacesControllerListMembers1MutationError = void
+    export type PlatformWorkspacesControllerListMembers1MutationVariables = {workspaceId: string}
 
     /**
  * @summary List all members in the workspace
  */
-export const usePlatformWorkspacesControllerListMembers = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>, TError,PlatformWorkspacesControllerListMembersMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePlatformWorkspacesControllerListMembers1 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>, TError,PlatformWorkspacesControllerListMembers1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof platformWorkspacesControllerListMembers>>,
+        Awaited<ReturnType<typeof platformWorkspacesControllerListMembers1>>,
         TError,
-        PlatformWorkspacesControllerListMembersMutationVariables,
+        PlatformWorkspacesControllerListMembers1MutationVariables,
         TContext
       > => {
-      return useMutation(getPlatformWorkspacesControllerListMembersMutationOptions(options), queryClient);
+      return useMutation(getPlatformWorkspacesControllerListMembers1MutationOptions(options), queryClient);
     }
     /**
  * @summary Update role of a workspace member
  */
-export const platformWorkspacesControllerUpdateMemberRole = (
+export const platformWorkspacesControllerUpdateMemberRole0 = (
+    workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<WorkspaceMemberResponseDto>(
+      {url: `/workspaces/${workspaceId}/members/${memberId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateWorkspaceMemberRoleDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerUpdateMemberRole0QueryKey = (workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto?: UpdateWorkspaceMemberRoleDto,) => {
+    return [
+    'PATCH', `/workspaces/${workspaceId}/members/${memberId}`, updateWorkspaceMemberRoleDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerUpdateMemberRole0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError = void>(workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateMemberRole0QueryKey(workspaceId,memberId,updateWorkspaceMemberRoleDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>> = ({ signal }) => platformWorkspacesControllerUpdateMemberRole0(workspaceId,memberId,updateWorkspaceMemberRoleDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerUpdateMemberRole0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>>
+export type PlatformWorkspacesControllerUpdateMemberRole0QueryError = void
+
+
+export function usePlatformWorkspacesControllerUpdateMemberRole0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError = void>(
+ workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerUpdateMemberRole0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError = void>(
+ workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerUpdateMemberRole0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError = void>(
+ workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Update role of a workspace member
+ */
+
+export function usePlatformWorkspacesControllerUpdateMemberRole0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError = void>(
+ workspaceId: string,
+    memberId: string,
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerUpdateMemberRole0QueryOptions(workspaceId,memberId,updateWorkspaceMemberRoleDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Remove a member from the workspace
+ */
+export const platformWorkspacesControllerRemoveMember0 = (
+    workspaceId: string,
+    memberId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<RemoveWorkspaceMemberResponseDto>(
+      {url: `/workspaces/${workspaceId}/members/${memberId}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerRemoveMember0QueryKey = (workspaceId: string,
+    memberId: string,) => {
+    return [
+    'DELETE', `/workspaces/${workspaceId}/members/${memberId}`
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerRemoveMember0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError = void>(workspaceId: string,
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerRemoveMember0QueryKey(workspaceId,memberId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>> = ({ signal }) => platformWorkspacesControllerRemoveMember0(workspaceId,memberId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerRemoveMember0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>>
+export type PlatformWorkspacesControllerRemoveMember0QueryError = void
+
+
+export function usePlatformWorkspacesControllerRemoveMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError = void>(
+ workspaceId: string,
+    memberId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerRemoveMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError = void>(
+ workspaceId: string,
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerRemoveMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError = void>(
+ workspaceId: string,
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Remove a member from the workspace
+ */
+
+export function usePlatformWorkspacesControllerRemoveMember0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError = void>(
+ workspaceId: string,
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerRemoveMember0QueryOptions(workspaceId,memberId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Update role of a workspace member
+ */
+export const platformWorkspacesControllerUpdateMemberRole1 = (
     workspaceId: string,
     memberId: string,
     updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto,
@@ -570,7 +1270,7 @@ export const platformWorkspacesControllerUpdateMemberRole = (
 
 
 
-export const getPlatformWorkspacesControllerUpdateMemberRoleQueryKey = (workspaceId: string,
+export const getPlatformWorkspacesControllerUpdateMemberRole1QueryKey = (workspaceId: string,
     memberId: string,
     updateWorkspaceMemberRoleDto?: UpdateWorkspaceMemberRoleDto,) => {
     return [
@@ -579,72 +1279,72 @@ export const getPlatformWorkspacesControllerUpdateMemberRoleQueryKey = (workspac
     }
 
 
-export const getPlatformWorkspacesControllerUpdateMemberRoleQueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError = void>(workspaceId: string,
+export const getPlatformWorkspacesControllerUpdateMemberRole1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError = void>(workspaceId: string,
     memberId: string,
-    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateMemberRoleQueryKey(workspaceId,memberId,updateWorkspaceMemberRoleDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerUpdateMemberRole1QueryKey(workspaceId,memberId,updateWorkspaceMemberRoleDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>> = ({ signal }) => platformWorkspacesControllerUpdateMemberRole(workspaceId,memberId,updateWorkspaceMemberRoleDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>> = ({ signal }) => platformWorkspacesControllerUpdateMemberRole1(workspaceId,memberId,updateWorkspaceMemberRoleDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformWorkspacesControllerUpdateMemberRoleQueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>>
-export type PlatformWorkspacesControllerUpdateMemberRoleQueryError = void
+export type PlatformWorkspacesControllerUpdateMemberRole1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>>
+export type PlatformWorkspacesControllerUpdateMemberRole1QueryError = void
 
 
-export function usePlatformWorkspacesControllerUpdateMemberRole<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateMemberRole1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError = void>(
  workspaceId: string,
     memberId: string,
-    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData>> & Pick<
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerUpdateMemberRole<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateMemberRole1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError = void>(
  workspaceId: string,
     memberId: string,
-    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData>> & Pick<
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerUpdateMemberRole<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateMemberRole1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError = void>(
  workspaceId: string,
     memberId: string,
-    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Update role of a workspace member
  */
 
-export function usePlatformWorkspacesControllerUpdateMemberRole<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError = void>(
+export function usePlatformWorkspacesControllerUpdateMemberRole1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError = void>(
  workspaceId: string,
     memberId: string,
-    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateWorkspaceMemberRoleDto: UpdateWorkspaceMemberRoleDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerUpdateMemberRole1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformWorkspacesControllerUpdateMemberRoleQueryOptions(workspaceId,memberId,updateWorkspaceMemberRoleDto,options)
+  const queryOptions = getPlatformWorkspacesControllerUpdateMemberRole1QueryOptions(workspaceId,memberId,updateWorkspaceMemberRoleDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -659,7 +1359,7 @@ export function usePlatformWorkspacesControllerUpdateMemberRole<TData = Awaited<
 /**
  * @summary Remove a member from the workspace
  */
-export const platformWorkspacesControllerRemoveMember = (
+export const platformWorkspacesControllerRemoveMember1 = (
     workspaceId: string,
     memberId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -675,7 +1375,7 @@ export const platformWorkspacesControllerRemoveMember = (
 
 
 
-export const getPlatformWorkspacesControllerRemoveMemberQueryKey = (workspaceId: string,
+export const getPlatformWorkspacesControllerRemoveMember1QueryKey = (workspaceId: string,
     memberId: string,) => {
     return [
     'DELETE', `/platform/workspaces/${workspaceId}/members/${memberId}`
@@ -683,67 +1383,271 @@ export const getPlatformWorkspacesControllerRemoveMemberQueryKey = (workspaceId:
     }
 
 
-export const getPlatformWorkspacesControllerRemoveMemberQueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError = void>(workspaceId: string,
-    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformWorkspacesControllerRemoveMember1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError = void>(workspaceId: string,
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerRemoveMemberQueryKey(workspaceId,memberId);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerRemoveMember1QueryKey(workspaceId,memberId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>> = ({ signal }) => platformWorkspacesControllerRemoveMember(workspaceId,memberId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>> = ({ signal }) => platformWorkspacesControllerRemoveMember1(workspaceId,memberId, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformWorkspacesControllerRemoveMemberQueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>>
-export type PlatformWorkspacesControllerRemoveMemberQueryError = void
+export type PlatformWorkspacesControllerRemoveMember1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>>
+export type PlatformWorkspacesControllerRemoveMember1QueryError = void
 
 
-export function usePlatformWorkspacesControllerRemoveMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError = void>(
+export function usePlatformWorkspacesControllerRemoveMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError = void>(
  workspaceId: string,
-    memberId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData>> & Pick<
+    memberId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerRemoveMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError = void>(
+export function usePlatformWorkspacesControllerRemoveMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError = void>(
  workspaceId: string,
-    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData>> & Pick<
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>,
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>,
           TError,
-          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>
+          Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformWorkspacesControllerRemoveMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError = void>(
+export function usePlatformWorkspacesControllerRemoveMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError = void>(
  workspaceId: string,
-    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Remove a member from the workspace
  */
 
-export function usePlatformWorkspacesControllerRemoveMember<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError = void>(
+export function usePlatformWorkspacesControllerRemoveMember1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError = void>(
  workspaceId: string,
-    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    memberId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerRemoveMember1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformWorkspacesControllerRemoveMemberQueryOptions(workspaceId,memberId,options)
+  const queryOptions = getPlatformWorkspacesControllerRemoveMember1QueryOptions(workspaceId,memberId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * 当系统根据 IP 或发卡行判定的定价区域与工作区真实注册地/业务发生地不符时，工作区成员可提交人工申诉
+ * @summary 提交工作区计费地区人工申诉工单
+ */
+export const platformWorkspacesControllerSubmitRegionAppeal0 = (
+    workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminAppealResponseDto>(
+      {url: `/workspaces/${workspaceId}/region-appeal`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createWorkspaceAppealDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerSubmitRegionAppeal0QueryKey = (workspaceId: string,
+    createWorkspaceAppealDto?: CreateWorkspaceAppealDto,) => {
+    return [
+    'POST', `/workspaces/${workspaceId}/region-appeal`, createWorkspaceAppealDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerSubmitRegionAppeal0QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError = void>(workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerSubmitRegionAppeal0QueryKey(workspaceId,createWorkspaceAppealDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>> = ({ signal }) => platformWorkspacesControllerSubmitRegionAppeal0(workspaceId,createWorkspaceAppealDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerSubmitRegionAppeal0QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>>
+export type PlatformWorkspacesControllerSubmitRegionAppeal0QueryError = void
+
+
+export function usePlatformWorkspacesControllerSubmitRegionAppeal0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerSubmitRegionAppeal0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerSubmitRegionAppeal0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary 提交工作区计费地区人工申诉工单
+ */
+
+export function usePlatformWorkspacesControllerSubmitRegionAppeal0<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerSubmitRegionAppeal0QueryOptions(workspaceId,createWorkspaceAppealDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * 当系统根据 IP 或发卡行判定的定价区域与工作区真实注册地/业务发生地不符时，工作区成员可提交人工申诉
+ * @summary 提交工作区计费地区人工申诉工单
+ */
+export const platformWorkspacesControllerSubmitRegionAppeal1 = (
+    workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminAppealResponseDto>(
+      {url: `/platform/workspaces/${workspaceId}/region-appeal`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createWorkspaceAppealDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformWorkspacesControllerSubmitRegionAppeal1QueryKey = (workspaceId: string,
+    createWorkspaceAppealDto?: CreateWorkspaceAppealDto,) => {
+    return [
+    'POST', `/platform/workspaces/${workspaceId}/region-appeal`, createWorkspaceAppealDto
+    ] as const;
+    }
+
+
+export const getPlatformWorkspacesControllerSubmitRegionAppeal1QueryOptions = <TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError = void>(workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformWorkspacesControllerSubmitRegionAppeal1QueryKey(workspaceId,createWorkspaceAppealDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>> = ({ signal }) => platformWorkspacesControllerSubmitRegionAppeal1(workspaceId,createWorkspaceAppealDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformWorkspacesControllerSubmitRegionAppeal1QueryResult = NonNullable<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>>
+export type PlatformWorkspacesControllerSubmitRegionAppeal1QueryError = void
+
+
+export function usePlatformWorkspacesControllerSubmitRegionAppeal1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerSubmitRegionAppeal1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>,
+          TError,
+          Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformWorkspacesControllerSubmitRegionAppeal1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary 提交工作区计费地区人工申诉工单
+ */
+
+export function usePlatformWorkspacesControllerSubmitRegionAppeal1<TData = Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError = void>(
+ workspaceId: string,
+    createWorkspaceAppealDto: CreateWorkspaceAppealDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformWorkspacesControllerSubmitRegionAppeal1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformWorkspacesControllerSubmitRegionAppeal1QueryOptions(workspaceId,createWorkspaceAppealDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

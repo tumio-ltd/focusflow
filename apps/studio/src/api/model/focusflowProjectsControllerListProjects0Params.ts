@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type FocusflowProjectsControllerListProjectsParams = {
+export type FocusflowProjectsControllerListProjects0Params = {
 /**
  * Filter by workspace TypeID
  */

@@ -141,7 +141,7 @@ export function ProjectManagerModal({
         </div>
 
         {/* 工程卡片列表 */}
-        <div className="p-6 overflow-y-auto space-y-3 flex-1 min-h-[250px]">
+        <div className="p-6 overflow-y-auto space-y-3 flex-1 min-h-[250px] scrollbar-thin">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center h-48 gap-2 text-xs text-muted-foreground">
               <Loader2 className="w-5 h-5 animate-spin text-primary" />

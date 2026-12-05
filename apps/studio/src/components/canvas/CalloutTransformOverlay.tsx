@@ -1,6 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { ElementBox, CalloutItem } from '@focusflow/dsl';
-import { Trash2, X, Move, MessageSquare, Link as LinkIcon } from 'lucide-react';
+import {
+  resolveCalloutPosition,
+  resolveCalloutTransformOrigin,
+  resolveScaledCalloutAnchorPoint,
+  estimateCalloutDimensions,
+  type CalloutDimensions,
+} from '@focusflow/player';
+import { Trash2, X, Move, Link as LinkIcon } from 'lucide-react';
 import { CopyableIdBadge } from '@/components/ui';
 import { useEditorStore, useProjectStore } from '@/stores';
 import { useCanvasTransform } from './InfiniteCanvas';
@@ -60,14 +67,6 @@ const THEME_OPTIONS = [
   { id: 'pink', color: '#f472b6', name: '粉' },
   { id: 'purple', color: '#a855f7', name: '紫' },
 ];
-
-function parseCoord(coordStr: string | undefined, total: number): number {
-  if (!coordStr) return 0;
-  if (coordStr.endsWith('%')) {
-    return (parseFloat(coordStr) / 100) * total;
-  }
-  return parseFloat(coordStr) || 0;
-}
 
 export function CalloutTransformOverlay({
   contentWidth,
@@ -186,14 +185,68 @@ export function CalloutTransformOverlay({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedCallout, active, handleDelete, handleClose]);
 
+  const cardElementRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [measuredDims, setMeasuredDims] = useState<Record<string, CalloutDimensions>>({});
+  const [windowViewport, setWindowViewport] = useState<{ width: number; height: number }>(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : contentWidth,
+    height: typeof window !== 'undefined' ? window.innerHeight : contentHeight,
+  }));
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleResize = () => {
+      setWindowViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    const nextUpdates: Record<string, CalloutDimensions> = {};
+    let changed = false;
+    cardElementRefs.current.forEach((el, id) => {
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      if (w > 0 && h > 0) {
+        const prev = measuredDims[id];
+        if (!prev || Math.abs(prev.width - w) > 1 || Math.abs(prev.height - h) > 1) {
+          nextUpdates[id] = { width: w, height: h };
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      setMeasuredDims((prev) => ({ ...prev, ...nextUpdates }));
+    }
+  }, [
+    activeCallouts,
+    selectedCallout?.id,
+    selectedCallout?.title,
+    selectedCallout?.desc,
+    selectedCallout?.style,
+    measuredDims,
+  ]);
+
+  const targetBox = selectedCallout?.targetBoxId
+    ? boxes.find((b) => b.id === selectedCallout.targetBoxId) || null
+    : null;
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (!selectedCallout) return;
     e.stopPropagation();
     e.preventDefault();
 
     const coords = getCanvasCoords(e);
-    const initialX = parseCoord(selectedCallout.position.left, contentWidth);
-    const initialY = parseCoord(selectedCallout.position.top, contentHeight);
+    const dims = measuredDims[selectedCallout.id] || estimateCalloutDimensions(selectedCallout);
+    const resolved = resolveCalloutPosition(
+      selectedCallout,
+      boxes,
+      dims,
+      contentWidth,
+      contentHeight,
+    );
+    const initialX = resolved.x;
+    const initialY = resolved.y;
 
     setDragState({
       startPointerX: coords.x,
@@ -232,37 +285,67 @@ export function CalloutTransformOverlay({
     if (!dragState || !selectedCallout) return;
 
     (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
-    updateCallout(selectedCallout.id, {
+    const updates: Partial<CalloutItem> = {
       position: {
         left: `${dragState.currentCalloutX}px`,
         top: `${dragState.currentCalloutY}px`,
       },
-    });
+    };
+
+    if (selectedCallout.docking?.mode === 'relative' && targetBox) {
+      const dims = measuredDims[selectedCallout.id] || estimateCalloutDimensions(selectedCallout);
+      const anchor = selectedCallout.docking.anchor || 'top';
+      let offsetX = dragState.currentCalloutX - targetBox.x;
+      let offsetY = dragState.currentCalloutY - targetBox.y;
+      if (anchor === 'top') {
+        offsetY = dragState.currentCalloutY - targetBox.y + dims.height;
+      } else if (anchor === 'bottom') {
+        offsetY = dragState.currentCalloutY - (targetBox.y + targetBox.height);
+      } else if (anchor === 'left') {
+        offsetX = dragState.currentCalloutX - targetBox.x + dims.width;
+      } else if (anchor === 'right') {
+        offsetX = dragState.currentCalloutX - (targetBox.x + targetBox.width);
+      }
+      updates.docking = {
+        mode: 'relative',
+        anchor,
+        offset: { x: Math.round(offsetX), y: Math.round(offsetY) },
+      };
+    }
+
+    updateCallout(selectedCallout.id, updates);
     setDragState(null);
   };
 
   if (!active) return null;
 
-  const currentX = dragState
-    ? dragState.currentCalloutX
-    : selectedCallout
-      ? parseCoord(selectedCallout.position.left, contentWidth)
-      : 0;
+  const selectedDims = selectedCallout
+    ? measuredDims[selectedCallout.id] || estimateCalloutDimensions(selectedCallout)
+    : { width: 280, height: 96 };
 
-  const currentY = dragState
-    ? dragState.currentCalloutY
-    : selectedCallout
-      ? parseCoord(selectedCallout.position.top, contentHeight)
-      : 0;
+  const selectedResolved = selectedCallout
+    ? resolveCalloutPosition(selectedCallout, boxes, selectedDims, contentWidth, contentHeight)
+    : { x: 0, y: 0 };
+
+  const currentX = dragState ? dragState.currentCalloutX : selectedResolved.x;
+  const currentY = dragState ? dragState.currentCalloutY : selectedResolved.y;
+  const selectedOrigin = selectedCallout
+    ? resolveCalloutTransformOrigin(selectedCallout, contentWidth)
+    : 'top left';
+  const targetAspect = contentHeight > 0 ? contentWidth / contentHeight : 16 / 9;
+  const previewFitW = Math.min(windowViewport.width, windowViewport.height * targetAspect);
+  const stageScaleFactorFromDsl =
+    previewFitW > 0 && contentWidth > 0 ? contentWidth / previewFitW : 1;
+
+  const sceneCameraZoom = currentScene?.camera?.zoom || 1;
+  const playbackScale =
+    (1 / (sceneCameraZoom > 0 ? sceneCameraZoom : 1)) * stageScaleFactorFromDsl;
+  const showPlaybackGhost =
+    Boolean(selectedCallout) && Math.abs(effectiveAntiScale - playbackScale) > 0.08;
 
   const currentTheme = selectedCallout
     ? THEME_COLORS[selectedCallout.theme || 'blue'] || THEME_COLORS.blue
     : THEME_COLORS.blue;
-
-  // 检查是否有绑定的目标框元
-  const targetBox = selectedCallout?.targetBoxId
-    ? boxes.find((b) => b.id === selectedCallout.targetBoxId)
-    : null;
 
   return (
     <div
@@ -279,19 +362,25 @@ export function CalloutTransformOverlay({
               <stop offset="100%" stopColor={currentTheme.dot} stopOpacity="0.3" />
             </linearGradient>
           </defs>
-          {/* 连接线：从框元中心连向气泡卡片侧边中心 */}
+          {/* 连接线：基于真实缩放尺寸与统一变换原点计算最近边缘中心点 */}
           {(() => {
-            const selectedLeftPercent = (currentX / contentWidth) * 100;
-            const isNearRightEdge = selectedLeftPercent > 70;
-            const anchorX = isNearRightEdge ? currentX + 280 * effectiveAntiScale : currentX;
-            const anchorY = currentY + 32 * effectiveAntiScale;
+            const boxCenterX = targetBox.x + targetBox.width / 2;
+            const boxCenterY = targetBox.y + targetBox.height / 2;
+            const endpoint = resolveScaledCalloutAnchorPoint(
+              currentX,
+              currentY,
+              selectedDims,
+              selectedOrigin,
+              effectiveAntiScale,
+              { x: boxCenterX, y: boxCenterY },
+            );
 
             return (
               <line
-                x1={targetBox.x + targetBox.width / 2}
-                y1={targetBox.y + targetBox.height / 2}
-                x2={anchorX}
-                y2={anchorY}
+                x1={boxCenterX}
+                y1={boxCenterY}
+                x2={endpoint.x}
+                y2={endpoint.y}
                 stroke="url(#callout-leader-grad)"
                 strokeWidth="2"
                 strokeDasharray="4 4"
@@ -338,8 +427,10 @@ export function CalloutTransformOverlay({
         const isSelected = c.id === selectedElementId;
         if (isSelected) return null;
 
-        const leftPx = parseCoord(c.position.left, contentWidth);
-        const topPx = parseCoord(c.position.top, contentHeight);
+        const dims = measuredDims[c.id] || estimateCalloutDimensions(c);
+        const resolved = resolveCalloutPosition(c, boxes, dims, contentWidth, contentHeight);
+        const leftPx = resolved.x;
+        const topPx = resolved.y;
         const theme = THEME_COLORS[c.theme || 'blue'] || THEME_COLORS.blue;
 
         const customMaxWidth = c.style?.maxWidth ? `${c.style.maxWidth}px` : '320px';
@@ -349,11 +440,15 @@ export function CalloutTransformOverlay({
 
         // 与 Player 播放动效内核保持 100% 对称一致的原点规则
         const leftPercent = (leftPx / contentWidth) * 100;
-        const calloutOrigin = leftPercent > 70 ? 'right center' : 'left center';
+        const calloutOrigin = resolveCalloutTransformOrigin(c, contentWidth);
 
         return (
           <div
             key={c.id}
+            ref={(el) => {
+              if (el) cardElementRefs.current.set(c.id, el);
+              else cardElementRefs.current.delete(c.id);
+            }}
             style={{
               left: `${leftPercent}%`,
               top: `${(topPx / contentHeight) * 100}%`,
@@ -420,17 +515,62 @@ export function CalloutTransformOverlay({
         );
       })}
 
+      {/* 2.5 Playback Perspective 1:1 Ghost Outline (rendered above opaque zoomed card with non-scaling SVG dashed border and screen-constant label) */}
+      {selectedCallout && showPlaybackGhost && (
+        <div
+          data-testid="callout-playback-ghost-outline"
+          style={{
+            left: `${(currentX / contentWidth) * 100}%`,
+            top: `${(currentY / contentHeight) * 100}%`,
+            width: `${selectedDims.width}px`,
+            height: `${selectedDims.height}px`,
+            transform: `scale(${playbackScale})`,
+            transformOrigin: selectedOrigin,
+          }}
+          className="absolute pointer-events-none select-none z-[35]"
+        >
+          <svg className="absolute inset-0 w-full h-full overflow-visible pointer-events-none">
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              rx="12"
+              fill="rgba(56, 189, 248, 0.14)"
+              stroke="#38bdf8"
+              strokeWidth="2"
+              strokeDasharray="6 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <span
+            style={{
+              transform: `scale(${effectiveAntiScale / playbackScale})`,
+              transformOrigin: 'top left',
+            }}
+            className="inline-block px-1.5 py-0.5 rounded bg-sky-950/95 text-[10px] font-mono font-semibold text-sky-300 border border-sky-400/70 whitespace-nowrap shadow-md"
+          >
+            1:1 Playback ({Math.round(playbackScale * 100)}%)
+          </span>
+        </div>
+      )}
+
       {/* 3. 选中的 Callout：发光边框、移动手柄与悬浮操作栏 */}
       {selectedCallout &&
         (() => {
           const selectedLeftPercent = (currentX / contentWidth) * 100;
-          const selectedOrigin = selectedLeftPercent > 70 ? 'right center' : 'left center';
           const selectedMaxWidth = selectedCallout.style?.maxWidth
             ? `${selectedCallout.style.maxWidth}px`
             : '320px';
 
           return (
             <div
+              data-testid="callout-selected-wrapper"
+              data-callout-id={selectedCallout.id}
+              ref={(el) => {
+                if (el) cardElementRefs.current.set(selectedCallout.id, el);
+                else cardElementRefs.current.delete(selectedCallout.id);
+              }}
               style={{
                 left: `${selectedLeftPercent}%`,
                 top: `${(currentY / contentHeight) * 100}%`,
@@ -513,6 +653,7 @@ export function CalloutTransformOverlay({
 
               {/* 气泡卡片主体 (支持拖拽移动) */}
               <div
+                data-testid="callout-selected-card"
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}

@@ -1,3 +1,4 @@
+import { getAccessToken, getActiveWorkspaceId } from '@/api/custom-instance';
 import type {
   IProjectRepository,
   ProjectMetaIndex,
@@ -11,9 +12,18 @@ export * from './project-repository.interface';
 export * from './indexeddb-storage-adapter';
 export * from './cloud-rest-storage-adapter';
 export * from './cloud-sync';
+export * from './storageAdapter';
 
-// Global active storage state
-let activeMode: StorageMode = 'indexeddb';
+// Global active storage state - default to cloud if user has authenticated token & workspace
+let activeMode: StorageMode =
+  typeof window !== 'undefined' && getAccessToken() && getActiveWorkspaceId()
+    ? 'cloud'
+    : 'indexeddb';
+
+export function isUserAuthenticated(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(getAccessToken() && getActiveWorkspaceId());
+}
 
 export function getActiveStorageMode(): StorageMode {
   return activeMode;
@@ -55,6 +65,6 @@ export async function getCurrentProjectId(): Promise<string | null> {
   return localAdapter.getCurrentProjectId();
 }
 
-export async function setCurrentProjectId(id: string): Promise<void> {
+export async function setCurrentProjectId(id: string | null): Promise<void> {
   return localAdapter.setCurrentProjectId(id);
 }

@@ -1,16 +1,29 @@
 import { test, expect, Page } from '@playwright/test';
 
+async function openGuestMenu(page: Page): Promise<void> {
+  const dropdown = page.locator('[data-testid="guest-preferences-dropdown"]');
+  if (!(await dropdown.isVisible())) {
+    const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+    await expect(capsule).toBeVisible();
+    await capsule.click();
+    await expect(dropdown).toBeVisible();
+  }
+}
+
+async function openTemplatesFromMenu(page: Page): Promise<void> {
+  await openGuestMenu(page);
+  const openTemplatesBtn = page.locator('[data-testid="guest-open-templates-btn"]');
+  await expect(openTemplatesBtn).toBeVisible();
+  await openTemplatesBtn.click();
+}
+
 /**
  * 辅助函数：确保当前界面为英文模式
  */
 async function ensureEnglishMode(page: Page): Promise<void> {
-  const localeBtn = page.locator('[data-testid="locale-picker"]');
-  await expect(localeBtn).toBeVisible();
-  const currentText = (await localeBtn.textContent()) || '';
-  if (!currentText.includes('EN')) {
-    await localeBtn.click();
-    await expect(localeBtn).toContainText('EN');
-  }
+  await openGuestMenu(page);
+  await page.locator('[data-testid="locale-en-btn"]').click();
+  await expect(page.locator('header').getByText('Export HTML')).toBeVisible();
 }
 
 /**
@@ -20,8 +33,7 @@ async function verifyEnglishTemplatesModalDisplay(page: Page): Promise<void> {
   await ensureEnglishMode(page);
 
   // 打开模板中心
-  const openTemplatesBtn = page.locator('[data-testid="open-templates-btn"]');
-  await openTemplatesBtn.click();
+  await openTemplatesFromMenu(page);
 
   const modal = page.locator('[data-testid="templates-modal"]');
   await expect(modal).toBeVisible();
@@ -58,8 +70,7 @@ async function verifyEnglishTemplatesModalDisplay(page: Page): Promise<void> {
 async function verifyBilingualSearch(page: Page): Promise<void> {
   await ensureEnglishMode(page);
 
-  const openTemplatesBtn = page.locator('[data-testid="open-templates-btn"]');
-  await openTemplatesBtn.click();
+  await openTemplatesFromMenu(page);
 
   const modal = page.locator('[data-testid="templates-modal"]');
   await expect(modal).toBeVisible();
@@ -95,8 +106,7 @@ async function verifyEnglishTemplateInstantiation(page: Page): Promise<void> {
   await ensureEnglishMode(page);
 
   // 打开模板中心并应用微服务标杆模板
-  const openTemplatesBtn = page.locator('[data-testid="open-templates-btn"]');
-  await openTemplatesBtn.click();
+  await openTemplatesFromMenu(page);
 
   const modal = page.locator('[data-testid="templates-modal"]');
   await expect(modal).toBeVisible();
@@ -138,17 +148,12 @@ async function verifyEnglishTemplateInstantiation(page: Page): Promise<void> {
  */
 async function verifyCalloutBilingualAndFallback(page: Page): Promise<void> {
   // 确保中文模式
-  const localeBtn = page.locator('[data-testid="locale-picker"]');
-  await expect(localeBtn).toBeVisible();
-  const currentText = (await localeBtn.textContent()) || '';
-  if (!currentText.includes('ZH')) {
-    await localeBtn.click();
-    await expect(localeBtn).toContainText('ZH');
-  }
+  await openGuestMenu(page);
+  await page.locator('[data-testid="locale-zh-btn"]').click();
+  await expect(page.locator('header').getByText('导出独立 HTML')).toBeVisible();
 
   // 打开模板中心并应用微服务模板
-  const openTemplatesBtn = page.locator('[data-testid="open-templates-btn"]');
-  await openTemplatesBtn.click();
+  await openTemplatesFromMenu(page);
   const modal = page.locator('[data-testid="templates-modal"]');
   await expect(modal).toBeVisible();
   const applyBtn = page.locator('[data-testid="apply-template-tpl-microservices"]');
@@ -159,9 +164,10 @@ async function verifyCalloutBilingualAndFallback(page: Page): Promise<void> {
   const calloutBadge = page.locator('.ff-callout .ff-badge');
   await expect(calloutBadge.first()).toHaveText('微服务电商中台枢纽');
 
-  // 点击语言切换为英文，验证画布 Callout 无缝切换为英文（且以英文默认 title 兜底）
-  await localeBtn.click();
-  await expect(localeBtn).toContainText('EN');
+  // 切换语言为英文，验证画布 Callout 无缝切换为英文（且以英文默认 title 兜底）
+  await openGuestMenu(page);
+  await page.locator('[data-testid="locale-en-btn"]').click();
+  await expect(page.locator('header').getByText('Export HTML')).toBeVisible();
   await expect(calloutBadge.first()).toHaveText('Microservices E-Commerce Hub');
 }
 

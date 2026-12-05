@@ -5,6 +5,7 @@
  * FocusFlow Mode-B SaaS Enterprise API Contract (statically generated via TypeScript AST and DTO reflection)
  * OpenAPI spec version: 1.0.0
  */
+import type { RenderJobResponseDtoExecutionMetrics } from './renderJobResponseDtoExecutionMetrics';
 
 export interface RenderJobResponseDto {
   /** Render job unique TypeID (rnd_...) */
@@ -35,6 +36,10 @@ export interface RenderJobResponseDto {
   errorMessage?: string;
   /** Elapsed rendering time in seconds */
   renderTimeSec?: number;
+  /** Underlying compute provider platform */
+  computeProvider?: string;
+  /** Normalized execution metrics (mode, workerCount, timings, cost) */
+  executionMetrics?: RenderJobResponseDtoExecutionMetrics;
   /** Job creation timestamp */
   createdAt: string;
   /** Job completion timestamp */

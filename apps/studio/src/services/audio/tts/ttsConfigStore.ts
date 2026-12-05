@@ -4,13 +4,14 @@
  * Automatically persists settings in localStorage.
  */
 
-export type TTSMode = 'offline' | 'cloud';
+export type TTSMode = 'managed' | 'byok' | 'offline' | 'cloud';
 
 export type TTSPresetKey = 'openai' | 'siliconflow' | 'gemini' | 'custom';
 
 export interface TTSVoiceItem {
   id: string;
   name: string;
+  nameEn?: string;
   lang: string;
   description?: string;
 }
@@ -32,6 +33,7 @@ export interface TTSStoredConfig {
   model: string;
   voice: string;
   speed: number;
+  managedVoice?: string;
 }
 
 import {
@@ -39,6 +41,7 @@ import {
   getProviderCredentials,
   setProviderCredentials,
 } from '@/services/ai/aiProviderVault';
+import { isUserAuthenticated } from '@/services/storage';
 
 export const TTS_PRESETS: Record<TTSPresetKey, TTSPresetDefinition> = {
   openai: {
@@ -47,12 +50,12 @@ export const TTS_PRESETS: Record<TTSPresetKey, TTSPresetDefinition> = {
     defaultModel: 'tts-1',
     models: ['tts-1', 'tts-1-hd', 'gpt-4o-mini-tts'],
     voices: [
-      { id: 'alloy', name: 'Alloy (自然通用)', lang: 'multilingual' },
-      { id: 'echo', name: 'Echo (沉稳男声)', lang: 'multilingual' },
-      { id: 'fable', name: 'Fable (叙事解说)', lang: 'multilingual' },
-      { id: 'onyx', name: 'Onyx (磁性男声)', lang: 'multilingual' },
-      { id: 'nova', name: 'Nova (知性女声)', lang: 'multilingual' },
-      { id: 'shimmer', name: 'Shimmer (明快女声)', lang: 'multilingual' },
+      { id: 'alloy', name: 'Alloy (自然通用)', nameEn: 'Alloy (Versatile & Natural)', lang: 'multilingual' },
+      { id: 'echo', name: 'Echo (沉稳男声)', nameEn: 'Echo (Warm & Steady Male)', lang: 'multilingual' },
+      { id: 'fable', name: 'Fable (叙事解说)', nameEn: 'Fable (Expressive Narrative)', lang: 'multilingual' },
+      { id: 'onyx', name: 'Onyx (磁性男声)', nameEn: 'Onyx (Deep & Resonant Male)', lang: 'multilingual' },
+      { id: 'nova', name: 'Nova (知性女声)', nameEn: 'Nova (Warm & Energetic Female)', lang: 'multilingual' },
+      { id: 'shimmer', name: 'Shimmer (明快女声)', nameEn: 'Shimmer (Bright & Clear Female)', lang: 'multilingual' },
     ],
     helpUrl: 'https://platform.openai.com/api-keys',
   },
@@ -66,10 +69,10 @@ export const TTS_PRESETS: Record<TTSPresetKey, TTSPresetDefinition> = {
       'FunAudioLLM/SenseVoiceSmall',
     ],
     voices: [
-      { id: 'alex', name: 'Alex (沉稳解说)', lang: 'zh/en' },
-      { id: 'benjamin', name: 'Benjamin (质感男声)', lang: 'zh/en' },
-      { id: 'claire', name: 'Claire (知性女声)', lang: 'zh/en' },
-      { id: 'david', name: 'David (标准男声)', lang: 'zh/en' },
+      { id: 'alex', name: 'Alex (沉稳解说)', nameEn: 'Alex (Steady Narration)', lang: 'zh/en' },
+      { id: 'benjamin', name: 'Benjamin (质感男声)', nameEn: 'Benjamin (Textured Male)', lang: 'zh/en' },
+      { id: 'claire', name: 'Claire (知性女声)', nameEn: 'Claire (Gentle & Wise Female)', lang: 'zh/en' },
+      { id: 'david', name: 'David (标准男声)', nameEn: 'David (Standard Male)', lang: 'zh/en' },
     ],
     helpUrl: 'https://cloud.siliconflow.cn/account/ak',
   },
@@ -85,11 +88,11 @@ export const TTS_PRESETS: Record<TTSPresetKey, TTSPresetDefinition> = {
       'gemini-2.0-flash',
     ],
     voices: [
-      { id: 'Puck', name: 'Puck (活力自然男声)', lang: 'multilingual' },
-      { id: 'Charon', name: 'Charon (沉稳厚重男声)', lang: 'multilingual' },
-      { id: 'Kore', name: 'Kore (知性温婉女声)', lang: 'multilingual' },
-      { id: 'Fenrir', name: 'Fenrir (清爽磁性男声)', lang: 'multilingual' },
-      { id: 'Aoede', name: 'Aoede (典雅叙事女声)', lang: 'multilingual' },
+      { id: 'Puck', name: 'Puck (活力自然男声)', nameEn: 'Puck (Energetic Natural Male)', lang: 'multilingual' },
+      { id: 'Charon', name: 'Charon (沉稳厚重男声)', nameEn: 'Charon (Deep & Steady Male)', lang: 'multilingual' },
+      { id: 'Kore', name: 'Kore (知性温婉女声)', nameEn: 'Kore (Gentle & Wise Female)', lang: 'multilingual' },
+      { id: 'Fenrir', name: 'Fenrir (清爽磁性男声)', nameEn: 'Fenrir (Crisp & Magnetic Male)', lang: 'multilingual' },
+      { id: 'Aoede', name: 'Aoede (典雅叙事女声)', nameEn: 'Aoede (Elegant Narrative Female)', lang: 'multilingual' },
     ],
     helpUrl: 'https://ai.google.dev/gemini-api/docs/speech-generation',
   },
@@ -119,11 +122,14 @@ export const DEFAULT_TTS_CONFIG: TTSStoredConfig = {
   model: TTS_PRESETS.openai.defaultModel,
   voice: 'alloy',
   speed: 1.0,
+  managedVoice: 'Puck',
 };
 
 let memoryTTSConfig: TTSStoredConfig = { ...DEFAULT_TTS_CONFIG };
 
 export function getStoredTTSConfig(): TTSStoredConfig {
+  const isAuth = isUserAuthenticated();
+
   if (typeof window === 'undefined' || !window.localStorage) {
     const config = { ...memoryTTSConfig };
     if (!config.apiKey.trim()) {
@@ -132,22 +138,53 @@ export function getStoredTTSConfig(): TTSStoredConfig {
         config.apiKey = vaultCreds.apiKey;
       }
     }
+    if (isAuth && (!config.mode || config.mode === 'offline')) {
+      config.mode = 'managed';
+    } else if (!isAuth && config.mode === 'managed') {
+      config.mode = config.apiKey ? 'byok' : 'offline';
+    }
     return config;
   }
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : null;
+
+    // Smart default: if no saved config in localStorage, authenticated users default to 'managed'
+    const defaultMode: TTSMode = isAuth ? 'managed' : 'offline';
+
     const config: TTSStoredConfig = {
       ...DEFAULT_TTS_CONFIG,
-      ...parsed,
+      mode: defaultMode,
+      ...(parsed || {}),
     };
+
+    // Ensure managedVoice is set
+    if (!config.managedVoice) {
+      config.managedVoice = 'Puck';
+    }
 
     // Check shared aiProviderVault if apiKey is empty
     if (!config.apiKey.trim()) {
       const vaultCreds = getProviderCredentials(config.preset as AIProviderId);
       if (vaultCreds.apiKey.trim()) {
         config.apiKey = vaultCreds.apiKey;
+      }
+    }
+
+    // Migration logic for legacy 'cloud' mode or state transitions
+    if (parsed) {
+      if (config.mode === 'cloud') {
+        if (config.apiKey.trim()) {
+          config.mode = 'byok';
+        } else if (isAuth) {
+          config.mode = 'managed';
+        } else {
+          config.mode = 'offline';
+        }
+      } else if (config.mode === 'managed' && !isAuth) {
+        // Safe runtime downgrade if user logged out
+        config.mode = config.apiKey.trim() ? 'byok' : 'offline';
       }
     }
 
@@ -163,7 +200,10 @@ export function getStoredTTSConfig(): TTSStoredConfig {
     return config;
   } catch (e) {
     console.warn('Failed to read TTS config from localStorage:', e);
-    return { ...DEFAULT_TTS_CONFIG };
+    return {
+      ...DEFAULT_TTS_CONFIG,
+      mode: isAuth ? 'managed' : 'offline',
+    };
   }
 }
 

@@ -6,6 +6,7 @@ import { sanitizeDSL } from '@/stores/useProjectStore';
 import { Maximize2, Minimize2, ExternalLink, AlertCircle, Loader2 } from 'lucide-react';
 import { speakWebSpeech, stopWebSpeech, getStoredTTSConfig } from '@/services/audio';
 import { getSceneVoiceoverScript, ARCHITECTURE_TEMPLATES } from '@/templates';
+import { sanitizeWebsiteUrl } from '@/utils/brandingSecurity';
 
 export interface AudiencePlayerViewProps {
   projectId?: string;
@@ -396,16 +397,36 @@ export const AudiencePlayerView: React.FC<AudiencePlayerViewProps> = ({
         </div>
       </div>
 
-      {/* 4. Powered by FocusFlow subtle watermark in embed mode */}
-      {isEmbed && (
-        <a
-          href="https://focusflow.io"
-          target="_blank"
-          rel="noreferrer"
-          className="absolute bottom-2 right-3 text-[10px] text-neutral-500 hover:text-neutral-400 transition z-20 pointer-events-auto bg-black/40 backdrop-blur px-2 py-0.5 rounded"
-        >
-          Powered by FocusFlow
-        </a>
+      {/* 4. 水印与品牌微标 (嵌入模式下响应 dsl.meta.branding.mode，NONE 时 100% 移除) */}
+      {isEmbed && dsl?.meta?.branding?.mode !== 'NONE' && (
+        dsl?.meta?.branding?.mode === 'CUSTOM' && dsl.meta.branding.custom ? (
+          <a
+            href={sanitizeWebsiteUrl(dsl.meta.branding.custom.websiteUrl) || undefined}
+            target={sanitizeWebsiteUrl(dsl.meta.branding.custom.websiteUrl) ? '_blank' : undefined}
+            rel="noreferrer"
+            className="absolute bottom-2 right-3 text-[10px] text-neutral-400 hover:text-white transition z-20 pointer-events-auto bg-black/50 backdrop-blur px-2 py-0.5 rounded flex items-center gap-1.5"
+          >
+            {dsl.meta.branding.custom.logoUrl && (
+              <img
+                src={dsl.meta.branding.custom.logoUrl}
+                alt=""
+                className="max-h-3 max-w-[40px] object-contain"
+              />
+            )}
+            {dsl.meta.branding.custom.brandName && (
+              <span>{dsl.meta.branding.custom.brandName}</span>
+            )}
+          </a>
+        ) : (
+          <a
+            href="https://focusflow.io"
+            target="_blank"
+            rel="noreferrer"
+            className="absolute bottom-2 right-3 text-[10px] text-neutral-500 hover:text-neutral-400 transition z-20 pointer-events-auto bg-black/40 backdrop-blur px-2 py-0.5 rounded"
+          >
+            Powered by FocusFlow
+          </a>
+        )
       )}
     </div>
   );

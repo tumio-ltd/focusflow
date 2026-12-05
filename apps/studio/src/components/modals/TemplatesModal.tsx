@@ -143,7 +143,7 @@ export function TemplatesModal({
         </div>
 
         {/* 模板网格卡片列表 */}
-        <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4.5 flex-1">
+        <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4.5 flex-1 scrollbar-thin">
           {filteredTemplates.map((tpl) => {
             const displayTitle = getTemplateTitle(tpl, currentLang);
             const displayDesc = getTemplateDesc(tpl, currentLang);

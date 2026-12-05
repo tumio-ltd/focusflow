@@ -5,6 +5,24 @@ import playerCss from '@focusflow/player/styles.css?raw';
 // @ts-ignore
 import playerIife from '@focusflow/player/dist/focusflow.iife.js?raw';
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeUrl(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  const trimmed = rawUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return '';
+}
+
 /**
  * 编译 FocusFlow 0 依赖纯前端单文件独立 HTML
  */
@@ -26,6 +44,16 @@ export async function compileStandaloneHtml(dsl: FocusFlowDSL): Promise<string> 
     showProgress: true,
   };
 
+  const brandingMode = exportDSL.meta?.branding?.mode || 'OFFICIAL';
+  const customBranding = exportDSL.meta?.branding?.custom;
+  const isCustomBranding = brandingMode.toUpperCase() === 'CUSTOM' && Boolean(customBranding);
+  const isOfficialBranding = brandingMode.toUpperCase() === 'OFFICIAL';
+  const showWatermark = isCustomBranding || isOfficialBranding;
+
+  const safeCustomWebsiteUrl = isCustomBranding ? sanitizeUrl(customBranding?.websiteUrl) : '';
+  const safeCustomBrandName = isCustomBranding ? escapeHtml(customBranding?.brandName || '') : '';
+  let safeCustomLogoUrl = isCustomBranding ? (customBranding?.logoUrl || '') : '';
+
   // 若底图不是 Base64 Data URL（如 blob: 或本地静态相对路径），自动转为内嵌 Base64 Data URL 确保脱机完全自包含与零 CORS 报错
   if (exportDSL.asset?.url && !exportDSL.asset.url.startsWith('data:')) {
     try {
@@ -34,6 +62,19 @@ export async function compileStandaloneHtml(dsl: FocusFlowDSL): Promise<string> 
       exportDSL.asset.url = await blobToDataUrl(blob);
     } catch (e) {
       console.warn('Failed to embed base image as base64 in standalone HTML:', e);
+    }
+  }
+
+  // 若自定义品牌微标 Logo 不是 Base64 Data URL，自动转为内嵌 Base64 Data URL 确保脱机完全自包含
+  if (customBranding?.logoUrl && !customBranding.logoUrl.startsWith('data:')) {
+    try {
+      const resp = await fetch(customBranding.logoUrl);
+      const blob = await resp.blob();
+      const base64Logo = await blobToDataUrl(blob);
+      customBranding.logoUrl = base64Logo;
+      safeCustomLogoUrl = base64Logo;
+    } catch (e) {
+      console.warn('Failed to embed custom branding logo as base64 in standalone HTML:', e);
     }
   }
 
@@ -136,8 +177,9 @@ const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fi
     ${playerCss || ''}
 
     /* ==========================================================================
-       FocusFlow Official Watermark Badge (开源版官方微型水印角标)
+       FocusFlow Branding & Watermark Badge (官方微标 / 团队专属品牌微标)
        ========================================================================== */
+    ${showWatermark ? `
     .ff-watermark-badge {
       --ff-watermark-y: 0px;
       position: fixed;
@@ -236,6 +278,33 @@ const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fi
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
+    /* 团队专属自定义微标胶囊样式 (Spec 73 §5.3) */
+    .ff-custom-badge {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(148, 163, 184, 0.28);
+      gap: 8px;
+      padding: 4px 11px 4px 7px;
+    }
+    .ff-custom-badge:hover {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .ff-custom-logo-img {
+      max-height: 18px;
+      max-width: 64px;
+      object-fit: contain;
+      border-radius: 4px;
+      display: block;
+    }
+    .ff-custom-brand-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
     /* 移动端与窄屏自适应 (避让底部控制栏，精简字样) */
     @media (max-width: 640px) {
       .ff-watermark-badge {
@@ -262,7 +331,15 @@ const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fi
       .ff-watermark-brand {
         font-size: 10px;
       }
+      .ff-custom-logo-img {
+        max-height: 15px;
+        max-width: 48px;
+      }
+      .ff-custom-brand-name {
+        font-size: 10px;
+      }
     }
+    ` : ''}
 
     /* 移动端竖屏横屏指引与自适应 */
     @media (max-width: 768px) and (orientation: portrait) {
@@ -322,7 +399,16 @@ const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fi
     <span>建议旋转至横屏浏览全景</span>
   </div>
 
-  <!-- FocusFlow Official Watermark Badge (开源版官方微型水印角标) -->
+  ${isCustomBranding ? `<!-- FocusFlow Custom Team Branding Badge (团队专属品牌微标) -->
+  <a
+    ${safeCustomWebsiteUrl ? `href="${safeCustomWebsiteUrl}" target="_blank" rel="noopener noreferrer"` : ''}
+    class="ff-watermark-badge ff-custom-badge"
+    data-testid="focusflow-custom-branding-badge"
+    title="${safeCustomBrandName || 'Custom Team Branding'}"
+  >
+    ${safeCustomLogoUrl ? `<img src="${safeCustomLogoUrl}" alt="${safeCustomBrandName}" class="ff-custom-logo-img" />` : ''}
+    ${safeCustomBrandName ? `<span class="ff-custom-brand-name">${safeCustomBrandName}</span>` : ''}
+  </a>` : isOfficialBranding ? `<!-- FocusFlow Official Watermark Badge (开源版官方微型水印角标) -->
   <a
     href="https://tumio-ltd.github.io/focusflow/"
     target="_blank"
@@ -338,7 +424,7 @@ const WATERMARK_SVG_LOGO = `<svg viewBox="0 0 128 128" width="14" height="14" fi
       <span class="ff-watermark-prefix">Powered by</span>
       <span class="ff-watermark-brand">FocusFlow</span>
     </span>
-  </a>
+  </a>` : ''}
 
   <script>
     ${playerIife || ''}

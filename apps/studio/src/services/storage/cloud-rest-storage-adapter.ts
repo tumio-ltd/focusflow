@@ -1,18 +1,21 @@
 import type { FocusFlowDSL } from '@focusflow/dsl';
 import {
-  focusflowProjectsControllerCreateProject,
-  focusflowProjectsControllerDeleteProject,
-  focusflowProjectsControllerDuplicateProject,
-  focusflowProjectsControllerGetProject,
-  focusflowProjectsControllerListProjects,
-  focusflowProjectsControllerUpdateProject,
+  focusflowProjectsControllerCreateProject0,
+  focusflowProjectsControllerDeleteProject0,
+  focusflowProjectsControllerDuplicateProject0,
+  focusflowProjectsControllerGetProject0,
+  focusflowProjectsControllerListProjects0,
+  focusflowProjectsControllerUpdateProject0,
 } from '@/api/generated/focusflow-projects/focusflow-projects';
+import type { ProjectResponseDto } from '@/api/model';
 import { getActiveWorkspaceId } from '@/api/custom-instance';
 import type {
   IProjectRepository,
   ProjectMetaIndex,
   ProjectRecord,
 } from './project-repository.interface';
+import { IndexedDbStorageAdapter } from './indexeddb-storage-adapter';
+import { materializeDslBlobs } from './cloud-sync';
 
 /**
  * Mode-B Cloud REST Storage Adapter communicating with NestJS API using Orval React-Query / Axios SDK
@@ -23,12 +26,12 @@ export class CloudRestStorageAdapter implements IProjectRepository {
   async listProjects(): Promise<ProjectMetaIndex[]> {
     try {
       const workspaceId = getActiveWorkspaceId() || undefined;
-      const response = await focusflowProjectsControllerListProjects({
+      const response = await focusflowProjectsControllerListProjects0({
         workspaceId,
         limit: 100,
       });
 
-      return (response.projects || []).map((item) => {
+      return (response.projects || []).map((item: ProjectResponseDto) => {
         const dsl = (item.dslJson || {}) as unknown as Partial<FocusFlowDSL>;
         return {
           id: item.id,
@@ -50,11 +53,25 @@ export class CloudRestStorageAdapter implements IProjectRepository {
   }
 
   async loadProject(id: string): Promise<ProjectRecord | null> {
+    // Mode-A draft IDs (format 'proj_...') only exist locally in IndexedDB, never on cloud REST backend
+    if (!id || id.startsWith('proj_') || id === 'local') {
+      return null;
+    }
+
     try {
-      const project = await focusflowProjectsControllerGetProject(id);
+      const project = await focusflowProjectsControllerGetProject0(id);
       if (!project) return null;
 
       const dsl = (project.dslJson || {}) as unknown as FocusFlowDSL;
+
+      // 🌟 Re-hydrate binary assets (imageBlob, audioBlob, sceneAudioBlobs) from local IndexedDB cache if present
+      let localCached: ProjectRecord | null = null;
+      try {
+        const localRepo = new IndexedDbStorageAdapter();
+        localCached = await localRepo.loadProject(project.id);
+      } catch {
+        // Ignore cache lookup error
+      }
 
       return {
         id: project.id,
@@ -68,8 +85,14 @@ export class CloudRestStorageAdapter implements IProjectRepository {
         workspaceId: project.workspaceId,
         versionNo: project.versionNo,
         dsl,
+        imageBlob: localCached?.imageBlob,
+        audioBlob: localCached?.audioBlob,
+        sceneAudioBlobs: localCached?.sceneAudioBlobs,
       };
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return null;
+      }
       console.error(`[CloudRestStorageAdapter] Failed to load cloud project ${id}:`, err);
       return null;
     }
@@ -77,18 +100,55 @@ export class CloudRestStorageAdapter implements IProjectRepository {
 
   async saveProject(record: ProjectRecord): Promise<void> {
     try {
+      // 🌟 Safety Circuit Breaker: Do NOT send unmaterialized local drafts to the cloud!
+      if (!record.id || record.id === '__local_draft__' || record.id.startsWith('draft_')) {
+        console.warn('[CloudRestStorageAdapter] Refusing to persist unmaterialized draft to cloud API. Materialize explicitly.');
+        try {
+          const localRepo = new IndexedDbStorageAdapter();
+          await localRepo.saveProject(record);
+        } catch (cacheErr) {
+          console.warn('[CloudRestStorageAdapter] Failed to cache draft to IndexedDB:', cacheErr);
+        }
+        return;
+      }
+
       // If project has a local draft ID format ('proj_...'), create it on the cloud first
       const isLocalDraftId = record.id.startsWith('proj_');
+      const workspaceId = record.workspaceId || getActiveWorkspaceId() || undefined;
+
+      // 🌟 Materialize ephemeral in-memory blobs (audio narration, backdrop) to S3/R2 before cloud persistence
+      if (workspaceId && record.dsl) {
+        try {
+          const { dsl: materializedDsl, hasMaterialized } = await materializeDslBlobs(
+            record.dsl,
+            workspaceId,
+            record.id,
+          );
+          if (hasMaterialized) {
+            record.dsl = materializedDsl;
+          }
+        } catch (matErr) {
+          console.warn('[CloudRestStorageAdapter] Background blob materialization warning:', matErr);
+        }
+      }
 
       if (!isLocalDraftId) {
         try {
-          const updated = await focusflowProjectsControllerUpdateProject(record.id, {
+          const updated = await focusflowProjectsControllerUpdateProject0(record.id, {
             title: record.title,
             dslJson: record.dsl as unknown as Record<string, unknown>,
           });
           record.updatedAt = new Date(updated.updatedAt).getTime();
           record.versionNo = updated.versionNo;
           record.isCloud = true;
+
+          // 🌟 Persist binary assets to local IndexedDB shadow cache so refreshing browser never loses Blobs
+          try {
+            const localRepo = new IndexedDbStorageAdapter();
+            await localRepo.saveProject(record);
+          } catch (cacheErr) {
+            console.warn('[CloudRestStorageAdapter] Failed to cache binary assets to IndexedDB:', cacheErr);
+          }
           return;
         } catch (err: any) {
           // If not found on cloud, fall through to create
@@ -99,8 +159,7 @@ export class CloudRestStorageAdapter implements IProjectRepository {
       }
 
       // Create new project on cloud
-      const workspaceId = record.workspaceId || getActiveWorkspaceId() || undefined;
-      const created = await focusflowProjectsControllerCreateProject({
+      const created = await focusflowProjectsControllerCreateProject0({
         title: record.title,
         workspaceId,
         dslJson: record.dsl as unknown as Record<string, unknown>,
@@ -114,6 +173,14 @@ export class CloudRestStorageAdapter implements IProjectRepository {
       record.createdAt = new Date(created.createdAt).getTime();
       record.updatedAt = new Date(created.updatedAt).getTime();
       record.isCloud = true;
+
+      // 🌟 Persist binary assets to local IndexedDB shadow cache under the new cloud ID
+      try {
+        const localRepo = new IndexedDbStorageAdapter();
+        await localRepo.saveProject(record);
+      } catch (cacheErr) {
+        console.warn('[CloudRestStorageAdapter] Failed to cache binary assets to IndexedDB:', cacheErr);
+      }
     } catch (err) {
       console.error('[CloudRestStorageAdapter] Failed to save cloud project:', err);
       throw err;
@@ -122,7 +189,7 @@ export class CloudRestStorageAdapter implements IProjectRepository {
 
   async deleteProject(id: string): Promise<void> {
     try {
-      await focusflowProjectsControllerDeleteProject(id);
+      await focusflowProjectsControllerDeleteProject0(id);
     } catch (err) {
       console.error(`[CloudRestStorageAdapter] Failed to delete cloud project ${id}:`, err);
       throw err;
@@ -134,7 +201,7 @@ export class CloudRestStorageAdapter implements IProjectRepository {
       const existing = await this.loadProject(id);
       const title = existing ? `${existing.title} (副本)` : undefined;
 
-      const duplicated = await focusflowProjectsControllerDuplicateProject(id, {
+      const duplicated = await focusflowProjectsControllerDuplicateProject0(id, {
         title,
       });
 
@@ -147,7 +214,7 @@ export class CloudRestStorageAdapter implements IProjectRepository {
 
   async renameProject(id: string, newTitle: string): Promise<void> {
     try {
-      await focusflowProjectsControllerUpdateProject(id, {
+      await focusflowProjectsControllerUpdateProject0(id, {
         title: newTitle,
       });
     } catch (err) {

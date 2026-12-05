@@ -12,7 +12,8 @@ import {
   AlertTriangle 
 } from 'lucide-react';
 import { Button, Input, Badge } from '@/components/ui';
-import { parseImageFile, parseImageUrl, formatBytes, ImageMeta } from '@/utils/imageDecoder';
+import { parseImageUrl, formatBytes, ImageMeta } from '@/utils/imageDecoder';
+import { StorageAdapter } from '@/services/storage';
 
 export interface ImageUploadModalProps {
   isOpen: boolean;
@@ -26,6 +27,8 @@ export function ImageUploadModal({ isOpen, onClose, onImport }: ImageUploadModal
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [isCloudUpload, setIsCloudUpload] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [parsedMeta, setParsedMeta] = useState<ImageMeta | null>(null);
   const [enableAutoTour, setEnableAutoTour] = useState(true);
@@ -36,6 +39,8 @@ export function ImageUploadModal({ isOpen, onClose, onImport }: ImageUploadModal
     setIsDragging(false);
     setUrlInput('');
     setLoading(false);
+    setUploadProgress(null);
+    setIsCloudUpload(false);
     setError(null);
     setParsedMeta(null);
     setEnableAutoTour(true);
@@ -61,15 +66,21 @@ export function ImageUploadModal({ isOpen, onClose, onImport }: ImageUploadModal
   const handleFileProcess = async (file: File) => {
     setError(null);
     setLoading(true);
+    setUploadProgress(0);
     setParsedMeta(null);
+    setIsCloudUpload(false);
     try {
-      const meta = await parseImageFile(file);
-      setParsedMeta(meta);
+      const result = await StorageAdapter.uploadImage(file, {
+        onProgress: (pct) => setUploadProgress(pct),
+      });
+      setParsedMeta(result.meta);
+      setIsCloudUpload(result.isCloud);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : t('invalidImage');
       setError(message);
     } finally {
       setLoading(false);
+      setUploadProgress(null);
     }
   };
 
@@ -221,8 +232,28 @@ export function ImageUploadModal({ isOpen, onClose, onImport }: ImageUploadModal
             </div>
           )}
 
+          {/* 实时上传进度条 (TASK-FE-02) */}
+          {uploadProgress !== null && (
+            <div data-testid="upload-progress-container" className="space-y-1.5 p-3 rounded-xl bg-card border border-primary/30">
+              <div className="flex justify-between items-center text-xs">
+                <span className="font-medium text-foreground flex items-center gap-1.5">
+                  <UploadCloud className="w-3.5 h-3.5 text-primary animate-pulse" />
+                  <span>{t('uploadingToStorage', '正在直传云存储 (R2)...')}</span>
+                </span>
+                <span className="font-mono text-primary font-semibold">{uploadProgress}%</span>
+              </div>
+              <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  data-testid="upload-progress-bar"
+                  className="h-full bg-primary transition-all duration-150 rounded-full"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           {/* 加载中状态 */}
-          {loading && (
+          {loading && uploadProgress === null && (
             <div className="flex items-center justify-center gap-2 py-4 text-xs text-primary font-medium">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>{t('parsing')}</span>
@@ -248,7 +279,7 @@ export function ImageUploadModal({ isOpen, onClose, onImport }: ImageUploadModal
                   <span className="text-sm font-semibold text-foreground truncate">{parsedMeta.fileName}</span>
                   <Badge variant="cyan">
                     <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                    {t('importSuccess')}
+                    {isCloudUpload ? t('cloudR2Ready', 'R2 云端就绪') : t('importSuccess')}
                   </Badge>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1 font-mono">

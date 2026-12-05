@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import type { ElementBox, ElementPath } from '@focusflow/dsl';
-import { Trash2, X, Activity, Waves, PenTool } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { CopyableIdBadge } from '@/components/ui';
 import { useEditorStore, useProjectStore } from '@/stores';
 import { useCanvasScale } from './InfiniteCanvas';

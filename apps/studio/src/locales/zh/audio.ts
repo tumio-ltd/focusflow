@@ -34,7 +34,11 @@ export default {
   // AI Voiceover Settings Modal
   settingsTitle: 'AI 提词与语音合成配置',
   dualModeBadge: '双模式',
+  triModeBadge: '自适应三模架构',
   settingsSubtitle: '可自由选用离线免 Key 浏览器原生发音，或配置云端广播级 AI 真人语音母带',
+  modeManagedTitle: '云端托管语音',
+  modeManagedBadge: '推荐 · 免 Key',
+  modeManagedDesc: '订阅或加油包额度直连，一键合成广播级真人拟真解说',
   modeOfflineTitle: '离线原生语音',
   modeOfflineBadge: '免 Key / 0 门槛',
   modeOfflineDesc: '系统原生播音员真实朗读，无蜂鸣电子音',
@@ -69,11 +73,15 @@ export default {
 
   modelLabel: '模型 (Model)',
   voiceLabel: '音色 (Voice)',
+  managedVoiceModelDesc: '由官方多模态端到端音频大模型驱动，自然断句与高保真播音级拟真发音。',
 
   previewSectionTitle: '单句连通性试听 (Preview)',
+  previewTestSection: '试听发音音质',
   previewGenerating: '生成中...',
   testVoiceBtn: '测试发音',
+  previewPlayBtn: '测试发音',
   previewSampleText: '欢迎使用 FocusFlow，新一代架构演进动态可视化系统。',
+  previewSamplePlaceholder: '输入试听测试语句...',
   previewSuccessOffline: '已通过浏览器原生语音朗读试听',
   previewSuccessCloud: '试听合成成功！音频长度 {{duration}} 秒',
   previewErrorNoKey: '请先填写 API Key 才能进行云端试听',
@@ -81,8 +89,11 @@ export default {
 
   footerPersistedNote: '配置已持久化记忆在本地',
   closeBtn: '取消',
+  cancelBtn: '取消',
   saveConfigBtn: '保存配置',
+  saveOnlyBtn: '保存配置',
   saveAndBatchBtn: '保存并一键全分幕合成',
+  batchSynthesizing: '批量合成中...',
   batchSynthesizingBtn: '合流中...',
 
   // Audio Conflict Modal

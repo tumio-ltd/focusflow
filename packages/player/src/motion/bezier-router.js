@@ -10,14 +10,23 @@ export class BezierRouter {
   }
 
   /**
-   * Resolves anchor specification string (e.g. "box-folio.right" or "box-postgres.left-top")
-   * @param {string} anchorStr 
+   * Resolves anchor specification string (e.g. "box-folio.right" or "box-postgres.left-top") or direct point { x, y }
+   * @param {string | { x: number, y: number, normal?: { dx: number, dy: number } }} anchor 
    * @param {string} defaultAnchorName - Fallback anchor if not explicitly specified (default: 'right')
    * @returns {{ x: number, y: number, normal: { dx: number, dy: number } } | null}
    */
-  resolveAnchor(anchorStr, defaultAnchorName = 'right') {
-    if (!anchorStr) return null;
-    const parts = anchorStr.split('.');
+  resolveAnchor(anchor, defaultAnchorName = 'right') {
+    if (!anchor) return null;
+    if (typeof anchor === 'object' && typeof anchor.x === 'number' && typeof anchor.y === 'number') {
+      return {
+        x: Number(anchor.x),
+        y: Number(anchor.y),
+        normal: anchor.normal || { dx: 1, dy: 0 }
+      };
+    }
+    if (typeof anchor !== 'string') return null;
+
+    const parts = anchor.split('.');
     const boxId = parts[0];
     const anchorName = parts[1] || defaultAnchorName;
 
@@ -66,25 +75,23 @@ export class BezierRouter {
    * If an anchor name is not explicitly specified (e.g. "boxA" instead of "boxA.right"),
    * the optimal anchor points (e.g. right -> left for horizontal flow, or bottom -> top for vertical)
    * are intelligently derived based on relative geometric positions.
-   * @param {string} fromStr 
-   * @param {string} toStr 
+   * @param {string | { x: number, y: number }} fromStr 
+   * @param {string | { x: number, y: number }} toStr 
    * @param {number} tension - Default 0.55
    * @returns {string} SVG Path d descriptor
    */
   route(fromStr, toStr, tension = 0.55) {
     if (!fromStr || !toStr) return 'M 0 0';
 
-    const fromParts = fromStr.split('.');
-    const toParts = toStr.split('.');
-    const fromBoxId = fromParts[0];
-    const toBoxId = toParts[0];
-
     let defaultFromAnchor = 'right';
     let defaultToAnchor = 'left';
 
+    const fromBoxId = typeof fromStr === 'string' ? fromStr.split('.')[0] : null;
+    const toBoxId = typeof toStr === 'string' ? toStr.split('.')[0] : null;
+
     // 智能推导相对空间位置：水平主导默认 right ➔ left，垂直主导默认 bottom ➔ top
-    const boxAMeta = this.elementsMap.get(fromBoxId);
-    const boxBMeta = this.elementsMap.get(toBoxId);
+    const boxAMeta = fromBoxId ? this.elementsMap.get(fromBoxId) : null;
+    const boxBMeta = toBoxId ? this.elementsMap.get(toBoxId) : null;
 
     if (boxAMeta?.data && boxBMeta?.data) {
       const boxA = boxAMeta.data;

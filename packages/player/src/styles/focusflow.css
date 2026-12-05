@@ -95,10 +95,24 @@
   opacity: 0;
   pointer-events: none;
   transform-origin: center center;
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   object-fit: cover;
+}
+
+.ff-overlay-img.active {
+  will-change: opacity, transform;
+}
+
+/* Animation Variant: Cross-Fade (Fullscreen or Backdrop Dissolve) */
+.ff-overlay-img.cross-fade {
+  transform: none;
+}
+.ff-overlay-img.cross-fade.active {
+  opacity: 1;
+  transform: none;
 }
 
 /* Animation Variant: Fade */
@@ -126,6 +140,54 @@
 .ff-overlay-img.slide-up.active {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+/* Animation Variant: Radial-Reveal (flood-fill style expansion from --ff-origin) */
+.ff-overlay-img.radial-reveal {
+  transform: none;
+  clip-path: circle(0% at var(--ff-origin, 50% 50%));
+}
+.ff-overlay-img.radial-reveal.active {
+  opacity: 1;
+  clip-path: circle(150% at var(--ff-origin, 50% 50%));
+}
+
+/* Animation Variant: Wipe-Right (scan / sliding window sweep) */
+.ff-overlay-img.wipe-right {
+  transform: none;
+  clip-path: inset(0 100% 0 0);
+}
+.ff-overlay-img.wipe-right.active {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Animation Variant: Wipe-Down */
+.ff-overlay-img.wipe-down {
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+}
+.ff-overlay-img.wipe-down.active {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Animation Variant: Shrink-Fade (erosion / snap-in contraction) */
+.ff-overlay-img.shrink-fade {
+  transform: scale(1.12);
+}
+.ff-overlay-img.shrink-fade.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Animation Variant: Grow-Fade (dilation / expansion) */
+.ff-overlay-img.grow-fade {
+  transform: scale(0.86);
+}
+.ff-overlay-img.grow-fade.active {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* Layer 1: SVG Vector Motion Overlay */
@@ -248,24 +310,28 @@
    ========================================================================== */
 .ff-callout {
   position: absolute;
-  background: rgba(13, 20, 36, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  background: rgba(13, 20, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 12px;
-  padding: 10px 16px;
-  font-size: 13px;
-  line-height: 1.45;
+  padding: 12px 18px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--ff-text);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6),
-              0 0 15px rgba(56, 189, 248, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65),
+              0 0 18px rgba(56, 189, 248, 0.12);
   opacity: 0;
   transform-origin: top left;
   transform: translateY(12px) scale(calc(0.96 / var(--ff-camera-zoom, 1)));
   transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
               transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
-  max-width: 320px;
+  max-width: 360px;
   width: max-content;
   z-index: 10;
 }

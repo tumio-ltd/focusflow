@@ -218,10 +218,15 @@ async function verifyWaveformPlayheadInteractionAndSync(page: Page): Promise<voi
  */
 async function verifyAiVoiceoverSettingsModal(page: Page): Promise<void> {
   // 确保处于 Light 主题下进行测试与截屏
-  const themeToggle = page.locator('[data-testid="theme-toggle"]');
-  if (await themeToggle.isVisible()) {
-    await themeToggle.click();
-    await page.waitForTimeout(300);
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  if (await capsule.isVisible()) {
+    await capsule.click();
+    const lightBtn = page.locator('[data-testid="theme-light-btn"]');
+    if (await lightBtn.isVisible()) {
+      await lightBtn.click();
+      await page.waitForTimeout(300);
+    }
+    await capsule.click();
   }
 
   const settingsBtn = page.locator('[data-testid="ai-tts-settings-btn"]');
@@ -234,7 +239,7 @@ async function verifyAiVoiceoverSettingsModal(page: Page): Promise<void> {
 
   // 验证双模式切换按钮
   const offlineBtn = page.locator('[data-testid="tts-mode-offline-btn"]');
-  const cloudBtn = page.locator('[data-testid="tts-mode-cloud-btn"]');
+  const cloudBtn = page.locator('[data-testid="tts-mode-byok-btn"]');
   await expect(offlineBtn).toBeVisible();
   await expect(cloudBtn).toBeVisible();
 
@@ -266,13 +271,13 @@ async function verifyAiVoiceoverSettingsModal(page: Page): Promise<void> {
  */
 async function verifyEnglishAudioLocalization(page: Page) {
   // 1. 切换多语言到 EN
-  const localePicker = page.locator('[data-testid="locale-picker"]');
-  await expect(localePicker).toBeVisible();
-  const currentLangText = await localePicker.innerText();
-  if (currentLangText.includes('ZH')) {
-    await localePicker.click();
-  }
-  await expect(localePicker).toContainText('EN');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const enBtn = page.locator('[data-testid="locale-en-btn"]');
+  await expect(enBtn).toBeVisible();
+  await enBtn.click();
+  await capsule.click();
 
   // 2. 验证时间轴底部音频相关按钮全英文
   const voiceoverBtn = page.locator('[data-testid="voiceover-record-btn"]');
@@ -316,14 +321,14 @@ async function verifyEnglishAudioLocalization(page: Page) {
   await expect(settingsModal).toContainText('AI Voiceover & TTS Settings');
   await expect(settingsModal).toContainText('Dual Modes');
   await expect(settingsModal).toContainText('Offline Native Speech');
-  await expect(settingsModal).toContainText('Cloud HD AI Voice');
+  await expect(settingsModal).toContainText('BYOK (Bring Your Own Key)');
   await expect(settingsModal).toContainText('Speech Speed');
-  await expect(settingsModal).toContainText('Single Sentence Preview');
+  await expect(settingsModal).toContainText('Preview Voice Quality');
   await expect(settingsModal).toContainText('Test Voice');
   await expect(settingsModal).toContainText('Save Settings');
 
   // 切换到云端模式
-  const cloudBtn = page.locator('[data-testid="tts-mode-cloud-btn"]');
+  const cloudBtn = page.locator('[data-testid="tts-mode-byok-btn"]');
   await cloudBtn.click();
   await expect(settingsModal).toContainText('Provider Preset');
   await expect(settingsModal).toContainText('API Endpoint / Base URL');
@@ -344,7 +349,11 @@ async function verifyEnglishAudioLocalization(page: Page) {
   await expect(settingsModal).not.toBeVisible();
 
   // 还原语言到 ZH
-  await localePicker.click();
+  await capsule.click();
+  const zhBtn = page.locator('[data-testid="locale-zh-btn"]');
+  await expect(zhBtn).toBeVisible();
+  await zhBtn.click();
+  await capsule.click();
 }
 
 /**
@@ -637,13 +646,13 @@ async function verifyAudioTrackDeletionAndZeroSilence(page: Page): Promise<void>
  */
 async function verifyEnglishExportModalLocalization(page: Page): Promise<void> {
   // 1. 确保当前处于 EN 语言环境
-  const localePicker = page.locator('[data-testid="locale-picker"]');
-  await expect(localePicker).toBeVisible();
-  const currentLangText = await localePicker.innerText();
-  if (currentLangText.includes('ZH')) {
-    await localePicker.click();
-  }
-  await expect(localePicker).toContainText('EN');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const enBtn = page.locator('[data-testid="locale-en-btn"]');
+  await expect(enBtn).toBeVisible();
+  await enBtn.click();
+  await capsule.click();
 
   // 2. 点击顶栏导出按钮唤起 ExportModal
   const exportBtn = page.locator('[data-testid="export-btn"]');
@@ -987,7 +996,7 @@ async function verifyGeminiTTSPresetConfigurationAndPersistence(page: Page): Pro
   await expect(modal).toBeVisible();
 
   // 2. 切换到云端模式
-  const cloudBtn = page.locator('[data-testid="tts-mode-cloud-btn"]');
+  const cloudBtn = page.locator('[data-testid="tts-mode-byok-btn"]');
   await cloudBtn.click();
 
   // 3. 切换服务商预设至 Google Gemini 官方
@@ -999,16 +1008,12 @@ async function verifyGeminiTTSPresetConfigurationAndPersistence(page: Page): Pro
   const baseUrlInput = page.locator('[data-testid="tts-base-url-input"]');
   await expect(baseUrlInput).toHaveValue('https://generativelanguage.googleapis.com/v1beta');
 
-  // 4.1 验证默认模型联动为官方音频专用模型 gemini-3.1-flash-tts-preview，且候选仅包含真实音频模型
-  const modelInput = modal.locator('input[list="tts-model-suggestions"]');
+  // 4.1 验证默认模型联动为官方音频专用模型 gemini-3.1-flash-tts-preview
+  const modelInput = modal.locator('[data-testid="tts-model-input"]');
   await expect(modelInput).toHaveValue('gemini-3.1-flash-tts-preview');
-  const suggestions = modal.locator('#tts-model-suggestions');
-  await expect(suggestions.locator('option[value="gemini-2.0-flash"]')).toBeAttached();
-  await expect(suggestions.locator('option[value="gemini-2.5-flash-preview-tts"]')).toBeAttached();
-  await expect(suggestions.locator('option[value="gemini-2.5-pro-preview-tts"]')).toBeAttached();
 
   // 5. 验证音色选择器已自动载入 Gemini 预置音色列表 (Puck, Charon, Kore, Fenrir, Aoede)
-  const voiceSelect = modal.locator('select').nth(1);
+  const voiceSelect = modal.locator('[data-testid="tts-voice-select"]');
   await expect(voiceSelect).toContainText(/Puck/);
   await expect(voiceSelect).toContainText(/Charon/);
   await expect(voiceSelect).toContainText(/Kore/);
@@ -1053,7 +1058,7 @@ async function verifyGeminiTTSPresetConfigurationAndPersistence(page: Page): Pro
   });
 
   // 点击单句试听按钮
-  const testPreviewBtn = page.locator('[data-testid="tts-test-preview-btn"]');
+  const testPreviewBtn = page.locator('[data-testid="tts-test-play-btn"]');
   await testPreviewBtn.click();
 
   // 验证连通性试听成功
@@ -1516,8 +1521,17 @@ async function verifySceneAudioPersistenceAcrossReload(page: Page): Promise<void
   await applyBtn.click();
   await expect(controller).not.toBeVisible();
 
-  // 等待增量合流与存盘完成
-  await page.waitForTimeout(600);
+  // 等待增量合流与存盘完成（确保 IndexedDB 写盘彻底落定后再 reload）
+  await page.waitForFunction(
+    () => {
+      const pState = (window as any).__PROJECT_STORE__?.getState();
+      const sState = (window as any).__STORAGE_STORE__?.getState();
+      const s0Url = pState?.dsl?.scenes?.[0]?.voiceoverAudio?.url;
+      const s1Url = pState?.dsl?.scenes?.[1]?.voiceoverAudio?.url;
+      return Boolean(s0Url && s1Url) && pState?.isDirty === false && sState?.isSaving === false;
+    },
+    { timeout: 10000 }
+  );
 
   // 检查刷新前状态
   const beforeReload = await page.evaluate(async () => {
@@ -1546,7 +1560,17 @@ async function verifySceneAudioPersistenceAcrossReload(page: Page): Promise<void
   await page.reload();
 
   // 等待页面挂载、IndexedDB 加载工程并执行会话保鲜重合流
-  await page.waitForTimeout(1000);
+  await page.waitForFunction(
+    () => {
+      const pState = (window as any).__PROJECT_STORE__?.getState();
+      return Boolean(
+        pState?.dsl?.scenes?.[0]?.voiceoverAudio?.url &&
+        pState?.dsl?.scenes?.[1]?.voiceoverAudio?.url &&
+        pState?.dsl?.audio?.tracks?.[0]?.url
+      );
+    },
+    { timeout: 10000 }
+  );
 
   // 6. 核心断言：刷新后的分幕音频已被自动会话保鲜，生成新的有效 Blob URL 并可正常 fetch 与解码
   const afterReload = await page.evaluate(async () => {

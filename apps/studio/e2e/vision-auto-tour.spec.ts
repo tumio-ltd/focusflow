@@ -64,8 +64,12 @@ async function verifyMode2DisabledWhenNoKey(page: Page): Promise<void> {
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible();
+  await autoTourBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(modal).toBeVisible();
@@ -109,8 +113,12 @@ async function verifyMode2ActivatedWhenKeyConfigured(page: Page): Promise<void> 
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible();
+  await autoTourBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(modal).toBeVisible();
@@ -173,8 +181,12 @@ async function verifyVisionTourExecutionAndUndo(page: Page): Promise<void> {
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible();
+  await autoTourBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(modal).toBeVisible();
@@ -247,8 +259,12 @@ async function verifyVisionTourErrorAndFallbackToMode1(page: Page): Promise<void
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible();
+  await autoTourBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(modal).toBeVisible();
@@ -299,8 +315,12 @@ async function verifyVisionTourEnglishLocalization(page: Page): Promise<void> {
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible();
+  await autoTourBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(modal).toBeVisible();

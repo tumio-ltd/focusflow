@@ -17,4 +17,6 @@ export interface CreateOrderItemDto {
      * @minimum 1
      */
   quantity: number;
+  /** Target project ID for project-specific passes (e.g. Sprint Pass) */
+  projectId?: string;
 }

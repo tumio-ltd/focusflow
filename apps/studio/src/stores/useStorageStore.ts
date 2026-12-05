@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { FocusFlowDSL } from '@focusflow/dsl';
+import { useProjectStore } from './useProjectStore';
 import {
   type ProjectMetaIndex,
   type ProjectRecord,
@@ -19,17 +20,90 @@ export interface StorageState {
   isSaving: boolean;
   isLoading: boolean;
   storageMode: StorageMode;
+  isDraft: boolean;
 
   // Actions
   setStorageMode: (mode: StorageMode) => Promise<void>;
   loadProjects: () => Promise<void>;
+  setCurrentProjectId: (id: string | null) => Promise<void>;
   createProject: (title: string, dsl: FocusFlowDSL, imageBlob?: Blob, audioBlob?: Blob) => Promise<string>;
   openProject: (id: string) => Promise<ProjectRecord | null>;
-  saveProject: (id: string, dsl: FocusFlowDSL, imageBlob?: Blob, audioBlob?: Blob) => Promise<void>;
+  saveProject: (id: string | null, dsl: FocusFlowDSL, imageBlob?: Blob, audioBlob?: Blob) => Promise<void>;
+  promoteCurrentDraftToCloud: (title?: string) => Promise<string>;
   renameProject: (id: string, newTitle: string) => Promise<void>;
   duplicateProject: (id: string) => Promise<string>;
   deleteProject: (id: string) => Promise<void>;
   promoteToCloud: (id: string) => Promise<ProjectRecord>;
+}
+
+/**
+ * Extract master audioBlob and per-scene sceneAudioBlobs from memory cache or live blob: URLs
+ * so IndexedDB persistence survives page reloads for both named projects and local drafts.
+ */
+async function extractAudioPayloadsForRecord(
+  dsl: FocusFlowDSL,
+  existing?: ProjectRecord | null,
+  explicitAudioBlob?: Blob
+): Promise<{
+  resolvedAudioBlob: Blob | undefined;
+  resolvedSceneAudioBlobs: Record<string, Blob>;
+}> {
+  let resolvedAudioBlob = explicitAudioBlob || existing?.audioBlob;
+  const mainAudioUrl = dsl.audio?.tracks?.[0]?.url;
+  if (mainAudioUrl) {
+    if (mainAudioUrl.startsWith('blob:')) {
+      try {
+        const resp = await fetch(mainAudioUrl);
+        if (resp.ok) {
+          resolvedAudioBlob = await resp.blob();
+        }
+      } catch {
+        // Keep existing if fetch fails
+      }
+    }
+  } else {
+    resolvedAudioBlob = undefined;
+  }
+
+  const resolvedSceneAudioBlobs: Record<string, Blob> = {
+    ...(existing?.sceneAudioBlobs || {}),
+  };
+
+  const currentSceneIds = new Set(dsl.scenes.map((s) => s.id));
+  for (const sceneId of Object.keys(resolvedSceneAudioBlobs)) {
+    if (!currentSceneIds.has(sceneId)) {
+      delete resolvedSceneAudioBlobs[sceneId];
+    }
+  }
+
+  for (const scene of dsl.scenes) {
+    const audioUrl = scene.voiceoverAudio?.url;
+    if (!audioUrl) {
+      delete resolvedSceneAudioBlobs[scene.id];
+      continue;
+    }
+
+    const cachedBlob = getSceneAudioBlob(scene.id);
+    if (cachedBlob) {
+      resolvedSceneAudioBlobs[scene.id] = cachedBlob;
+      continue;
+    }
+
+    if (audioUrl.startsWith('blob:')) {
+      try {
+        const resp = await fetch(audioUrl);
+        if (resp.ok) {
+          const b = await resp.blob();
+          resolvedSceneAudioBlobs[scene.id] = b;
+          setSceneAudioBlob(scene.id, b);
+        }
+      } catch {
+        // Keep existing if fetch fails
+      }
+    }
+  }
+
+  return { resolvedAudioBlob, resolvedSceneAudioBlobs };
 }
 
 export const useStorageStore = create<StorageState>((set, get) => ({
@@ -38,6 +112,7 @@ export const useStorageStore = create<StorageState>((set, get) => ({
   isSaving: false,
   isLoading: false,
   storageMode: getActiveStorageMode(),
+  isDraft: false,
 
   setStorageMode: async (mode: StorageMode) => {
     setActiveStorageMode(mode);
@@ -45,13 +120,20 @@ export const useStorageStore = create<StorageState>((set, get) => ({
     await get().loadProjects();
   },
 
+  setCurrentProjectId: async (id: string | null) => {
+    await setCurrentProjectId(id);
+    set({ currentProjectId: id, isDraft: !id });
+  },
+
   loadProjects: async () => {
     set({ isLoading: true });
     try {
       const repo = getStorageRepository(get().storageMode);
       const list = await repo.listProjects();
+      // 🌟 Sort projects by updatedAt DESC so projectList[0] is always the most recent project
+      list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       const currentId = await getCurrentProjectId();
-      set({ projectList: list, currentProjectId: currentId });
+      set({ projectList: list, currentProjectId: currentId, isDraft: !currentId });
     } catch (err) {
       console.error('[StorageStore] Failed to load projects:', err);
     } finally {
@@ -62,35 +144,11 @@ export const useStorageStore = create<StorageState>((set, get) => ({
   createProject: async (title, dsl, imageBlob, audioBlob) => {
     const id = `proj_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const now = Date.now();
-    let resolvedAudioBlob = audioBlob;
-    const mainAudioUrl = dsl.audio?.tracks?.[0]?.url;
-    if (!resolvedAudioBlob && mainAudioUrl && mainAudioUrl.startsWith('blob:')) {
-      try {
-        const resp = await fetch(mainAudioUrl);
-        if (resp.ok) {
-          resolvedAudioBlob = await resp.blob();
-        }
-      } catch {}
-    }
-
-    const resolvedSceneAudioBlobs: Record<string, Blob> = {};
-    for (const scene of dsl.scenes) {
-      if (scene.voiceoverAudio?.url) {
-        const inMemoryBlob = getSceneAudioBlob(scene.id);
-        if (inMemoryBlob) {
-          resolvedSceneAudioBlobs[scene.id] = inMemoryBlob;
-        } else if (scene.voiceoverAudio.url.startsWith('blob:')) {
-          try {
-            const resp = await fetch(scene.voiceoverAudio.url);
-            if (resp.ok) {
-              const b = await resp.blob();
-              resolvedSceneAudioBlobs[scene.id] = b;
-              setSceneAudioBlob(scene.id, b);
-            }
-          } catch {}
-        }
-      }
-    }
+    const { resolvedAudioBlob, resolvedSceneAudioBlobs } = await extractAudioPayloadsForRecord(
+      dsl,
+      null,
+      audioBlob
+    );
 
     const record: ProjectRecord = {
       id,
@@ -161,7 +219,7 @@ export const useStorageStore = create<StorageState>((set, get) => ({
       }
 
       await setCurrentProjectId(id);
-      set({ currentProjectId: id });
+      set({ currentProjectId: id, isDraft: false });
     }
     return record;
   },
@@ -169,66 +227,51 @@ export const useStorageStore = create<StorageState>((set, get) => ({
   saveProject: async (id, dsl, imageBlob, audioBlob) => {
     set({ isSaving: true });
     try {
+      // 🌟 Safety Circuit Breaker: If id is null or draft, save exclusively to local IndexedDB shadow draft key!
+      if (!id || id === '__local_draft__' || id.startsWith('draft_')) {
+        const localRepo = getStorageRepository('indexeddb');
+        const existingDraft = await localRepo.loadProject('__local_draft__');
+        const now = Date.now();
+        const { resolvedAudioBlob, resolvedSceneAudioBlobs } = await extractAudioPayloadsForRecord(
+          dsl,
+          existingDraft,
+          audioBlob
+        );
+        const draftRecord: ProjectRecord = {
+          id: '__local_draft__',
+          title: dsl.meta.title || existingDraft?.title || '草稿演示',
+          createdAt: existingDraft?.createdAt || now,
+          updatedAt: now,
+          sceneCount: dsl.scenes.length,
+          dsl,
+          imageBlob: imageBlob || existingDraft?.imageBlob,
+          audioBlob: resolvedAudioBlob,
+          sceneAudioBlobs: resolvedSceneAudioBlobs,
+          isCloud: false,
+        };
+        await localRepo.saveProject(draftRecord);
+        set({ isDraft: true });
+        return;
+      }
+
       const repo = getStorageRepository(get().storageMode);
-      const existing = await repo.loadProject(id);
-      const now = Date.now();
-
-      // 智能提取待持久化的主音轨 audioBlob
-      let resolvedAudioBlob = audioBlob || existing?.audioBlob;
-      const mainAudioUrl = dsl.audio?.tracks?.[0]?.url;
-      if (mainAudioUrl) {
-        if (mainAudioUrl.startsWith('blob:')) {
-          try {
-            const resp = await fetch(mainAudioUrl);
-            if (resp.ok) {
-              resolvedAudioBlob = await resp.blob();
-            }
-          } catch {
-            // Keep existing if fetch fails
-          }
-        }
+      
+      // If in cloud mode but project is a local Mode-A draft (starts with proj_),
+      // inspect local IndexedDB first for existing binary blobs to avoid asset loss
+      let existing: ProjectRecord | null = null;
+      if (get().storageMode === 'cloud' && id.startsWith('proj_')) {
+        const localRepo = getStorageRepository('indexeddb');
+        existing = await localRepo.loadProject(id);
       } else {
-        resolvedAudioBlob = undefined;
+        existing = await repo.loadProject(id);
       }
 
-      // 🌟 智能提取各分幕专属待持久化的 sceneAudioBlobs
-      const resolvedSceneAudioBlobs: Record<string, Blob> = {
-        ...(existing?.sceneAudioBlobs || {}),
-      };
-
-      const currentSceneIds = new Set(dsl.scenes.map((s) => s.id));
-      for (const sceneId of Object.keys(resolvedSceneAudioBlobs)) {
-        if (!currentSceneIds.has(sceneId)) {
-          delete resolvedSceneAudioBlobs[sceneId];
-        }
-      }
-
-      for (const scene of dsl.scenes) {
-        const audioUrl = scene.voiceoverAudio?.url;
-        if (!audioUrl) {
-          delete resolvedSceneAudioBlobs[scene.id];
-          continue;
-        }
-
-        const cachedBlob = getSceneAudioBlob(scene.id);
-        if (cachedBlob) {
-          resolvedSceneAudioBlobs[scene.id] = cachedBlob;
-          continue;
-        }
-
-        if (audioUrl.startsWith('blob:')) {
-          try {
-            const resp = await fetch(audioUrl);
-            if (resp.ok) {
-              const b = await resp.blob();
-              resolvedSceneAudioBlobs[scene.id] = b;
-              setSceneAudioBlob(scene.id, b);
-            }
-          } catch {
-            // Keep existing
-          }
-        }
-      }
+      const now = Date.now();
+      const { resolvedAudioBlob, resolvedSceneAudioBlobs } = await extractAudioPayloadsForRecord(
+        dsl,
+        existing,
+        audioBlob
+      );
 
       const record: ProjectRecord = {
         id,
@@ -248,8 +291,12 @@ export const useStorageStore = create<StorageState>((set, get) => ({
       };
 
       await repo.saveProject(record);
+      if (record.id !== id) {
+        await setCurrentProjectId(record.id);
+        useProjectStore.setState({ activeProjectId: record.id });
+      }
       const list = await repo.listProjects();
-      set({ projectList: list });
+      set({ projectList: list, currentProjectId: record.id });
     } finally {
       set({ isSaving: false });
     }
@@ -294,6 +341,16 @@ export const useStorageStore = create<StorageState>((set, get) => ({
       projectList: list,
     });
     return promotedRecord;
+  },
+
+  promoteCurrentDraftToCloud: async (customTitle?: string) => {
+    const dsl = useProjectStore.getState().dsl;
+    const title = customTitle || dsl.meta.title || 'FocusFlow 架构演示';
+    const newId = await get().createProject(title, dsl);
+    useProjectStore.setState({ activeProjectId: newId });
+    await get().setCurrentProjectId(newId);
+    set({ isDraft: false });
+    return newId;
   },
 }));
 

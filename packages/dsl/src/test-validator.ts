@@ -237,6 +237,81 @@ export function runValidatorTests() {
   const schemaParsed = FocusFlowDslSchema.safeParse(validDsl);
   assert("FocusFlowDslSchema can parse directly", schemaParsed.success === true);
 
+  // 8. Cross-Fade animation and style extension (DESIGN-76 / XFADE-01)
+  const crossFadeDsl = {
+    ...validDsl,
+    elements: {
+      ...validDsl.elements,
+      images: [
+        {
+          id: "img-screenshot-1",
+          url: "https://assets.focusflow.io/screenshots/app-main.png",
+          x: 0,
+          y: 0,
+          width: 3840,
+          height: 2160,
+          style: {
+            animation: "cross-fade" as const,
+            zIndex: 20,
+            delay: 0,
+            duration: 0.32,
+            opacity: 1.0,
+          },
+        },
+      ],
+    },
+  };
+  const crossFadeResult = validateDSL(crossFadeDsl);
+  assert("Cross-fade image with zIndex/delay/duration passes validation", crossFadeResult.valid === true);
+  assert("Validated cross-fade data has style extensions", crossFadeResult.data?.elements.images?.[0]?.style?.animation === "cross-fade" && crossFadeResult.data?.elements.images?.[0]?.style?.zIndex === 20);
+
+  // 9. Backward compatibility: legacy images (fade, zoom-fade, slide-up without new fields) pass
+  const legacyAnimDsl = {
+    ...validDsl,
+    elements: {
+      ...validDsl.elements,
+      images: [
+        {
+          id: "img-legacy-1",
+          url: "https://assets.focusflow.io/screenshots/app-thumb.png",
+          x: 100,
+          y: 100,
+          width: 800,
+          height: 600,
+          style: {
+            animation: "slide-up" as const,
+          },
+        },
+      ],
+    },
+  };
+  const legacyResult = validateDSL(legacyAnimDsl);
+  assert("Legacy image animation slide-up passes validation", legacyResult.valid === true);
+
+  // 10. Reject negative delay and non-integer zIndex on image style
+  const invalidImageStyleDsl = {
+    ...validDsl,
+    elements: {
+      ...validDsl.elements,
+      images: [
+        {
+          id: "img-invalid-style",
+          url: "https://assets.focusflow.io/screenshots/app.png",
+          x: 0,
+          y: 0,
+          width: 1920,
+          height: 1080,
+          style: {
+            delay: -0.5, // Negative delay
+            zIndex: 1.5, // Float zIndex
+          },
+        },
+      ],
+    },
+  };
+  const invalidImageStyleResult = validateDSL(invalidImageStyleDsl);
+  assert("Negative delay and float zIndex on image are rejected", invalidImageStyleResult.valid === false);
+
   console.log("=== ALL FOCUSFLOW DSL VALIDATOR TESTS PASSED PERFECTLY ===");
 }
 

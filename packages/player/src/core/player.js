@@ -11,6 +11,7 @@ import { BezierRouter } from '../motion/bezier-router.js';
 import { MotionAnimator } from '../motion/animator.js';
 import { HUDManager } from '../hud/hud-manager.js';
 import { PlaybackIsland } from '../ui/playback-island.js';
+import { resolveCalloutPosition, resolveCalloutTransformOrigin } from '../motion/callout-layout.js';
 
 function normalizeCoord(coord, base) {
   if (coord === undefined || coord === null) return '0%';
@@ -72,6 +73,7 @@ export class FocusFlowPlayer {
     this._activateRafOuter = null;
     this._activateRafInner = null;
     this._sceneTransitionToken = 0;
+    this._decodedImageIds = new Set();
 
     this.init();
   }
@@ -155,7 +157,10 @@ export class FocusFlowPlayer {
     this.camera = new CameraKinematics(this.wrapEl, this.viewportWidth, this.viewportHeight, { disabled: this.disableCamera });
     this.geometry = new GeometryCalculator(this.svgEl, this.viewportWidth, this.viewportHeight);
     this.router = new BezierRouter(this.elementsMap, { debug: this.debug });
-    this.animator = new MotionAnimator(this.elementsMap, this.calloutsMap);
+    this.animator = new MotionAnimator(this.elementsMap, this.calloutsMap, {
+      viewportWidth: this.viewportWidth,
+      viewportHeight: this.viewportHeight,
+    });
     this.events = new EventManager(this);
 
     // Render elements into SVG & Callout container
@@ -498,6 +503,7 @@ export class FocusFlowPlayer {
       const overlayImg = document.createElement('img');
       overlayImg.setAttribute('id', imgData.id);
       overlayImg.setAttribute('class', `ff-overlay-img ${imgData.style?.animation || 'zoom-fade'}`);
+      overlayImg.decoding = 'async';
       overlayImg.src = this.getAssetUrl(imgData.url);
       overlayImg.alt = imgData.id;
 
@@ -512,6 +518,10 @@ export class FocusFlowPlayer {
       overlayImg.style.width = `${widthPct}%`;
       overlayImg.style.height = `${heightPct}%`;
 
+      if (imgData.style?.origin) {
+        overlayImg.style.setProperty('--ff-origin', imgData.style.origin);
+        overlayImg.style.transformOrigin = imgData.style.origin;
+      }
       if (imgData.style?.borderRadius) {
         overlayImg.style.borderRadius = `${imgData.style.borderRadius}px`;
       }
@@ -531,6 +541,7 @@ export class FocusFlowPlayer {
     // 5. Render Callouts
     const baseW = this.viewportWidth || this.dsl.meta?.viewport?.width || 1920;
     const baseH = this.viewportHeight || this.dsl.meta?.viewport?.height || 1080;
+    const boxes = this.dsl.elements?.boxes || [];
 
     (this.dsl.scenes || []).forEach(scene => {
       (scene.activeElements?.callouts || []).forEach(callout => {
@@ -538,13 +549,13 @@ export class FocusFlowPlayer {
           const cardEl = document.createElement('div');
           cardEl.setAttribute('id', callout.id);
           cardEl.setAttribute('class', 'ff-callout');
-          // 自动将任意坐标格式 (px / 纯数字 / %) 归一化为基准百分比，杜绝高分底图/全屏缩放时溢出隐形
-          cardEl.style.left = normalizeCoord(callout.position?.left, baseW);
-          cardEl.style.top = normalizeCoord(callout.position?.top, baseH);
           cardEl.style.width = 'max-content';
 
           if (callout.style?.maxWidth) {
             cardEl.style.maxWidth = `${callout.style.maxWidth}px`;
+          }
+          if (callout.style?.padding) {
+            cardEl.style.padding = typeof callout.style.padding === 'number' ? `${callout.style.padding}px` : callout.style.padding;
           }
 
           const theme = callout.theme || 'blue';
@@ -564,9 +575,88 @@ export class FocusFlowPlayer {
 
           this.calloutLayerEl.appendChild(cardEl);
           this.calloutsMap.set(callout.id, { data: callout, dom: cardEl });
+          this._positionCalloutElement(cardEl, callout, boxes);
         }
       });
     });
+
+    // 6. Sliding window on-demand predecode for initial scenes [0..2]
+    const curIdx = this.stateMachine ? this.stateMachine.currentIndex : (this.initialSceneIndex || 0);
+    this._predecodeWindowImages(curIdx);
+  }
+
+  /**
+   * Resolves callout position using live DOM dimensions normalized from current stage pixel size back into DSL coordinate units.
+   */
+  _positionCalloutElement(cardEl, callout, boxes = this.dsl?.elements?.boxes || []) {
+    if (!cardEl || !callout) return;
+    const baseW = this.viewportWidth || this.dsl?.meta?.viewport?.width || 1920;
+    const baseH = this.viewportHeight || this.dsl?.meta?.viewport?.height || 1080;
+
+    // In browser stage playback, .ff-callout renders in viewportEl CSS pixel space (fitW x fitH),
+    // whereas targetBox coordinates live in DSL space (baseW x baseH). Convert offsetWidth/Height into DSL units.
+    const measuredStageW =
+      !this.disableCamera && this.viewportEl
+        ? (this.viewportEl.clientWidth > 0
+            ? this.viewportEl.clientWidth
+            : parseFloat(this.viewportEl.style?.width) || baseW)
+        : baseW;
+    const measuredStageH =
+      !this.disableCamera && this.viewportEl
+        ? (this.viewportEl.clientHeight > 0
+            ? this.viewportEl.clientHeight
+            : parseFloat(this.viewportEl.style?.height) || baseH)
+        : baseH;
+    const stageScaleX = measuredStageW > 0 && baseW > 0 ? measuredStageW / baseW : 1;
+    const stageScaleY = measuredStageH > 0 && baseH > 0 ? measuredStageH / baseH : 1;
+
+    const cardDims =
+      cardEl.offsetWidth > 0 && cardEl.offsetHeight > 0
+        ? {
+            width: cardEl.offsetWidth / stageScaleX,
+            height: cardEl.offsetHeight / stageScaleY,
+          }
+        : null;
+
+    const resolvedPos = resolveCalloutPosition(callout, boxes, cardDims, baseW, baseH);
+    cardEl.style.left = normalizeCoord(resolvedPos.x, baseW);
+    cardEl.style.top = normalizeCoord(resolvedPos.y, baseH);
+    cardEl.style.transformOrigin = resolveCalloutTransformOrigin(callout, baseW);
+  }
+
+  _repositionAllCallouts() {
+    if (!this.calloutsMap || this.calloutsMap.size === 0) return;
+    const boxes = this.dsl?.elements?.boxes || [];
+    this.calloutsMap.forEach(({ data, dom }) => {
+      if (data?.docking?.mode === 'relative') {
+        this._positionCalloutElement(dom, data, boxes);
+      }
+    });
+  }
+
+  /**
+   * Sliding window on-demand predecoding:
+   * Only predecodes images appearing in [sceneIndex .. sceneIndex + 2].
+   * Unseen images remain untouched to minimize initial memory footprint.
+   */
+  _predecodeWindowImages(sceneIndex) {
+    if (!this.dsl.scenes || this.dsl.scenes.length === 0) return;
+    const windowIndices = [sceneIndex, sceneIndex + 1, sceneIndex + 2];
+    for (const idx of windowIndices) {
+      if (idx >= 0 && idx < this.dsl.scenes.length) {
+        const sc = this.dsl.scenes[idx];
+        const imageIds = sc?.activeElements?.images || [];
+        for (const imgId of imageIds) {
+          if (!this._decodedImageIds.has(imgId)) {
+            const meta = this.elementsMap.get(imgId);
+            if (meta && meta.dom && typeof meta.dom.decode === 'function') {
+              this._decodedImageIds.add(imgId);
+              meta.dom.decode().catch(() => {});
+            }
+          }
+        }
+      }
+    }
   }
 
   _cancelPendingActivations() {
@@ -586,14 +676,31 @@ export class FocusFlowPlayer {
     this._cancelPendingActivations();
     const currentToken = this._sceneTransitionToken;
 
+    // Trigger sliding-window predecoding for [index .. index + 2]
+    this._predecodeWindowImages(index);
+
     // 1. Camera Transition
     this.camera.apply(scene.camera, animate);
 
-    // 2. Reset All Animated Elements
-    this.animator.resetAll();
+    // 2. Reset Animated Elements (retain shared images & hold exiting images beneath cross-fade)
+    const nextImageIds = new Set(scene?.activeElements?.images || []);
+    this.animator.resetAll({
+      keepImageIds: nextImageIds,
+      deferExitingImages: animate,
+      viewportWidth: this.viewportWidth,
+      viewportHeight: this.viewportHeight,
+    });
 
-    // 3. Double-RAF Staggered Activation with Token & Handle Protection
-    if (typeof requestAnimationFrame !== 'undefined') {
+    // 3. Staggered Activation
+    // If animate is false (e.g. headless deterministic frame stepping or seek), activate immediately without RAF delay
+    if (!animate) {
+      this.animator.activate(scene.activeElements, {
+        cameraDuration: 0,
+        animate: false,
+        viewportWidth: this.viewportWidth,
+        viewportHeight: this.viewportHeight,
+      });
+    } else if (typeof requestAnimationFrame !== 'undefined') {
       this._activateRafOuter = requestAnimationFrame(() => {
         this._activateRafOuter = null;
         if (this._sceneTransitionToken !== currentToken) return;
@@ -604,14 +711,24 @@ export class FocusFlowPlayer {
 
           // If animate is true, or if camera has a defined duration > 0, wait for camera stabilization
           const rawDuration = scene.camera?.duration !== undefined ? scene.camera.duration : 1.2;
-          const cameraDuration = animate ? rawDuration : (rawDuration > 0 ? rawDuration : 0);
-          this.animator.activate(scene.activeElements, { cameraDuration, animate });
+          const cameraDuration = rawDuration > 0 ? rawDuration : 0;
+          this.animator.activate(scene.activeElements, {
+            cameraDuration,
+            animate: true,
+            viewportWidth: this.viewportWidth,
+            viewportHeight: this.viewportHeight,
+          });
         });
       });
     } else {
       const rawDuration = scene.camera?.duration !== undefined ? scene.camera.duration : 1.2;
-      const cameraDuration = animate ? rawDuration : (rawDuration > 0 ? rawDuration : 0);
-      this.animator.activate(scene.activeElements, { cameraDuration, animate });
+      const cameraDuration = rawDuration > 0 ? rawDuration : 0;
+      this.animator.activate(scene.activeElements, {
+        cameraDuration,
+        animate: false,
+        viewportWidth: this.viewportWidth,
+        viewportHeight: this.viewportHeight,
+      });
     }
 
     // 4. Update UI Tab & Progress Bar
@@ -712,7 +829,134 @@ export class FocusFlowPlayer {
   seekTo(timeMs) {
     const res = this.stateMachine.seekTo(timeMs);
     this._syncAudioTime(timeMs);
+
+    // 1. Synchronize frame-accurate camera interpolation
+    if (this.camera && !this.disableCamera && this.dsl.scenes && this.dsl.scenes.length > 0) {
+      const curScene = this.dsl.scenes[res.index];
+      const targetCam = curScene?.camera || { zoom: 1, x: 0, y: 0, duration: 1.2 };
+      const prevScene = res.index > 0 ? this.dsl.scenes[res.index - 1] : null;
+      const prevCam = prevScene ? (prevScene.camera || { zoom: 1, x: 0, y: 0 }) : targetCam;
+      const camDurMs = (targetCam.duration !== undefined ? targetCam.duration : 1.2) * 1000;
+
+      if (prevScene && camDurMs > 0 && res.localOffset < camDurMs) {
+        const progress = Math.min(1, Math.max(0, res.localOffset / camDurMs));
+        this.camera.applyInterpolated(prevCam, targetCam, progress);
+      } else {
+        this.camera.apply(targetCam, false);
+      }
+    }
+
+    // 2. Offline deterministic Cross-Fade image interpolation (DESIGN-76 §4.6 / XFADE-05)
+    this._interpolateCrossFadeImages(res);
+
     return res;
+  }
+
+  /**
+   * Deterministic synchronous Cross-Fade frame interpolation for offline seekTo() / render-worker
+   */
+  _interpolateCrossFadeImages(res) {
+    if (!this.dsl.scenes || this.dsl.scenes.length === 0 || !this.animator) return;
+
+    const curIndex = res.index;
+    const curScene = this.dsl.scenes[curIndex];
+    const prevScene = curIndex > 0 ? this.dsl.scenes[curIndex - 1] : null;
+    if (!curScene) return;
+
+    const curImages = curScene.activeElements?.images || [];
+    const prevImages = prevScene ? (prevScene.activeElements?.images || []) : [];
+
+    // Find incoming cross-fade / backdrop images
+    const incomingCrossFadeMetas = [];
+    curImages.forEach((imgId, idx) => {
+      const meta = this.elementsMap.get(imgId);
+      if (meta && this.animator._isCrossFadeMode(meta, this.viewportWidth, this.viewportHeight)) {
+        incomingCrossFadeMetas.push({ meta, index: idx });
+      }
+    });
+
+    // When transitioning from prevScene and incoming cross-fade images exist
+    if (prevScene && incomingCrossFadeMetas.length > 0) {
+      const transitionDurationMs = 320;
+
+      if (res.localOffset < transitionDurationMs) {
+        const p = Math.min(1, Math.max(0, res.localOffset / transitionDurationMs));
+        const alpha = 1 - Math.pow(1 - p, 3); // easeOutCubic
+
+        // 1. Interpolate exiting images from previous scene
+        prevImages.forEach((prevId) => {
+          if (!curImages.includes(prevId)) {
+            const prevMeta = this.elementsMap.get(prevId);
+            if (prevMeta && prevMeta.dom) {
+              const prevDom = prevMeta.dom;
+              const isCovered = incomingCrossFadeMetas.some(({ meta: incMeta }) => {
+                const isOpaque = (incMeta.data?.style?.opacity ?? 1.0) >= 0.95;
+                const covers = this.animator._rectContainsOrCovers(incMeta.data, prevMeta.data, 0.9);
+                return isOpaque && covers;
+              });
+
+              prevDom.style.transition = 'none';
+              if (isCovered) {
+                // Sits directly underneath incoming image
+                prevDom.style.zIndex = '2';
+                prevDom.style.opacity = '1';
+                prevDom.classList.add('active');
+              } else {
+                // Not covered: fade out proportionally
+                prevDom.style.zIndex = '1';
+                const baseOpacity = prevMeta.data?.style?.opacity ?? 1.0;
+                prevDom.style.opacity = ((1 - alpha) * baseOpacity).toFixed(4);
+                if (alpha >= 0.99) {
+                  prevDom.classList.remove('active');
+                } else {
+                  prevDom.classList.add('active');
+                }
+              }
+            }
+          }
+        });
+
+        // 2. Interpolate incoming cross-fade images
+        incomingCrossFadeMetas.forEach(({ meta, index }) => {
+          const dom = meta.dom;
+          const targetOpacity = meta.data?.style?.opacity ?? 1.0;
+          const baseZ = meta.data?.style?.zIndex ?? (10 + index);
+
+          dom.style.transition = 'none';
+          dom.style.zIndex = `${baseZ}`;
+          dom.style.opacity = (alpha * targetOpacity).toFixed(4);
+          dom.classList.add('active');
+        });
+        return;
+      }
+    }
+
+    // Outside transition window (localOffset >= 320): ensure any exiting images from prevScene are hidden
+    if (prevImages.length > 0) {
+      prevImages.forEach((prevId) => {
+        if (!curImages.includes(prevId)) {
+          const prevMeta = this.elementsMap.get(prevId);
+          if (prevMeta && prevMeta.dom) {
+            prevMeta.dom.style.opacity = '0';
+            prevMeta.dom.style.zIndex = '';
+            prevMeta.dom.classList.remove('active');
+          }
+        }
+      });
+    }
+
+    // Ensure incoming cross-fade images reach full target opacity
+    if (incomingCrossFadeMetas.length > 0) {
+      incomingCrossFadeMetas.forEach(({ meta, index }) => {
+        const dom = meta.dom;
+        const targetOpacity = meta.data?.style?.opacity ?? 1.0;
+        const baseZ = meta.data?.style?.zIndex ?? (10 + index);
+        dom.style.transition = 'none';
+        dom.style.zIndex = `${baseZ}`;
+        dom.style.opacity = `${targetOpacity}`;
+        dom.classList.add('active');
+      });
+    }
   }
 
   get isPlaying() {
@@ -879,9 +1123,16 @@ export class FocusFlowPlayer {
     if (this.camera && !this.disableCamera) {
       this.camera.apply(this.camera.getCurrentCamera(), false);
     }
+    this._repositionAllCallouts();
   }
 
   clearElements() {
+    if (this.animator) {
+      this.animator.clearAllTimers();
+    }
+    if (this._decodedImageIds) {
+      this._decodedImageIds.clear();
+    }
     if (this.svgEl) {
       const children = Array.from(this.svgEl.children);
       children.forEach(child => {
@@ -918,6 +1169,12 @@ export class FocusFlowPlayer {
       this.lang = options.lang;
     }
     this._cancelPendingActivations();
+    if (this.animator) {
+      this.animator.clearAllTimers();
+    }
+    if (this._decodedImageIds) {
+      this._decodedImageIds.clear();
+    }
     this.dsl = newDSL;
     this.audioTracks = newDSL.audio?.tracks || [];
     this.initAudio();
@@ -935,6 +1192,12 @@ export class FocusFlowPlayer {
 
   destroy() {
     this._cancelPendingActivations();
+    if (this.animator) {
+      this.animator.clearAllTimers();
+    }
+    if (this._decodedImageIds) {
+      this._decodedImageIds.clear();
+    }
     if (this.playbackIsland) {
       this.playbackIsland.destroy();
       this.playbackIsland = null;

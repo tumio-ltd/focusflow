@@ -28,7 +28,9 @@ import type {
   CreateOrderDto,
   OrderResponseDto,
   PlatformOrdersControllerListOrders0Params,
-  PlatformOrdersControllerListOrders1Params
+  PlatformOrdersControllerListOrders1Params,
+  PlatformOrdersControllerPreviewProration0Params,
+  PlatformOrdersControllerPreviewProration1Params
 } from '../../model';
 
 import { customInstance } from '../../custom-instance';
@@ -376,6 +378,140 @@ export const usePlatformOrdersControllerListOrders1 = <TError = unknown,
         TContext
       > => {
       return useMutation(getPlatformOrdersControllerListOrders1MutationOptions(options), queryClient);
+    }
+    /**
+ * Calculates unused time credit and net payable amount in current currency. Rejects cross-currency changes.
+ * @summary Preview subscription upgrade/downgrade proration
+ */
+export const platformOrdersControllerPreviewProration0 = (
+    params: PlatformOrdersControllerPreviewProration0Params,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/orders/proration/preview`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformOrdersControllerPreviewProration0MutationKey = () => ['platformOrdersControllerPreviewProration0'] as const;
+
+export const getPlatformOrdersControllerPreviewProration0MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>, TError,PlatformOrdersControllerPreviewProration0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>, TError,PlatformOrdersControllerPreviewProration0MutationVariables, TContext> => {
+
+const mutationKey = getPlatformOrdersControllerPreviewProration0MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>, PlatformOrdersControllerPreviewProration0MutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  platformOrdersControllerPreviewProration0(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformOrdersControllerPreviewProration0MutationResult = NonNullable<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>>
+
+    export type PlatformOrdersControllerPreviewProration0MutationError = unknown
+    export type PlatformOrdersControllerPreviewProration0MutationVariables = {params: PlatformOrdersControllerPreviewProration0Params}
+
+    /**
+ * @summary Preview subscription upgrade/downgrade proration
+ */
+export const usePlatformOrdersControllerPreviewProration0 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>, TError,PlatformOrdersControllerPreviewProration0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformOrdersControllerPreviewProration0>>,
+        TError,
+        PlatformOrdersControllerPreviewProration0MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformOrdersControllerPreviewProration0MutationOptions(options), queryClient);
+    }
+    /**
+ * Calculates unused time credit and net payable amount in current currency. Rejects cross-currency changes.
+ * @summary Preview subscription upgrade/downgrade proration
+ */
+export const platformOrdersControllerPreviewProration1 = (
+    params: PlatformOrdersControllerPreviewProration1Params,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/platform/orders/proration/preview`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformOrdersControllerPreviewProration1MutationKey = () => ['platformOrdersControllerPreviewProration1'] as const;
+
+export const getPlatformOrdersControllerPreviewProration1MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>, TError,PlatformOrdersControllerPreviewProration1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>, TError,PlatformOrdersControllerPreviewProration1MutationVariables, TContext> => {
+
+const mutationKey = getPlatformOrdersControllerPreviewProration1MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>, PlatformOrdersControllerPreviewProration1MutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  platformOrdersControllerPreviewProration1(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformOrdersControllerPreviewProration1MutationResult = NonNullable<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>>
+
+    export type PlatformOrdersControllerPreviewProration1MutationError = unknown
+    export type PlatformOrdersControllerPreviewProration1MutationVariables = {params: PlatformOrdersControllerPreviewProration1Params}
+
+    /**
+ * @summary Preview subscription upgrade/downgrade proration
+ */
+export const usePlatformOrdersControllerPreviewProration1 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>, TError,PlatformOrdersControllerPreviewProration1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformOrdersControllerPreviewProration1>>,
+        TError,
+        PlatformOrdersControllerPreviewProration1MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformOrdersControllerPreviewProration1MutationOptions(options), queryClient);
     }
     /**
  * Retrieves complete order information including line items, amount, and expiry time.

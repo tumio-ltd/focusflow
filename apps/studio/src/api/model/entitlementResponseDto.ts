@@ -22,6 +22,10 @@ export interface EntitlementResponseDto {
   totalUsed: number;
   /** Current available real-time balance */
   balance: number;
+  /** Current available balance in monthly cycle pool */
+  cycleBalance?: number;
+  /** Current available balance in perpetual addon pool */
+  perpetualBalance?: number;
   /** Reset billing cycle */
   resetCycle: string;
   /** Next automatic quota reset ISO timestamp */

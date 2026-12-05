@@ -123,9 +123,13 @@ export class IndexedDbStorageAdapter implements IProjectRepository {
     }
   }
 
-  async setCurrentProjectId(id: string): Promise<void> {
+  async setCurrentProjectId(id: string | null): Promise<void> {
     try {
-      await set(CURRENT_ID_KEY, id);
+      if (id) {
+        await set(CURRENT_ID_KEY, id);
+      } else {
+        await del(CURRENT_ID_KEY);
+      }
     } catch (err) {
       console.error('[IndexedDbStorageAdapter] Failed to set current project id:', err);
     }

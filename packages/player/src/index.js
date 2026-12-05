@@ -12,3 +12,13 @@ export { BezierRouter } from './motion/bezier-router.js';
 export { MotionAnimator } from './motion/animator.js';
 export { HUDManager } from './hud/hud-manager.js';
 export { PlaybackIsland } from './ui/playback-island.js';
+export {
+  parseCalloutCoord,
+  resolveAdaptiveDockGap,
+  estimateCalloutDimensions,
+  resolveCalloutTransformOrigin,
+  resolveCalloutPosition,
+  computeSmartDockingUpdate,
+  pickBestDockingAnchor,
+  resolveScaledCalloutAnchorPoint,
+} from './motion/callout-layout.js';

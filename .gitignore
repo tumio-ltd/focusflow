@@ -1,3 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.modal.toml
+.venv/
+
 # Logs
 logs
 *.log
@@ -19,6 +26,7 @@ pids
 # Dependency directories
 node_modules/
 jspm_packages/
+.pnpm-store/
 
 # TypeScript cache
 *.tsbuildinfo
@@ -57,16 +65,27 @@ test-results/
 design/26_LOCAL_AGENT_ENV.md
 design/LOCAL_AGENT_ENV.md
 .local/
+# Certificates & Secrets
+certs/
+deploy/nginx/ssl.key
+deploy/nginx/ssl.crt
+*.pem
+*.key
 .env
 .env.*
 !.env.example
 !.env.local.example
+!.env.staging.example
 !.env.production.example
 
 # Temporary scratch files
 temp/
+scratch/
+report/
+*.wav
 
 # ==========================================
 # Unified Media & Heavy Assets (Managed via Cloudflare R2 & Zero Trust)
 # ==========================================
 media/
+.acceptance-runs/

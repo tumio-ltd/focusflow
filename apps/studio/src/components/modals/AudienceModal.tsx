@@ -15,6 +15,8 @@ import { speakWebSpeech, stopWebSpeech, getStoredTTSConfig } from '@/services/au
 import { sanitizeDSL } from '@/stores/useProjectStore';
 import { getSceneVoiceoverScript } from '@/templates';
 import { useEditorStore } from '@/stores/useEditorStore';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { sanitizeWebsiteUrl } from '@/utils/brandingSecurity';
 
 export interface AudienceModalProps {
   isOpen: boolean;
@@ -32,10 +34,10 @@ export function AudienceModal({
   dsl,
   initialSceneIndex = 0,
   isRecording = false,
-  recordingElapsed = 0,
+  recordingElapsed: _recordingElapsed = 0,
   onFinishRecording,
 }: AudienceModalProps) {
-  const { t, i18n } = useTranslation('export');
+  const { t: _t, i18n } = useTranslation('export');
   const currentLang = (i18n.language || 'zh').startsWith('en') ? 'en' : 'zh';
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<FocusFlowPlayer | null>(null);
@@ -48,6 +50,21 @@ export function AudienceModal({
 
   // 拓扑自愈：过滤掉可能遗留的悬空孤儿路径与失效引用
   const sanitizedDsl = React.useMemo(() => sanitizeDSL(dsl), [dsl]);
+
+  const { user, getActiveWorkspace } = useAuthStore();
+  const activeWorkspace = getActiveWorkspace();
+  const userTier = (user?.tier || activeWorkspace?.role || 'FREE').toUpperCase();
+  const isProOrEnterprise = userTier === 'PRO' || userTier === 'ENTERPRISE';
+  const hasSprintPass = Boolean((sanitizedDsl as any)?.hasSprintPass);
+  const canRemoveWatermark = isProOrEnterprise || hasSprintPass;
+
+  // 核心水印模式仲裁 (Spec 73 §2 / §5.1):
+  // 1. 若无特权 (Free 用户)，强制锁定为 OFFICIAL 官方微标
+  // 2. 若具备特权 (Pro/Enterprise/Pass)，若用户明确选择 OFFICIAL 则渲染官方角标（供 FocusFlow 官方宣传物料导出使用），否则默认 NONE 纯净无水印
+  const requestedMode = sanitizedDsl.meta?.branding?.mode;
+  const effectiveBrandingMode = canRemoveWatermark
+    ? (requestedMode || 'NONE')
+    : 'OFFICIAL';
 
   const dslRef = useRef(sanitizedDsl);
   dslRef.current = sanitizedDsl;
@@ -110,9 +127,9 @@ export function AudienceModal({
     };
   }, [isOpen, isPlaying, currentSceneDurationMs]);
 
-  const totalElapsedMs = Math.min(totalDurationMs, currentSceneStartMs + sceneElapsedMs);
+  const _totalElapsedMs = Math.min(totalDurationMs, currentSceneStartMs + sceneElapsedMs);
 
-  const formatTime = (ms: number) => {
+  const _formatTime = (ms: number) => {
     const totalSec = Math.floor(Math.max(0, ms) / 1000);
     const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
     const s = (totalSec % 60).toString().padStart(2, '0');
@@ -421,53 +438,86 @@ export function AudienceModal({
         onRestoreFull={() => setPlaybackHudMode('full')}
       />
 
-      {/* 4. 开源版官方微型水印角标 (FocusFlow Official Watermark Badge · 录制出片与演播统一挂载) */}
-      <a
-        href="https://tumio-ltd.github.io/focusflow/"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="focusflow-watermark-badge"
-        className={`ff-watermark-badge fixed z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-sky-500/22 shadow-lg backdrop-blur-md text-decoration-none select-none transition-all duration-300 hover:bg-slate-900/95 hover:border-sky-400/55 group ${
-          isRecording
-            ? 'bottom-6 right-6 opacity-85 pointer-events-none'
-            : 'bottom-6 right-6 max-sm:bottom-[74px] max-sm:right-3 opacity-80 hover:opacity-100'
-        } ${
-          !isRecording && playbackHudMode === 'minimal' && (!isPlaying || isUserActive)
-            ? '-translate-y-[42px] hover:-translate-y-[43.5px]'
-            : 'hover:-translate-y-0.5'
-        }`}
-        title="FocusFlow · 动效架构演进演示 (点击探索)"
-      >
-        <div className="w-5 h-5 rounded-md bg-sky-500/12 border border-sky-500/25 flex items-center justify-center shrink-0 group-hover:bg-sky-500/20 group-hover:border-sky-500/45 transition-colors">
-          <svg viewBox="0 0 128 128" className="w-3.5 h-3.5" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="ffAudienceWatermarkGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0284c7" />
-                <stop offset="50%" stopColor="#38bdf8" />
-                <stop offset="100%" stopColor="#818cf8" />
-              </linearGradient>
-              <filter id="ffAudienceWatermarkGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
-            </defs>
-            <g stroke="#38bdf8" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
-              <path d="M 40 24 L 28 24 A 4 4 0 0 0 24 28 L 24 40" />
-              <path d="M 88 24 L 100 24 A 4 4 0 0 1 104 28 L 104 40" />
-              <path d="M 24 88 L 24 100 A 4 4 0 0 0 28 104 L 40 104" />
-              <path d="M 104 88 L 104 100 A 4 4 0 0 1 100 104 L 88 104" />
-            </g>
-            <path d="M 28 96 C 52 96, 56 32, 100 32" stroke="url(#ffAudienceWatermarkGrad)" strokeWidth="11" strokeLinecap="round" filter="url(#ffAudienceWatermarkGlow)" />
-            <circle cx="100" cy="32" r="7" fill="#ffffff" filter="url(#ffAudienceWatermarkGlow)" />
-          </svg>
-        </div>
-        <span className="flex items-baseline gap-1 leading-none whitespace-nowrap">
-          <span className="text-[10.5px] font-normal text-slate-400 max-sm:hidden">Powered by</span>
-          <span className="text-[11px] font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
-            FocusFlow
-          </span>
-        </span>
-      </a>
+      {/* 4. 水印与品牌角标挂载 (根据 effectiveBrandingMode 仲裁，NONE 时 100% 纯净无 DOM 残留) */}
+      {effectiveBrandingMode !== 'NONE' && (
+        effectiveBrandingMode === 'CUSTOM' && sanitizedDsl.meta?.branding?.custom ? (
+          <a
+            href={sanitizeWebsiteUrl(sanitizedDsl.meta.branding.custom.websiteUrl) || undefined}
+            target={sanitizeWebsiteUrl(sanitizedDsl.meta.branding.custom.websiteUrl) ? "_blank" : undefined}
+            rel="noopener noreferrer"
+            data-testid="focusflow-custom-branding-badge"
+            className={`ff-watermark-badge fixed z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/50 shadow-lg backdrop-blur-md text-decoration-none select-none transition-all duration-300 hover:bg-slate-900/95 group ${
+              isRecording
+                ? 'bottom-6 right-6 opacity-85 pointer-events-none'
+                : 'bottom-6 right-6 max-sm:bottom-[74px] max-sm:right-3 opacity-80 hover:opacity-100'
+            } ${
+              !isRecording && playbackHudMode === 'minimal' && (!isPlaying || isUserActive)
+                ? '-translate-y-[42px] hover:-translate-y-[43.5px]'
+                : 'hover:-translate-y-0.5'
+            }`}
+          >
+            {sanitizedDsl.meta.branding.custom.logoUrl && (
+              <img
+                src={sanitizedDsl.meta.branding.custom.logoUrl}
+                alt={sanitizedDsl.meta.branding.custom.brandName || 'Brand Logo'}
+                className="max-h-4 max-w-[64px] object-contain rounded"
+              />
+            )}
+            {sanitizedDsl.meta.branding.custom.brandName && (
+              <span className="text-[11px] font-semibold text-slate-200 group-hover:text-white transition-colors">
+                {sanitizedDsl.meta.branding.custom.brandName}
+              </span>
+            )}
+          </a>
+        ) : (
+          <a
+            href="https://tumio-ltd.github.io/focusflow/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="focusflow-watermark-badge"
+            className={`ff-watermark-badge fixed z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-sky-500/22 shadow-lg backdrop-blur-md text-decoration-none select-none transition-all duration-300 hover:bg-slate-900/95 hover:border-sky-400/55 group ${
+              isRecording
+                ? 'bottom-6 right-6 opacity-85 pointer-events-none'
+                : 'bottom-6 right-6 max-sm:bottom-[74px] max-sm:right-3 opacity-80 hover:opacity-100'
+            } ${
+              !isRecording && playbackHudMode === 'minimal' && (!isPlaying || isUserActive)
+                ? '-translate-y-[42px] hover:-translate-y-[43.5px]'
+                : 'hover:-translate-y-0.5'
+            }`}
+            title="FocusFlow · 动效架构演进演示 (点击探索)"
+          >
+            <div className="w-5 h-5 rounded-md bg-sky-500/12 border border-sky-500/25 flex items-center justify-center shrink-0 group-hover:bg-sky-500/20 group-hover:border-sky-500/45 transition-colors">
+              <svg viewBox="0 0 128 128" className="w-3.5 h-3.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="ffAudienceWatermarkGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#0284c7" />
+                    <stop offset="50%" stopColor="#38bdf8" />
+                    <stop offset="100%" stopColor="#818cf8" />
+                  </linearGradient>
+                  <filter id="ffAudienceWatermarkGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <g stroke="#38bdf8" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
+                  <path d="M 40 24 L 28 24 A 4 4 0 0 0 24 28 L 24 40" />
+                  <path d="M 88 24 L 100 24 A 4 4 0 0 1 104 28 L 104 40" />
+                  <path d="M 24 88 L 24 100 A 4 4 0 0 0 28 104 L 40 104" />
+                  <path d="M 104 88 L 104 100 A 4 4 0 0 1 100 104 L 88 104" />
+                </g>
+                <path d="M 28 96 C 52 96, 56 32, 100 32" stroke="url(#ffAudienceWatermarkGrad)" strokeWidth="11" strokeLinecap="round" filter="url(#ffAudienceWatermarkGlow)" />
+                <circle cx="100" cy="32" r="7" fill="#ffffff" filter="url(#ffAudienceWatermarkGlow)" />
+              </svg>
+            </div>
+            <span className="flex items-baseline gap-1 leading-none whitespace-nowrap">
+              <span className="text-[10.5px] font-normal text-slate-400 max-sm:hidden">Powered by</span>
+              <span className="text-[11px] font-bold bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                FocusFlow
+              </span>
+            </span>
+          </a>
+        )
+      )}
     </div>
   );
 }

@@ -1,4 +1,67 @@
-import type { FocusFlowDSL, PlayerOptions, SceneStep } from '@focusflow/dsl';
+import type {
+  CalloutDocking,
+  CalloutDockingAnchor,
+  CalloutItem,
+  FocusFlowDSL,
+  PlayerOptions,
+  SceneStep,
+} from '@focusflow/dsl';
+
+export interface CalloutDimensions {
+  width: number;
+  height: number;
+}
+
+export interface ResolvedCalloutPosition {
+  x: number;
+  y: number;
+  isRelative: boolean;
+  anchor: string | null;
+  cardDims: CalloutDimensions;
+}
+
+export declare function parseCalloutCoord(coord: string | number | undefined, base?: number): number;
+export declare function resolveAdaptiveDockGap(viewportWidth?: number, viewportHeight?: number): number;
+export declare function estimateCalloutDimensions(callout: Partial<CalloutItem> | undefined): CalloutDimensions;
+export declare function resolveCalloutTransformOrigin(callout: Partial<CalloutItem> | undefined, baseWidth?: number): string;
+export declare function resolveCalloutPosition(
+  callout: Partial<CalloutItem> | undefined,
+  boxes?: Array<{ id: string; x: number; y: number; width: number; height: number }>,
+  cardDims?: CalloutDimensions | null,
+  baseWidth?: number,
+  baseHeight?: number,
+): ResolvedCalloutPosition;
+export declare function computeSmartDockingUpdate(
+  callout: Partial<CalloutItem> | undefined,
+  targetBox: { id: string; x: number; y: number; width: number; height: number },
+  anchor?: CalloutDockingAnchor,
+  cardDims?: CalloutDimensions | null,
+  baseWidth?: number,
+  baseHeight?: number,
+): {
+  targetBoxId: string;
+  position: { left: string; top: string };
+  docking: CalloutDocking;
+  style: NonNullable<CalloutItem['style']>;
+};
+export declare function pickBestDockingAnchor(
+  targetBox: { x: number; y: number; width: number; height: number },
+  cardDims?: CalloutDimensions | null,
+  baseWidth?: number,
+  baseHeight?: number,
+): CalloutDockingAnchor;
+export declare function resolveScaledCalloutAnchorPoint(
+  x: number,
+  y: number,
+  cardDims: CalloutDimensions,
+  transformOrigin?: string,
+  scaleFactor?: number,
+  targetCenter?: { x: number; y: number },
+): {
+  x: number;
+  y: number;
+  rect: { left: number; top: number; width: number; height: number };
+};
 
 export class FocusFlowPlayer {
   container: HTMLElement;

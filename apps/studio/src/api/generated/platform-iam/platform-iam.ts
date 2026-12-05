@@ -60,7 +60,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Register a new user account with default workspace
  */
-export const platformAuthControllerRegister = (
+export const platformAuthControllerRegister0 = (
     registerDto: RegisterDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -77,69 +77,163 @@ export const platformAuthControllerRegister = (
 
 
 
-export const getPlatformAuthControllerRegisterQueryKey = (registerDto?: RegisterDto,) => {
+export const getPlatformAuthControllerRegister0QueryKey = (registerDto?: RegisterDto,) => {
     return [
     'POST', `/platform/auth/register`, registerDto
     ] as const;
     }
 
 
-export const getPlatformAuthControllerRegisterQueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError = void>(registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformAuthControllerRegister0QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError = void>(registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRegisterQueryKey(registerDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRegister0QueryKey(registerDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRegister>>> = ({ signal }) => platformAuthControllerRegister(registerDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRegister0>>> = ({ signal }) => platformAuthControllerRegister0(registerDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformAuthControllerRegisterQueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRegister>>>
-export type PlatformAuthControllerRegisterQueryError = void
+export type PlatformAuthControllerRegister0QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRegister0>>>
+export type PlatformAuthControllerRegister0QueryError = void
 
 
-export function usePlatformAuthControllerRegister<TData = Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError = void>(
- registerDto: RegisterDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerRegister0<TData = Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError = void>(
+ registerDto: RegisterDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerRegister>>,
+          Awaited<ReturnType<typeof platformAuthControllerRegister0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerRegister>>
+          Awaited<ReturnType<typeof platformAuthControllerRegister0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerRegister<TData = Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError = void>(
- registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerRegister0<TData = Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerRegister>>,
+          Awaited<ReturnType<typeof platformAuthControllerRegister0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerRegister>>
+          Awaited<ReturnType<typeof platformAuthControllerRegister0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerRegister<TData = Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError = void>(
- registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerRegister0<TData = Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Register a new user account with default workspace
  */
 
-export function usePlatformAuthControllerRegister<TData = Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError = void>(
- registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerRegister0<TData = Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformAuthControllerRegisterQueryOptions(registerDto,options)
+  const queryOptions = getPlatformAuthControllerRegister0QueryOptions(registerDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Register a new user account with default workspace
+ */
+export const platformAuthControllerRegister1 = (
+    registerDto: RegisterDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AuthResponseDto>(
+      {url: `/auth/register`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: registerDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformAuthControllerRegister1QueryKey = (registerDto?: RegisterDto,) => {
+    return [
+    'POST', `/auth/register`, registerDto
+    ] as const;
+    }
+
+
+export const getPlatformAuthControllerRegister1QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError = void>(registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRegister1QueryKey(registerDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRegister1>>> = ({ signal }) => platformAuthControllerRegister1(registerDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformAuthControllerRegister1QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRegister1>>>
+export type PlatformAuthControllerRegister1QueryError = void
+
+
+export function usePlatformAuthControllerRegister1<TData = Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError = void>(
+ registerDto: RegisterDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerRegister1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerRegister1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerRegister1<TData = Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerRegister1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerRegister1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerRegister1<TData = Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Register a new user account with default workspace
+ */
+
+export function usePlatformAuthControllerRegister1<TData = Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError = void>(
+ registerDto: RegisterDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRegister1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformAuthControllerRegister1QueryOptions(registerDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -154,7 +248,7 @@ export function usePlatformAuthControllerRegister<TData = Awaited<ReturnType<typ
 /**
  * @summary Authenticate user with email and password, returning JWT double tokens
  */
-export const platformAuthControllerLogin = (
+export const platformAuthControllerLogin0 = (
     loginDto: LoginDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -171,69 +265,163 @@ export const platformAuthControllerLogin = (
 
 
 
-export const getPlatformAuthControllerLoginQueryKey = (loginDto?: LoginDto,) => {
+export const getPlatformAuthControllerLogin0QueryKey = (loginDto?: LoginDto,) => {
     return [
     'POST', `/platform/auth/login`, loginDto
     ] as const;
     }
 
 
-export const getPlatformAuthControllerLoginQueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError = void>(loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformAuthControllerLogin0QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError = void>(loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLoginQueryKey(loginDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLogin0QueryKey(loginDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogin>>> = ({ signal }) => platformAuthControllerLogin(loginDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogin0>>> = ({ signal }) => platformAuthControllerLogin0(loginDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformAuthControllerLoginQueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogin>>>
-export type PlatformAuthControllerLoginQueryError = void
+export type PlatformAuthControllerLogin0QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogin0>>>
+export type PlatformAuthControllerLogin0QueryError = void
 
 
-export function usePlatformAuthControllerLogin<TData = Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError = void>(
- loginDto: LoginDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerLogin0<TData = Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError = void>(
+ loginDto: LoginDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerLogin>>,
+          Awaited<ReturnType<typeof platformAuthControllerLogin0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerLogin>>
+          Awaited<ReturnType<typeof platformAuthControllerLogin0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerLogin<TData = Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError = void>(
- loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerLogin0<TData = Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerLogin>>,
+          Awaited<ReturnType<typeof platformAuthControllerLogin0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerLogin>>
+          Awaited<ReturnType<typeof platformAuthControllerLogin0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerLogin<TData = Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError = void>(
- loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerLogin0<TData = Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Authenticate user with email and password, returning JWT double tokens
  */
 
-export function usePlatformAuthControllerLogin<TData = Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError = void>(
- loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerLogin0<TData = Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformAuthControllerLoginQueryOptions(loginDto,options)
+  const queryOptions = getPlatformAuthControllerLogin0QueryOptions(loginDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Authenticate user with email and password, returning JWT double tokens
+ */
+export const platformAuthControllerLogin1 = (
+    loginDto: LoginDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AuthResponseDto>(
+      {url: `/auth/login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: loginDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformAuthControllerLogin1QueryKey = (loginDto?: LoginDto,) => {
+    return [
+    'POST', `/auth/login`, loginDto
+    ] as const;
+    }
+
+
+export const getPlatformAuthControllerLogin1QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError = void>(loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLogin1QueryKey(loginDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogin1>>> = ({ signal }) => platformAuthControllerLogin1(loginDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformAuthControllerLogin1QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogin1>>>
+export type PlatformAuthControllerLogin1QueryError = void
+
+
+export function usePlatformAuthControllerLogin1<TData = Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError = void>(
+ loginDto: LoginDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerLogin1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerLogin1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerLogin1<TData = Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerLogin1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerLogin1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerLogin1<TData = Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Authenticate user with email and password, returning JWT double tokens
+ */
+
+export function usePlatformAuthControllerLogin1<TData = Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError = void>(
+ loginDto: LoginDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogin1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformAuthControllerLogin1QueryOptions(loginDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -248,7 +436,7 @@ export function usePlatformAuthControllerLogin<TData = Awaited<ReturnType<typeof
 /**
  * @summary Rotate refresh token and issue new access token pair
  */
-export const platformAuthControllerRefresh = (
+export const platformAuthControllerRefresh0 = (
     refreshTokenDto: RefreshTokenDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -265,69 +453,163 @@ export const platformAuthControllerRefresh = (
 
 
 
-export const getPlatformAuthControllerRefreshQueryKey = (refreshTokenDto?: RefreshTokenDto,) => {
+export const getPlatformAuthControllerRefresh0QueryKey = (refreshTokenDto?: RefreshTokenDto,) => {
     return [
     'POST', `/platform/auth/refresh`, refreshTokenDto
     ] as const;
     }
 
 
-export const getPlatformAuthControllerRefreshQueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError = void>(refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformAuthControllerRefresh0QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError = void>(refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRefreshQueryKey(refreshTokenDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRefresh0QueryKey(refreshTokenDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRefresh>>> = ({ signal }) => platformAuthControllerRefresh(refreshTokenDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>> = ({ signal }) => platformAuthControllerRefresh0(refreshTokenDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformAuthControllerRefreshQueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRefresh>>>
-export type PlatformAuthControllerRefreshQueryError = void
+export type PlatformAuthControllerRefresh0QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>>
+export type PlatformAuthControllerRefresh0QueryError = void
 
 
-export function usePlatformAuthControllerRefresh<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError = void>(
- refreshTokenDto: RefreshTokenDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerRefresh0<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerRefresh>>,
+          Awaited<ReturnType<typeof platformAuthControllerRefresh0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerRefresh>>
+          Awaited<ReturnType<typeof platformAuthControllerRefresh0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerRefresh<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError = void>(
- refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerRefresh0<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerRefresh>>,
+          Awaited<ReturnType<typeof platformAuthControllerRefresh0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerRefresh>>
+          Awaited<ReturnType<typeof platformAuthControllerRefresh0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerRefresh<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError = void>(
- refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerRefresh0<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Rotate refresh token and issue new access token pair
  */
 
-export function usePlatformAuthControllerRefresh<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError = void>(
- refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerRefresh0<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformAuthControllerRefreshQueryOptions(refreshTokenDto,options)
+  const queryOptions = getPlatformAuthControllerRefresh0QueryOptions(refreshTokenDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Rotate refresh token and issue new access token pair
+ */
+export const platformAuthControllerRefresh1 = (
+    refreshTokenDto: RefreshTokenDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<TokenRefreshResponseDto>(
+      {url: `/auth/refresh`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: refreshTokenDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformAuthControllerRefresh1QueryKey = (refreshTokenDto?: RefreshTokenDto,) => {
+    return [
+    'POST', `/auth/refresh`, refreshTokenDto
+    ] as const;
+    }
+
+
+export const getPlatformAuthControllerRefresh1QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError = void>(refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerRefresh1QueryKey(refreshTokenDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>> = ({ signal }) => platformAuthControllerRefresh1(refreshTokenDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformAuthControllerRefresh1QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>>
+export type PlatformAuthControllerRefresh1QueryError = void
+
+
+export function usePlatformAuthControllerRefresh1<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerRefresh1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerRefresh1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerRefresh1<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerRefresh1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerRefresh1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerRefresh1<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Rotate refresh token and issue new access token pair
+ */
+
+export function usePlatformAuthControllerRefresh1<TData = Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError = void>(
+ refreshTokenDto: RefreshTokenDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerRefresh1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformAuthControllerRefresh1QueryOptions(refreshTokenDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -342,7 +624,7 @@ export function usePlatformAuthControllerRefresh<TData = Awaited<ReturnType<type
 /**
  * @summary Logout and revoke current JWT session via Redis JTI blacklist
  */
-export const platformAuthControllerLogout = (
+export const platformAuthControllerLogout0 = (
     logoutDto: LogoutDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -359,69 +641,163 @@ export const platformAuthControllerLogout = (
 
 
 
-export const getPlatformAuthControllerLogoutQueryKey = (logoutDto?: LogoutDto,) => {
+export const getPlatformAuthControllerLogout0QueryKey = (logoutDto?: LogoutDto,) => {
     return [
     'POST', `/platform/auth/logout`, logoutDto
     ] as const;
     }
 
 
-export const getPlatformAuthControllerLogoutQueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError = void>(logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getPlatformAuthControllerLogout0QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError = void>(logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLogoutQueryKey(logoutDto);
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLogout0QueryKey(logoutDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogout>>> = ({ signal }) => platformAuthControllerLogout(logoutDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogout0>>> = ({ signal }) => platformAuthControllerLogout0(logoutDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PlatformAuthControllerLogoutQueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogout>>>
-export type PlatformAuthControllerLogoutQueryError = void
+export type PlatformAuthControllerLogout0QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogout0>>>
+export type PlatformAuthControllerLogout0QueryError = void
 
 
-export function usePlatformAuthControllerLogout<TData = Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError = void>(
- logoutDto: LogoutDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerLogout0<TData = Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError = void>(
+ logoutDto: LogoutDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerLogout>>,
+          Awaited<ReturnType<typeof platformAuthControllerLogout0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerLogout>>
+          Awaited<ReturnType<typeof platformAuthControllerLogout0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerLogout<TData = Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError = void>(
- logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData>> & Pick<
+export function usePlatformAuthControllerLogout0<TData = Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof platformAuthControllerLogout>>,
+          Awaited<ReturnType<typeof platformAuthControllerLogout0>>,
           TError,
-          Awaited<ReturnType<typeof platformAuthControllerLogout>>
+          Awaited<ReturnType<typeof platformAuthControllerLogout0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePlatformAuthControllerLogout<TData = Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError = void>(
- logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerLogout0<TData = Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Logout and revoke current JWT session via Redis JTI blacklist
  */
 
-export function usePlatformAuthControllerLogout<TData = Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError = void>(
- logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function usePlatformAuthControllerLogout0<TData = Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getPlatformAuthControllerLogoutQueryOptions(logoutDto,options)
+  const queryOptions = getPlatformAuthControllerLogout0QueryOptions(logoutDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Logout and revoke current JWT session via Redis JTI blacklist
+ */
+export const platformAuthControllerLogout1 = (
+    logoutDto: LogoutDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<LogoutResponseDto>(
+      {url: `/auth/logout`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: logoutDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformAuthControllerLogout1QueryKey = (logoutDto?: LogoutDto,) => {
+    return [
+    'POST', `/auth/logout`, logoutDto
+    ] as const;
+    }
+
+
+export const getPlatformAuthControllerLogout1QueryOptions = <TData = Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError = void>(logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformAuthControllerLogout1QueryKey(logoutDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformAuthControllerLogout1>>> = ({ signal }) => platformAuthControllerLogout1(logoutDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformAuthControllerLogout1QueryResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerLogout1>>>
+export type PlatformAuthControllerLogout1QueryError = void
+
+
+export function usePlatformAuthControllerLogout1<TData = Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError = void>(
+ logoutDto: LogoutDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerLogout1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerLogout1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerLogout1<TData = Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformAuthControllerLogout1>>,
+          TError,
+          Awaited<ReturnType<typeof platformAuthControllerLogout1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformAuthControllerLogout1<TData = Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Logout and revoke current JWT session via Redis JTI blacklist
+ */
+
+export function usePlatformAuthControllerLogout1<TData = Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError = void>(
+ logoutDto: LogoutDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformAuthControllerLogout1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformAuthControllerLogout1QueryOptions(logoutDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -436,7 +812,7 @@ export function usePlatformAuthControllerLogout<TData = Awaited<ReturnType<typeo
 /**
  * @summary Get current authenticated user profile and active workspace context
  */
-export const platformAuthControllerGetMe = (
+export const platformAuthControllerGetMe0 = (
 
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -451,13 +827,13 @@ export const platformAuthControllerGetMe = (
 
 
 
-export const getPlatformAuthControllerGetMeMutationKey = () => ['platformAuthControllerGetMe'] as const;
+export const getPlatformAuthControllerGetMe0MutationKey = () => ['platformAuthControllerGetMe0'] as const;
 
-export const getPlatformAuthControllerGetMeMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe>>, TError,void, TContext> => {
+export const getPlatformAuthControllerGetMe0MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe0>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe0>>, TError,void, TContext> => {
 
-const mutationKey = getPlatformAuthControllerGetMeMutationKey();
+const mutationKey = getPlatformAuthControllerGetMe0MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -467,10 +843,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformAuthControllerGetMe>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformAuthControllerGetMe0>>, void> = () => {
 
 
-          return  platformAuthControllerGetMe(requestOptions)
+          return  platformAuthControllerGetMe0(requestOptions)
         }
 
 
@@ -480,21 +856,86 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PlatformAuthControllerGetMeMutationResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerGetMe>>>
+    export type PlatformAuthControllerGetMe0MutationResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerGetMe0>>>
 
-    export type PlatformAuthControllerGetMeMutationError = void
+    export type PlatformAuthControllerGetMe0MutationError = void
 
 
     /**
  * @summary Get current authenticated user profile and active workspace context
  */
-export const usePlatformAuthControllerGetMe = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePlatformAuthControllerGetMe0 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe0>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof platformAuthControllerGetMe>>,
+        Awaited<ReturnType<typeof platformAuthControllerGetMe0>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getPlatformAuthControllerGetMeMutationOptions(options), queryClient);
+      return useMutation(getPlatformAuthControllerGetMe0MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get current authenticated user profile and active workspace context
+ */
+export const platformAuthControllerGetMe1 = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<UserProfileResponseDto>(
+      {url: `/auth/me`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformAuthControllerGetMe1MutationKey = () => ['platformAuthControllerGetMe1'] as const;
+
+export const getPlatformAuthControllerGetMe1MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe1>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe1>>, TError,void, TContext> => {
+
+const mutationKey = getPlatformAuthControllerGetMe1MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformAuthControllerGetMe1>>, void> = () => {
+
+
+          return  platformAuthControllerGetMe1(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformAuthControllerGetMe1MutationResult = NonNullable<Awaited<ReturnType<typeof platformAuthControllerGetMe1>>>
+
+    export type PlatformAuthControllerGetMe1MutationError = void
+
+
+    /**
+ * @summary Get current authenticated user profile and active workspace context
+ */
+export const usePlatformAuthControllerGetMe1 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformAuthControllerGetMe1>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformAuthControllerGetMe1>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPlatformAuthControllerGetMe1MutationOptions(options), queryClient);
     }

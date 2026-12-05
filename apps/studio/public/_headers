@@ -1,0 +1,23 @@
+# FocusFlow Studio - Production Cloudflare Pages Headers
+# Global Security & Framing Policy
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self' https://*.feishu.cn https://*.notion.so https://*.yuque.com;
+
+# SPA HTML Entry Point - Instantaneous update propagation
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Immutable Vite Chunks & Static Bundles (Content-Hashed)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static Brand Assets & Vectors
+/favicon.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -33,7 +33,7 @@ export function initJitterRadar() {
       }
     });
     observer.observe({ type: 'layout-shift', buffered: true });
-  } catch (e) {
+  } catch {
     // 忽略不受支持的浏览器
   }
 

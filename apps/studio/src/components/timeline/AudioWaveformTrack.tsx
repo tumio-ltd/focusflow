@@ -5,7 +5,7 @@ import { analyzeVadSilences, snapTimeToSilence, type SilenceBand } from '@/servi
 import { speakWebSpeech, stopWebSpeech } from '@/services/audio/tts/WebSpeechTTSProvider';
 import { getStoredTTSConfig } from '@/services/audio/tts/ttsConfigStore';
 import { type SceneStep } from '@focusflow/dsl';
-import { Volume2, VolumeX, ZoomIn, ZoomOut, Trash2, Play, Pause, Download } from 'lucide-react';
+import { ZoomIn, ZoomOut, Trash2, Play, Pause, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getSceneVoiceoverScript } from '@/templates';
 
@@ -69,7 +69,7 @@ export const AudioWaveformTrack: React.FC<AudioWaveformTrackProps> = ({
   const [audioBuffer, setAudioBuffer] = useState<AudioBuffer | null>(null);
   const [vadSilences, setVadSilences] = useState<SilenceBand[]>([]);
   const [zoomLevel, setZoomLevel] = useState(1); // 1x to 10x
-  const [scrollLeft, setScrollLeft] = useState(0);
+  const [scrollLeft, _setScrollLeft] = useState(0);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [draggingSceneIndex, setDraggingSceneIndex] = useState<number | null>(null);
   const [snapFeedback, setSnapFeedback] = useState<{ snapped: boolean; deltaMs: number } | null>(null);

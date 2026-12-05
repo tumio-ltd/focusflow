@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { StudioVoiceRecorder } from '@/services/audio/StudioVoiceRecorder';
 import { useProjectStore } from '@/stores/useProjectStore';
 import { Button } from '@/components/ui';
-import { Mic, MicOff, Square, BookmarkPlus, Play, CheckCircle2, X } from 'lucide-react';
+import { Mic, Square, BookmarkPlus, Play, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AudioTrackConfig } from '@focusflow/dsl';
 
@@ -209,7 +209,7 @@ export const VoiceoverPreflightModal: React.FC<VoiceoverPreflightModalProps> = (
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150"
       data-testid="voiceover-preflight-modal"
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] bg-panel border border-border rounded-xl shadow-2xl overflow-y-auto flex flex-col">
+      <div className="relative w-full max-w-lg max-h-[90vh] bg-panel border border-border rounded-xl shadow-2xl overflow-y-auto scrollbar-thin flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-muted/20">
           <div className="flex items-center gap-2">

@@ -32,6 +32,8 @@ import type {
   MockTriggerSuccessDto,
   PaymentResponseDto,
   PaymentTransactionResponseDto,
+  PreValidatePaymentDto,
+  PreValidatePaymentResponseDto,
   ProcessRefundDto,
   ProcessReversalDto,
   RefundResponseDto,
@@ -59,6 +61,196 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Performs pre-flight BIN country verification and Higher-of geotargeting check. Returns ALLOW, REQUOTE (with new price details), or BLOCK.
+ * @summary Pre-validate payment method card country and anti-arbitrage risk before charging
+ */
+export const platformPaymentsControllerPreValidatePayment0 = (
+    preValidatePaymentDto: PreValidatePaymentDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PreValidatePaymentResponseDto>(
+      {url: `/payments/pre-validate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: preValidatePaymentDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformPaymentsControllerPreValidatePayment0QueryKey = (preValidatePaymentDto?: PreValidatePaymentDto,) => {
+    return [
+    'POST', `/payments/pre-validate`, preValidatePaymentDto
+    ] as const;
+    }
+
+
+export const getPlatformPaymentsControllerPreValidatePayment0QueryOptions = <TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError = unknown>(preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformPaymentsControllerPreValidatePayment0QueryKey(preValidatePaymentDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>> = ({ signal }) => platformPaymentsControllerPreValidatePayment0(preValidatePaymentDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformPaymentsControllerPreValidatePayment0QueryResult = NonNullable<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>>
+export type PlatformPaymentsControllerPreValidatePayment0QueryError = unknown
+
+
+export function usePlatformPaymentsControllerPreValidatePayment0<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>,
+          TError,
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformPaymentsControllerPreValidatePayment0<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>,
+          TError,
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformPaymentsControllerPreValidatePayment0<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Pre-validate payment method card country and anti-arbitrage risk before charging
+ */
+
+export function usePlatformPaymentsControllerPreValidatePayment0<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformPaymentsControllerPreValidatePayment0QueryOptions(preValidatePaymentDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Performs pre-flight BIN country verification and Higher-of geotargeting check. Returns ALLOW, REQUOTE (with new price details), or BLOCK.
+ * @summary Pre-validate payment method card country and anti-arbitrage risk before charging
+ */
+export const platformPaymentsControllerPreValidatePayment1 = (
+    preValidatePaymentDto: PreValidatePaymentDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PreValidatePaymentResponseDto>(
+      {url: `/platform/payments/pre-validate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: preValidatePaymentDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformPaymentsControllerPreValidatePayment1QueryKey = (preValidatePaymentDto?: PreValidatePaymentDto,) => {
+    return [
+    'POST', `/platform/payments/pre-validate`, preValidatePaymentDto
+    ] as const;
+    }
+
+
+export const getPlatformPaymentsControllerPreValidatePayment1QueryOptions = <TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError = unknown>(preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformPaymentsControllerPreValidatePayment1QueryKey(preValidatePaymentDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>> = ({ signal }) => platformPaymentsControllerPreValidatePayment1(preValidatePaymentDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformPaymentsControllerPreValidatePayment1QueryResult = NonNullable<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>>
+export type PlatformPaymentsControllerPreValidatePayment1QueryError = unknown
+
+
+export function usePlatformPaymentsControllerPreValidatePayment1<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>,
+          TError,
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformPaymentsControllerPreValidatePayment1<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>,
+          TError,
+          Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformPaymentsControllerPreValidatePayment1<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Pre-validate payment method card country and anti-arbitrage risk before charging
+ */
+
+export function usePlatformPaymentsControllerPreValidatePayment1<TData = Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError = unknown>(
+ preValidatePaymentDto: PreValidatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformPaymentsControllerPreValidatePayment1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformPaymentsControllerPreValidatePayment1QueryOptions(preValidatePaymentDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * Creates a PENDING PaymentTransaction record, invokes the third-party gateway SPI connector, and returns required client actions (QR_CODE, REDIRECT_URL, SDK_PARAMS, MOCK_INSTANT).

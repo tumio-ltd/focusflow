@@ -98,6 +98,39 @@
             }
           },
           "additionalProperties": false
+        },
+        "branding": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "OFFICIAL",
+                "NONE",
+                "CUSTOM"
+              ]
+            },
+            "custom": {
+              "type": "object",
+              "properties": {
+                "logoUrl": {
+                  "type": "string"
+                },
+                "brandName": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "websiteUrl": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -194,6 +227,10 @@
                   "dashLength": {
                     "type": "number",
                     "minimum": 0
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0
                   }
                 },
                 "additionalProperties": false
@@ -255,6 +292,10 @@
                   },
                   "glow": {
                     "type": "boolean"
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0
                   }
                 },
                 "additionalProperties": false
@@ -297,6 +338,10 @@
                   },
                   "pulse": {
                     "type": "boolean"
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0
                   }
                 },
                 "additionalProperties": false
@@ -355,8 +400,17 @@
                     "enum": [
                       "fade",
                       "zoom-fade",
-                      "slide-up"
+                      "slide-up",
+                      "cross-fade",
+                      "radial-reveal",
+                      "wipe-right",
+                      "wipe-down",
+                      "shrink-fade",
+                      "grow-fade"
                     ]
+                  },
+                  "origin": {
+                    "type": "string"
                   },
                   "border": {
                     "type": "string"
@@ -365,6 +419,19 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1
+                  },
+                  "zIndex": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "delay": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 0
                   }
                 },
                 "additionalProperties": false
@@ -548,6 +615,47 @@
                       ],
                       "additionalProperties": false
                     },
+                    "docking": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "absolute",
+                            "relative"
+                          ]
+                        },
+                        "anchor": {
+                          "type": "string",
+                          "enum": [
+                            "top",
+                            "bottom",
+                            "left",
+                            "right"
+                          ]
+                        },
+                        "offset": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ],
+                      "additionalProperties": false
+                    },
                     "theme": {
                       "type": "string"
                     },
@@ -586,6 +694,15 @@
                         },
                         "maxWidth": {
                           "type": "number"
+                        },
+                        "padding": {
+                          "type": [
+                            "number",
+                            "string"
+                          ]
+                        },
+                        "transformOrigin": {
+                          "type": "string"
                         }
                       },
                       "additionalProperties": false

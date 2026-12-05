@@ -7,18 +7,30 @@ import type { SceneStep, AudioMarker, AudioTrackConfig } from '@focusflow/dsl';
 import { WebSpeechTTSProvider } from './WebSpeechTTSProvider';
 import { UserKeyOpenAITTSProvider } from './UserKeyOpenAITTSProvider';
 import { GeminiTTSProvider } from './GeminiTTSProvider';
+import { PlatformManagedTTSProvider } from './PlatformManagedTTSProvider';
 import type { ITTSProvider } from './ttsProvider';
 import { decodeAudioFile } from '../audioDecoder';
 import { getStoredTTSConfig, TTS_PRESETS, type TTSStoredConfig } from './ttsConfigStore';
 import { setSceneAudioBlob } from './masterAudioStitcher';
 import { getSceneVoiceoverScript } from '@/templates';
+import { isUserAuthenticated } from '@/services/storage';
 
 /**
  * Instantiate appropriate TTS Provider according to active configuration
  */
 export function createTTSProviderFromConfig(config?: TTSStoredConfig): ITTSProvider {
   const cfg = config || getStoredTTSConfig();
-  if (cfg.mode === 'cloud' && cfg.apiKey) {
+
+  // 1. Platform Managed Cloud TTS (Default for authenticated users)
+  if (cfg.mode === 'managed' && isUserAuthenticated()) {
+    return new PlatformManagedTTSProvider({
+      voiceId: cfg.managedVoice || 'Puck',
+      speed: cfg.speed,
+    });
+  }
+
+  // 2. Bring Your Own Key (BYOK)
+  if ((cfg.mode === 'byok' || cfg.mode === 'cloud') && cfg.apiKey) {
     const presetDef = TTS_PRESETS[cfg.preset];
     if (cfg.preset === 'gemini') {
       return new GeminiTTSProvider({
@@ -37,7 +49,20 @@ export function createTTSProviderFromConfig(config?: TTSStoredConfig): ITTSProvi
       customVoices: presetDef?.voices,
     });
   }
+
+  // 3. Fallback to browser-native Web Speech API
   return new WebSpeechTTSProvider();
+}
+
+/**
+ * Calculate total character count across all scenes for billing estimation
+ */
+export function calculateTotalSceneVoiceoverChars(scenes: SceneStep[], lang = 'zh'): number {
+  if (!Array.isArray(scenes)) return 0;
+  return scenes.reduce((total, scene) => {
+    const text = getSceneVoiceoverScript(scene, lang);
+    return total + (text ? text.trim().length : 0);
+  }, 0);
 }
 
 /**

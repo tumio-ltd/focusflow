@@ -24,4 +24,14 @@ export interface AiChatResponseDto {
      * @minimum 0
      */
   durationMs: number;
+  /**
+     * Amount of COMPUTE_CREDITS consumed for this completion task
+     * @minimum 0
+     */
+  creditsUsed?: number;
+  /**
+     * Remaining COMPUTE_CREDITS balance in the workspace pool
+     * @minimum 0
+     */
+  remainingCredits?: number;
 }

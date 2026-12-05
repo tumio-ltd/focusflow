@@ -26,11 +26,12 @@ export class CameraKinematics {
       this.wrap.style.setProperty('--ff-camera-zoom', '1');
       return;
     }
-    const zoom = Math.max(1.0, Math.min(3.5, camera.zoom || 1.0));
-    const duration = camera.duration !== undefined ? camera.duration : 1.2;
+    const safeCam = camera || { zoom: 1.0, x: 0, y: 0, duration: 1.2 };
+    const zoom = Math.max(1.0, Math.min(3.5, safeCam.zoom || 1.0));
+    const duration = safeCam.duration !== undefined ? safeCam.duration : 1.2;
 
     // Apply safe viewport clamping
-    const clamped = this.clampCamera(zoom, camera.x || 0, camera.y || 0);
+    const clamped = this.clampCamera(zoom, safeCam.x || 0, safeCam.y || 0);
 
     this.currentCamera = { zoom, x: clamped.x, y: clamped.y, duration };
 

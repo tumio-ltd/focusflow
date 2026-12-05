@@ -273,6 +273,7 @@ export function BoxTransformOverlay({
         return (
           <div
             key={b.id}
+            data-testid={`box-hit-${b.id}`}
             style={toPctStyle(b)}
             onClick={(e) => {
               e.stopPropagation();

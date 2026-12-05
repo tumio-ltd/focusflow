@@ -117,8 +117,11 @@ async function verifyVisionSettingsModalInUI(page: Page): Promise<void> {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
 
-  // Open Auto Tour Modal from Topbar
-  const autoTourBtn = page.locator('[data-testid="open-auto-tour-btn"]');
+  // Open Auto Tour Modal from GuestMenu
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible({ timeout: 5000 });
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
   await expect(autoTourBtn).toBeVisible({ timeout: 5000 });
   await autoTourBtn.click();
 
@@ -170,8 +173,12 @@ async function verifyVisionSettingsModalEnglishLocalization(page: Page): Promise
   });
 
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
-  await page.locator('[data-testid="open-auto-tour-btn"]').click();
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible({ timeout: 5000 });
+  await capsule.click();
+  const autoTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(autoTourBtn).toBeVisible({ timeout: 5000 });
+  await autoTourBtn.click();
 
   const autoTourModal = page.locator('[data-testid="auto-tour-modal"]');
   await expect(autoTourModal).toBeVisible();

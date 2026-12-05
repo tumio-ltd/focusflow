@@ -19,4 +19,5 @@ export const AiChatCompletionDtoProvider = {
   DEEPSEEK: 'DEEPSEEK',
   ELEVENLABS: 'ELEVENLABS',
   VOLCENGINE: 'VOLCENGINE',
+  GEMINI: 'GEMINI',
 } as const;

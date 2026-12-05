@@ -1,0 +1,604 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <!-- Blueprint Grid Patterns -->
+    <pattern id="bp-small-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#D9E6F2" stroke-width="0.75" />
+    </pattern>
+    <pattern id="bp-major-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect width="80" height="80" fill="url(#bp-small-grid)" />
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#BFD5E8" stroke-width="1.2" />
+    </pattern>
+
+    <!-- Gradients -->
+    <linearGradient id="header-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="60%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <linearGradient id="quad-head-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+
+    <!-- Technical Drop Shadow -->
+    <filter id="bp-card-shadow" x="-2%" y="-2%" width="104%" height="106%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+
+    <!-- Markers -->
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <marker id="dim-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 2 L 6 5 L 0 8 z" fill="#1E40AF" />
+    </marker>
+  </defs>
+
+  <!-- ===================================================================== -->
+  <!-- 1. BLUEPRINT BACKGROUND & TECHNICAL GRID                              -->
+  <!-- ===================================================================== -->
+  <rect width="1920" height="1080" fill="#EEF5FA" />
+  <rect width="1920" height="1080" fill="url(#bp-major-grid)" />
+
+  <!-- Outer Technical CAD Border -->
+  <rect x="20" y="16" width="1880" height="1048" fill="none" stroke="#1E40AF" stroke-width="2" />
+  <rect x="24" y="20" width="1872" height="1040" fill="none" stroke="#93C5FD" stroke-width="0.8" stroke-dasharray="8 4" />
+
+  <!-- CAD Corner Registration Crosshairs -->
+  <g stroke="#1E40AF" stroke-width="1.5">
+    <path d="M 12 16 L 28 16 M 20 8 L 20 24" />
+    <path d="M 1892 16 L 1908 16 M 1900 8 L 1900 24" />
+    <path d="M 12 1064 L 28 1064 M 20 1056 L 20 1072" />
+    <path d="M 1892 1064 L 1908 1064 M 1900 1056 L 1900 1072" />
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 2. TOP BLUEPRINT HEADER BLOCK (y=32, h=68)                            -->
+  <!-- ===================================================================== -->
+  <g transform="translate(32, 30)">
+    <rect width="1856" height="66" rx="8" fill="#FFFFFF" stroke="#1E40AF" stroke-width="1.5" filter="url(#bp-card-shadow)" />
+    
+    <!-- Title Left Accent Stripe -->
+    <path d="M 0 8 Q 0 0 8 0 L 14 0 L 14 66 L 8 66 Q 0 66 0 58 Z" fill="url(#header-grad)" />
+
+    <!-- Badges -->
+    <rect x="28" y="14" width="92" height="20" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1" />
+    <text x="74" y="28" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#1D4ED8">EPISODE 01</text>
+
+    <rect x="128" y="14" width="166" height="20" rx="4" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1" />
+    <text x="211" y="28" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" font-weight="700" fill="#15803D">PHASE 0 ENGINE BASELINE</text>
+
+    <!-- Main Title -->
+    <text x="28" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" fill="#0F172A" letter-spacing="-0.02em">
+      FocusFlow 算法硬核实录 · 第一集：阶段 0 自适应平行射线雷达 (Adaptive Multi-Ray Radar)
+    </text>
+    <text x="890" y="52" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="13" font-weight="600" fill="#2563EB">
+      [16:9 四象限电影级运镜蓝图 · 0.8ms 极速闭环]
+    </text>
+
+    <!-- Engineering Spec Badges (Right) -->
+    <g transform="translate(1360, 10)">
+      <rect x="0" y="0" width="115" height="46" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1" />
+      <text x="57" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="800" fill="#1D4ED8">&lt; 0.8 ms</text>
+      <text x="57" y="37" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748B">LATENCY</text>
+
+      <rect x="123" y="0" width="115" height="46" rx="5" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+      <text x="180" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="800" fill="#15803D">0 KB</text>
+      <text x="180" y="37" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748B">HEAP / ZERO GC</text>
+
+      <rect x="246" y="0" width="115" height="46" rx="5" fill="#FAF5FF" stroke="#E9D5FF" stroke-width="1" />
+      <text x="303" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="800" fill="#7E22CE">0 KB</text>
+      <text x="303" y="37" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748B">EXT MODELS</text>
+
+      <rect x="369" y="0" width="115" height="46" rx="5" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1" />
+      <text x="426" y="22" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="800" fill="#B45309">100%</text>
+      <text x="426" y="37" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748B">TS NATIVE</text>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 3. QUADRANT 1 (TOP-LEFT): 朴素单射线的“文字陷阱”                       -->
+  <!-- Pos: x=32, y=108, w=916, h=440 (16:9 Camera Framed Perfectly)         -->
+  <!-- ===================================================================== -->
+  <g transform="translate(32, 108)">
+    <rect width="916" height="440" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#bp-card-shadow)" />
+    
+    <!-- Header Strip -->
+    <path d="M 0 8 Q 0 0 8 0 L 908 0 Q 916 0 916 8 L 916 46 L 0 46 Z" fill="url(#quad-head-grad)" />
+    <circle cx="26" cy="23" r="13" fill="#DC2626" />
+    <text x="26" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#FFFFFF">01</text>
+    <text x="48" y="23" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#0F172A">
+      朴素单射线的“文字陷阱” (Naive Raycast: Trapped by Text Strokes)
+    </text>
+    <text x="48" y="39" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#475569">
+      文字笔画高频梯度能量 (G=86) 远超卡片外边框 (G=34)，单射线提前截断暴毙
+    </text>
+
+    <!-- Dual-Wing Layout Inside Quadrant 1 -->
+    <!-- Left Wing: Visual Canvas (x=16, w=450, h=376) -->
+    <g transform="translate(16, 56)">
+      <rect width="450" height="368" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="14" y="22" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">
+        CANVAS VIEWPORT [SINGLE RAY COLLISION]
+      </text>
+
+      <!-- Target Card -->
+      <g transform="translate(45, 42)">
+        <rect width="360" height="240" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.5" />
+        <rect x="0" y="0" width="360" height="5" rx="2" fill="#38BDF8" />
+        
+        <text x="28" y="44" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="15" font-weight="700" fill="#38BDF8">OrderService</text>
+        <rect x="156" y="30" width="68" height="20" rx="4" fill="#0284C7" />
+        <text x="190" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">RUNNING</text>
+
+        <!-- Bold High-Contrast Text Obstacle -->
+        <text x="28" y="98" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="900" fill="#F8FAFC" letter-spacing="0.02em">
+          120k QPS 🐘
+        </text>
+        <text x="28" y="130" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#94A3B8">
+          latency p99 &lt; 2.4ms · cluster: us-east
+        </text>
+        <text x="28" y="152" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#94A3B8">
+          throughput capacity: 99.98%
+        </text>
+
+        <!-- Click Point (Alt + Click) -->
+        <circle cx="180" cy="195" r="5" fill="#DC2626" />
+        <circle cx="180" cy="195" r="12" fill="none" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="2 2" />
+        <text x="198" y="199" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#EF4444">Click (x₀, y₀)</text>
+
+        <!-- Upward Single Ray -->
+        <path d="M 180 195 L 180 102" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="3 3" marker-end="url(#arrow-red)" />
+        
+        <!-- Collision Burst -->
+        <circle cx="180" cy="102" r="10" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5" />
+        <path d="M 175 97 L 185 107 M 185 97 L 175 107" stroke="#DC2626" stroke-width="2" />
+        <rect x="200" y="90" width="138" height="24" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1" />
+        <text x="269" y="106" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#B91C1C">提前撞停! G=86 &gt; τ</text>
+
+        <!-- Erroneous Tiny Box -->
+        <rect x="160" y="82" width="42" height="28" rx="2" fill="rgba(239, 68, 68, 0.2)" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3 2" />
+        <text x="181" y="74" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#EF4444">生成错误碎片框 (42×28px)</text>
+      </g>
+    </g>
+
+    <!-- Right Wing: Technical Analysis & Gradient Waveform (x=482, w=418, h=368) -->
+    <g transform="translate(482, 56)">
+      <!-- Gradient Plot Box -->
+      <rect width="418" height="190" rx="6" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1" />
+      <text x="14" y="20" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">
+        📊 沿射线法向 Sobel 梯度能量剖面 (Gradient Spike)
+      </text>
+
+      <g transform="translate(20, 32)">
+        <path d="M 24 125 L 360 125 M 24 125 L 24 16" stroke="#94A3B8" stroke-width="1" />
+        <text x="20" y="14" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#64748B">G</text>
+        <text x="360" y="138" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#64748B">射线步进距离 y</text>
+
+        <!-- Threshold Line -->
+        <path d="M 24 82 L 360 82" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="4 3" />
+        <text x="358" y="76" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#D97706">固定门限 τ = 28</text>
+
+        <!-- Gradient Curve -->
+        <path d="M 24 122 L 80 120 L 120 118 L 150 26 L 165 118 L 220 120 L 290 62 L 305 122 L 350 122" 
+              fill="none" stroke="#2563EB" stroke-width="2" />
+        
+        <circle cx="150" cy="26" r="4.5" fill="#DC2626" />
+        <text x="150" y="18" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#DC2626">字形笔画峰值 G=86 (拦截点)</text>
+
+        <circle cx="290" cy="62" r="4.5" fill="#059669" />
+        <text x="290" y="52" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">真实外边框 G=34</text>
+      </g>
+
+      <!-- Diagnostic Verdict Callout -->
+      <g transform="translate(0, 202)">
+        <rect width="418" height="166" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1" />
+        <text x="14" y="22" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="800" fill="#991B1B">
+          ⚠️ 单射线探测必败的数学根因
+        </text>
+        <text x="14" y="44" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#7F1D1D">
+          1. 能量压制：加粗字符边缘对比极强，能量高达 86，远超外框 34；
+        </text>
+        <text x="14" y="64" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#7F1D1D">
+          2. 横向盲区：单像素射线缺乏周围感知，无法区分“字”与“框”；
+        </text>
+        <text x="14" y="84" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#7F1D1D">
+          3. 步长两难：步长 1px 必被字撞死，步长 4px 穿透超细 1px 边框。
+        </text>
+        
+        <rect x="14" y="104" width="390" height="46" rx="4" fill="#FFFFFF" stroke="#F87171" stroke-width="1" />
+        <text x="209" y="132" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#DC2626">
+          实测穿孔失败率: 62% (传统单射线直接失效)
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 4. QUADRANT 2 (TOP-RIGHT): 11×11 局部方差与基准底色采样               -->
+  <!-- Pos: x=972, y=108, w=916, h=440 (16:9 Camera Framed Perfectly)        -->
+  <!-- ===================================================================== -->
+  <g transform="translate(972, 108)">
+    <rect width="916" height="440" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#bp-card-shadow)" />
+    
+    <!-- Header Strip -->
+    <path d="M 0 8 Q 0 0 8 0 L 908 0 Q 916 0 916 8 L 916 46 L 0 46 Z" fill="url(#quad-head-grad)" />
+    <circle cx="26" cy="23" r="13" fill="#2563EB" />
+    <text x="26" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#FFFFFF">02</text>
+    <text x="48" y="23" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#0F172A">
+      11×11 局部方差与基准底色采样 (Variance Profiler &amp; Dynamic Shield)
+    </text>
+    <text x="48" y="39" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#475569">
+      先采样计算底色方差 σ²，动态赋予阻断门限，为后续射线穿透赋予“护盾”
+    </text>
+
+    <!-- Dual-Wing Layout Inside Quadrant 2 -->
+    <!-- Left Wing: 11x11 Coordinate Mesh Grid (x=16, w=450, h=376) -->
+    <g transform="translate(16, 56)">
+      <rect width="450" height="368" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="14" y="22" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">
+        11×11 LOCAL PIXEL GRID SAMPLING (N=121)
+      </text>
+
+      <g transform="translate(115, 45)">
+        <rect width="220" height="220" fill="#0F172A" rx="6" />
+        
+        <!-- 11x11 Grid Lines (each cell 20px) -->
+        <g stroke="#334155" stroke-width="0.8">
+          <path d="M 20 0 L 20 220 M 40 0 L 40 220 M 60 0 L 60 220 M 80 0 L 80 220 M 100 0 L 100 220 M 120 0 L 120 220 M 140 0 L 140 220 M 160 0 L 160 220 M 180 0 L 180 220 M 200 0 L 200 220" />
+          <path d="M 0 20 L 220 20 M 0 40 L 220 40 M 0 60 L 220 60 M 0 80 L 220 80 M 0 100 L 220 100 M 0 120 L 220 120 M 0 140 L 220 140 M 0 160 L 220 160 M 0 180 L 220 180 M 0 200 L 220 200" />
+        </g>
+
+        <!-- Sampling Nodes Array -->
+        <g fill="#10B981" opacity="0.85">
+          <circle cx="30" cy="30" r="3.5" /><circle cx="70" cy="30" r="3.5" /><circle cx="110" cy="30" r="3.5" /><circle cx="150" cy="30" r="3.5" /><circle cx="190" cy="30" r="3.5" />
+          <circle cx="30" cy="70" r="3.5" /><circle cx="70" cy="70" r="3.5" /><circle cx="110" cy="70" r="3.5" /><circle cx="150" cy="70" r="3.5" /><circle cx="190" cy="70" r="3.5" />
+          <circle cx="30" cy="110" r="3.5" /><circle cx="70" cy="110" r="3.5" />
+          <!-- Center Click Node -->
+          <circle cx="110" cy="110" r="7.5" fill="#FACC15" stroke="#FFFFFF" stroke-width="2" />
+          <circle cx="150" cy="110" r="3.5" /><circle cx="190" cy="110" r="3.5" />
+          <circle cx="30" cy="150" r="3.5" /><circle cx="70" cy="150" r="3.5" /><circle cx="110" cy="150" r="3.5" /><circle cx="150" cy="150" r="3.5" /><circle cx="190" cy="150" r="3.5" />
+          <circle cx="30" cy="190" r="3.5" /><circle cx="70" cy="190" r="3.5" /><circle cx="110" cy="190" r="3.5" /><circle cx="150" cy="190" r="3.5" /><circle cx="190" cy="190" r="3.5" />
+        </g>
+
+        <!-- Concentric Radar Rings -->
+        <circle cx="110" cy="110" r="50" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="4 3" />
+        <circle cx="110" cy="110" r="90" fill="none" stroke="#60A5FA" stroke-width="1" stroke-dasharray="5 4" />
+
+        <text x="110" y="248" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#2563EB">
+          121 采样节点网格 (TypedArray 零 GC 遍历)
+        </text>
+      </g>
+    </g>
+
+    <!-- Right Wing: Mathematical Formulation & Callout (x=482, w=418, h=368) -->
+    <g transform="translate(482, 56)">
+      <rect width="418" height="190" rx="6" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1" />
+      <text x="14" y="20" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">
+        📐 底色方差数学模型与动态防波堤
+      </text>
+
+      <g transform="translate(14, 30)">
+        <rect width="390" height="66" rx="5" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1" />
+        <text x="14" y="26" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#1E40AF">
+          C_base = (1/N) * ∑ C(x_i, y_j)
+        </text>
+        <text x="14" y="48" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#1E40AF">
+          σ² = (1/N) * ∑ ‖C(x_i, y_j) - C_base‖²
+        </text>
+
+        <!-- Dynamic Threshold Formula -->
+        <rect x="0" y="78" width="390" height="64" rx="5" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+        <text x="14" y="98" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#166534">
+          动态边缘阻断门限 (Dynamic Threshold):
+        </text>
+        <text x="14" y="122" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="800" fill="#15803D">
+          τ_dynamic = max(24, 18 + 2.5 * √(σ²))
+        </text>
+      </g>
+
+      <!-- Engineering Benefit Callout -->
+      <g transform="translate(0, 202)">
+        <rect width="418" height="166" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+        <text x="14" y="22" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="800" fill="#166534">
+          🛡️ 局部方差分析赋予的工程能力
+        </text>
+        <text x="14" y="44" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#14532D">
+          1. 平坦核心认定：若 σ² &lt; 3.2，断定处于纯净底色区，
+        </text>
+        <text x="14" y="64" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#14532D">
+          &#160;&#160;&#160;动态放宽阻断门限，避免射线被卡片细微噪点误伤；
+        </text>
+        <text x="14" y="84" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#14532D">
+          2. 极速计算：121 次点积在纯 CPU 下耗时 &lt; 0.08ms；
+        </text>
+        
+        <rect x="14" y="104" width="390" height="46" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1" />
+        <text x="209" y="132" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#15803D">
+          底色基准提取置信度: 99.4% (平坦核心)
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 5. QUADRANT 3 (BOTTOM-LEFT): 四向平行射线阵列与多数表决                -->
+  <!-- Pos: x=32, y=560, w=916, h=440 (16:9 Camera Framed Perfectly)         -->
+  <!-- ===================================================================== -->
+  <g transform="translate(32, 560)">
+    <rect width="916" height="440" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#bp-card-shadow)" />
+    
+    <!-- Header Strip -->
+    <path d="M 0 8 Q 0 0 8 0 L 908 0 Q 916 0 916 8 L 916 46 L 0 46 Z" fill="url(#quad-head-grad)" />
+    <circle cx="26" cy="23" r="13" fill="#0284C7" />
+    <text x="26" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#FFFFFF">03</text>
+    <text x="48" y="23" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#0F172A">
+      四向平行射线阵列与多数表决 (Multi-Ray Array &amp; Majority Voting)
+    </text>
+    <text x="48" y="39" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#475569">
+      多路激光阵列穿透字间隙，多数表决法则自动剔除撞字离群值，锁定外框
+    </text>
+
+    <!-- Dual-Wing Layout Inside Quadrant 3 -->
+    <!-- Left Wing: Raycast Simulation (x=16, w=450, h=376) -->
+    <g transform="translate(16, 56)">
+      <rect width="450" height="368" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="14" y="22" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">
+        MULTI-RAY LASER PENETRATING TEXT GAPS
+      </text>
+
+      <g transform="translate(45, 42)">
+        <rect width="360" height="240" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+        
+        <text x="28" y="44" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#38BDF8">OrderService</text>
+        
+        <!-- Word 1: BATCH (left) -->
+        <rect x="28" y="76" width="85" height="24" rx="3" fill="#334155" />
+        <text x="70" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FFFFFF">BATCH</text>
+
+        <!-- The GAP: x=113 to x=155 -->
+
+        <!-- Word 2: 120k QPS (right) -->
+        <rect x="155" y="76" width="105" height="24" rx="3" fill="#334155" />
+        <text x="207" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FFFFFF">120k QPS</text>
+
+        <!-- Center Seed Point -->
+        <circle cx="180" cy="180" r="5" fill="#FACC15" />
+
+        <!-- Upward 7 Parallel Rays -->
+        <!-- Ray 1 (in gap) -> hits top border -->
+        <path d="M 125 180 L 125 0" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)" />
+        <circle cx="125" cy="0" r="4.5" fill="#10B981" />
+
+        <!-- Ray 2 (in gap) -> hits top border -->
+        <path d="M 135 180 L 135 0" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)" />
+        <circle cx="135" cy="0" r="4.5" fill="#10B981" />
+
+        <!-- Ray 3 (in gap) -> hits top border -->
+        <path d="M 145 180 L 145 0" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)" />
+        <circle cx="145" cy="0" r="4.5" fill="#10B981" />
+
+        <!-- Ray 4 (hits word 120k) -> Blocked! -->
+        <path d="M 180 180 L 180 100" stroke="#DC2626" stroke-width="2" stroke-dasharray="2 2" marker-end="url(#arrow-red)" />
+        <circle cx="180" cy="100" r="4.5" fill="#DC2626" />
+
+        <!-- Ray 5 (hits word 120k) -> Blocked! -->
+        <path d="M 205 180 L 205 100" stroke="#DC2626" stroke-width="2" stroke-dasharray="2 2" marker-end="url(#arrow-red)" />
+        <circle cx="205" cy="100" r="4.5" fill="#DC2626" />
+
+        <!-- Ray 6 (gap after word) -> hits top border -->
+        <path d="M 270 180 L 270 0" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)" />
+        <circle cx="270" cy="0" r="4.5" fill="#10B981" />
+
+        <!-- Ray 7 (gap after word) -> hits top border -->
+        <path d="M 285 180 L 285 0" stroke="#10B981" stroke-width="2" marker-end="url(#arrow-green)" />
+        <circle cx="285" cy="0" r="4.5" fill="#10B981" />
+
+        <!-- Downward, Left & Right Rays -->
+        <path d="M 160 180 L 160 240 M 180 180 L 180 240 M 200 180 L 200 240" stroke="#10B981" stroke-width="1.8" />
+        <path d="M 180 160 L 0 160 M 180 200 L 0 200" stroke="#10B981" stroke-width="1.8" />
+        <path d="M 180 160 L 360 160 M 180 200 L 360 200" stroke="#10B981" stroke-width="1.8" />
+
+        <rect x="75" y="250" width="210" height="22" rx="4" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1" />
+        <text x="180" y="265" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#047857">
+          多数表决: 5 票穿透胜出! (弃用 2 票)
+        </text>
+      </g>
+    </g>
+
+    <!-- Right Wing: Majority Voting Matrix Table (x=482, w=418, h=368) -->
+    <g transform="translate(482, 56)">
+      <rect width="418" height="200" rx="6" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1" />
+      <text x="14" y="20" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">
+        🗳️ 四向多路射线多数表决矩阵 (Voting Matrix)
+      </text>
+
+      <g transform="translate(14, 30)">
+        <rect width="390" height="154" rx="5" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1" />
+        
+        <text x="14" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E3A8A">方向</text>
+        <text x="75" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E3A8A">发射线数</text>
+        <text x="155" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E3A8A">有效穿透</text>
+        <text x="250" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E3A8A">拦截废弃</text>
+        <text x="335" y="22" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1E3A8A">表决结果</text>
+
+        <path d="M 10 32 L 380 32" stroke="#BFDBFE" stroke-width="1" />
+
+        <text x="14" y="52" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F172A">北 (上)</text>
+        <text x="88" y="52" font-family="ui-monospace, monospace" font-size="11" fill="#475569">7 束</text>
+        <text x="170" y="52" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">5 票 (71%)</text>
+        <text x="268" y="52" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#DC2626">2 票</text>
+        <text x="335" y="52" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">LOCKED ✓</text>
+
+        <text x="14" y="80" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F172A">南 (下)</text>
+        <text x="88" y="80" font-family="ui-monospace, monospace" font-size="11" fill="#475569">5 束</text>
+        <text x="170" y="80" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">5 票 (100%)</text>
+        <text x="268" y="80" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#64748B">0 票</text>
+        <text x="335" y="80" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">LOCKED ✓</text>
+
+        <text x="14" y="108" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F172A">西 (左)</text>
+        <text x="88" y="108" font-family="ui-monospace, monospace" font-size="11" fill="#475569">5 束</text>
+        <text x="170" y="108" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">4 票 (80%)</text>
+        <text x="268" y="108" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#DC2626">1 票</text>
+        <text x="335" y="108" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">LOCKED ✓</text>
+
+        <text x="14" y="136" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F172A">东 (右)</text>
+        <text x="88" y="136" font-family="ui-monospace, monospace" font-size="11" fill="#475569">5 束</text>
+        <text x="170" y="136" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">5 票 (100%)</text>
+        <text x="268" y="136" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#64748B">0 票</text>
+        <text x="335" y="136" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#059669">LOCKED ✓</text>
+      </g>
+
+      <!-- Technical Callout -->
+      <g transform="translate(0, 212)">
+        <rect width="418" height="156" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+        <text x="14" y="22" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="800" fill="#166534">
+          ⚡ 平行射线雷达的技术突破点
+        </text>
+        <text x="14" y="44" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#14532D">
+          1. 缝隙穿透效应：字符间距 2~6px，4px 步长射线组无缝穿透；
+        </text>
+        <text x="14" y="64" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#14532D">
+          2. 离群值强行剔除：撞字射线距离显著偏小，多数表决自动剔除；
+        </text>
+        
+        <rect x="14" y="86" width="390" height="46" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1" />
+        <text x="209" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#15803D">
+          外边框准确捕获率: 由 38% 跃升至 72%
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 6. QUADRANT 4 (BOTTOM-RIGHT): 几何一致性守卫与亚像素精修              -->
+  <!-- Pos: x=972, y=560, w=916, h=440 (16:9 Camera Framed Perfectly)        -->
+  <!-- ===================================================================== -->
+  <g transform="translate(972, 560)">
+    <rect width="916" height="440" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#bp-card-shadow)" />
+    
+    <!-- Header Strip -->
+    <path d="M 0 8 Q 0 0 8 0 L 908 0 Q 916 0 916 8 L 916 46 L 0 46 Z" fill="url(#quad-head-grad)" />
+    <circle cx="26" cy="23" r="13" fill="#059669" />
+    <text x="26" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#FFFFFF">04</text>
+    <text x="48" y="23" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="800" fill="#0F172A">
+      几何守卫、亚像素精修与数据契约 (Guards &amp; Subpixel Snapping)
+    </text>
+    <text x="48" y="39" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#475569">
+      三道几何门禁拦截畸变细长框，snapRectBounds 毫秒咬合与下集预告
+    </text>
+
+    <!-- Dual-Wing Layout Inside Quadrant 4 -->
+    <!-- Left Wing: Visual Calipers & Snapped Box (x=16, w=450, h=376) -->
+    <g transform="translate(16, 56)">
+      <rect width="450" height="368" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+      <text x="14" y="22" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">
+        CAD DIMENSION CALIPERS &amp; SUBPIXEL LOCK
+      </text>
+
+      <g transform="translate(45, 52)">
+        <rect width="360" height="230" rx="10" fill="#0F172A" stroke="#10B981" stroke-width="2.5" />
+        
+        <!-- Corner Alignment Crosshairs -->
+        <g stroke="#10B981" stroke-width="1.5">
+          <path d="M -8 0 L 12 0 M 0 -8 L 0 12" />
+          <path d="M 348 0 L 368 0 M 360 -8 L 360 12" />
+          <path d="M -8 230 L 12 230 M 0 222 L 0 242" />
+          <path d="M 348 230 L 368 230 M 360 222 L 360 242" />
+        </g>
+
+        <!-- Top Caliper Extension Line -->
+        <path d="M 0 -8 L 0 -22 M 360 -8 L 360 -22" stroke="#1E40AF" stroke-width="1" />
+        <path d="M 4 -16 L 356 -16" stroke="#1E40AF" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)" />
+        <rect x="130" y="-26" width="100" height="20" rx="3" fill="#EFF6FF" stroke="#3B82F6" stroke-width="0.8" />
+        <text x="180" y="-12" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1D4ED8">
+          W: 360.0 px
+        </text>
+
+        <!-- Left Caliper Extension Line -->
+        <path d="M -8 0 L -22 0 M -8 230 L -22 230" stroke="#1E40AF" stroke-width="1" />
+        <path d="M -16 4 L -16 226" stroke="#1E40AF" stroke-width="1" marker-start="url(#dim-arrow)" marker-end="url(#dim-arrow)" />
+        <rect x="-42" y="100" width="20" height="30" rx="3" fill="#EFF6FF" stroke="#3B82F6" stroke-width="0.8" />
+        <text x="-32" y="118" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#1D4ED8" transform="rotate(-90 -32 118)">
+          H: 230px
+        </text>
+
+        <!-- Center Success Indicator -->
+        <circle cx="180" cy="115" r="22" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8" />
+        <path d="M 170 115 L 177 122 L 191 108" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+        <text x="180" y="160" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="800" fill="#10B981">
+          snapRectBounds 亚像素精修完成
+        </text>
+      </g>
+    </g>
+
+    <!-- Right Wing: Guards, Output Contract & Next Episode Preview (x=482, w=418, h=368) -->
+    <g transform="translate(482, 56)">
+      <!-- Guards Box -->
+      <rect width="418" height="150" rx="6" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1" />
+      <text x="14" y="20" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">
+        ⚖️ 阶段 0 几何包围盒一致性守卫 (Consistency Guards)
+      </text>
+
+      <g transform="translate(14, 28)">
+        <rect width="390" height="34" rx="4" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="0.8" />
+        <text x="12" y="22" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">1. 宽高比守卫 (Aspect Ratio)</text>
+        <rect x="275" y="6" width="105" height="22" rx="3" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1" />
+        <text x="327" y="21" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#166534">0.2 ≤ AR ≤ 5.5 ✓</text>
+
+        <rect y="40" width="390" height="34" rx="4" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="0.8" />
+        <text x="12" y="62" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">2. 偏心度守卫 (Eccentricity)</text>
+        <rect x="275" y="46" width="105" height="22" rx="3" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1" />
+        <text x="327" y="61" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#166534">Offset ≤ 0.48 ✓</text>
+
+        <rect y="80" width="390" height="34" rx="4" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="0.8" />
+        <text x="12" y="102" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#1E40AF">3. 最小尺寸限制 (Min Boundary)</text>
+        <rect x="275" y="86" width="105" height="22" rx="3" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1" />
+        <text x="327" y="101" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#166534">W ≥ 40, H ≥ 24 ✓</text>
+      </g>
+
+      <!-- Output Contract & Cliffhanger Container -->
+      <g transform="translate(0, 162)">
+        <rect width="418" height="88" rx="6" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1" />
+        <text x="14" y="20" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#166534">
+          📦 输出契约 (SnappedBox Contract)
+        </text>
+        <rect x="14" y="28" width="390" height="48" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="0.8" />
+        <text x="24" y="46" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#0F172A">
+          SnappedBox { x: 420, y: 180, width: 360, height: 230 }
+        </text>
+        <text x="24" y="64" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#059669">
+          Latency: 0.72ms · Memory: 0 KB GC · Verified 100% Pass
+        </text>
+
+        <!-- Cliffhanger Teaser for Episode 2 -->
+        <g transform="translate(0, 96)">
+          <rect width="418" height="110" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2" />
+          <text x="14" y="22" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="800" fill="#92400E">
+            🔥 下集悬念 (Episode 2 Cliffhanger Preview)
+          </text>
+          <text x="14" y="42" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#78350F">
+            若遇到一行横贯全卡片的加粗长标题（字间隙全部封死），
+          </text>
+          <text x="14" y="60" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#78350F">
+            所有平行射线全军覆没怎么办？
+          </text>
+          
+          <rect x="14" y="72" width="390" height="28" rx="3" fill="#F59E0B" />
+          <text x="209" y="90" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#FFFFFF">
+            下一期 ➔ 阶段 1：非对称形态学闭运算 (把文字融平！)
+          </text>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===================================================================== -->
+</svg>

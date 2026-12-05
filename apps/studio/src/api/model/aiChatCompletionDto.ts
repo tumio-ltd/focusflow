@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AiChatCompletionDtoProvider } from './aiChatCompletionDtoProvider';
+import type { AiChatCompletionDtoTaskType } from './aiChatCompletionDtoTaskType';
 import type { ChatMessageDto } from './chatMessageDto';
 
 export interface AiChatCompletionDto {
@@ -31,4 +32,8 @@ export interface AiChatCompletionDto {
      * @minimum 1
      */
   maxTokens?: number;
+  /** Data URL formatted image for vision multimodal chat (e.g. data:image/jpeg;base64,...) */
+  imageDataUrl?: string;
+  /** Task type category for quota calculation and model instruction tuning */
+  taskType?: AiChatCompletionDtoTaskType;
 }

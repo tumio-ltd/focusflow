@@ -1,0 +1,968 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1560" width="2560" height="1560" style="background:#F8FAFC;">
+  <defs>
+    <!-- Background Dot Grid Pattern -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#CBD5E1" opacity="0.6"/>
+    </pattern>
+
+    <!-- Card Drop Shadows -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="objectBoundingBox">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.04"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.03"/>
+    </filter>
+
+    <filter id="accent-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0D9488" flood-opacity="0.12"/>
+    </filter>
+
+    <!-- Marker Arrows -->
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+
+    <!-- Linear Gradients -->
+    <linearGradient id="grad-teal-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <linearGradient id="grad-blue-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="grad-indigo-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <linearGradient id="grad-amber-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="grad-emerald-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Layer -->
+  <rect width="2560" height="1560" fill="#F8FAFC"/>
+  <rect width="2560" height="1560" fill="url(#dot-grid)"/>
+
+  <!-- ========================================== -->
+  <!-- 1. TOP HEADER & METRIC COCKPIT              -->
+  <!-- ========================================== -->
+  <g transform="translate(48, 36)">
+    <!-- Main Header Card -->
+    <rect width="2464" height="108" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Title & Subtitle -->
+    <text x="32" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="22.5" font-weight="800" fill="#0F172A" letter-spacing="-0.02em">
+      FocusFlow SOBEL Adaptive Edge Snapping Architecture &amp; Execution Pipeline (Phase 0 ~ 1.8)
+    </text>
+    
+    <rect x="1370" y="24" width="210" height="26" rx="13" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+    <text x="1475" y="41" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="12" font-weight="700" fill="#0D9488">
+      SPEC-INTERNAL-10 / KB-002
+    </text>
+
+    <text x="32" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" fill="#475569">
+      Spatially Separable Anisotropic Morphological Closing · Differential Tangent Bi-Modal Corner Fitting · Orthogonal Long-Range Micro-Gradient Projection · Pure Client-Side TypedArray Zero-Weight Sub-Frame Engine
+    </text>
+
+    <!-- Cockpit Metric Pills -->
+    <g transform="translate(1620, 20)">
+      <!-- Pill 1 -->
+      <g transform="translate(0, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#2563EB">&lt; 2.5 ms</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">End-to-End Latency</text>
+      </g>
+      <!-- Pill 2 -->
+      <g transform="translate(206, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#0D9488">&lt; 450 KB</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">TypedArray Heap Footprint</text>
+      </g>
+      <!-- Pill 3 -->
+      <g transform="translate(412, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#059669">20 / 20 PASS</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">Industrial E2E Pass Rate</text>
+      </g>
+      <!-- Pill 4 -->
+      <g transform="translate(618, 0)">
+        <rect width="190" height="68" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="95" y="32" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', Menlo, monospace" font-size="20" font-weight="800" fill="#4F46E5">0 KB</text>
+        <text x="95" y="52" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#64748B">External Model Dependencies</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2. LAYER 1: Interaction Trigger & Input Dispatch (Left Column, x=48) -->
+  <!-- ========================================================= -->
+  <g transform="translate(48, 168)">
+    <rect width="400" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 384 0 Q 400 0 400 16 L 400 64 L 0 64 Z" fill="#EFF6FF"/>
+    <circle cx="36" cy="32" r="14" fill="#2563EB"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">1</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#1E3A8A">Interaction Trigger &amp; Input Dispatch Layer</text>
+
+    <!-- Sub-blocks -->
+    <!-- 1.1 Click to snap -->
+    <g transform="translate(20, 84)">
+      <rect width="360" height="236" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🎯 Click-to-Snap (Alt + Click)</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        User holds Alt and clicks inside any diagram element:
+      </text>
+      
+      <!-- Mini diagram: Click Point on Card -->
+      <g transform="translate(20, 68)">
+        <rect width="320" height="84" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <rect x="20" y="16" width="280" height="52" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+        <text x="36" y="46" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#38BDF8">OrderService 120k QPS 🐘</text>
+        <circle cx="170" cy="42" r="7" fill="#EF4444" opacity="0.8"/>
+        <circle cx="170" cy="42" r="2" fill="#FFFFFF"/>
+        <line x1="170" y1="28" x2="170" y2="56" stroke="#EF4444" stroke-width="1.5"/>
+        <line x1="156" y1="42" x2="184" y2="42" stroke="#EF4444" stroke-width="1.5"/>
+        <text x="184" y="28" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#EF4444">(clickX, clickY)</text>
+      </g>
+
+      <rect x="18" y="172" width="324" height="46" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+      <text x="28" y="192" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#1E40AF">ROI = [x - W/2, y - H/2, W_roi, H_roi]</text>
+      <text x="28" y="208" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#3B82F6">Adaptive Local ROI Cropping (Max 2600×1800px)</text>
+    </g>
+
+    <!-- 1.2 Bubble Hierarchy -->
+    <g transform="translate(20, 336)">
+      <rect width="360" height="210" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🫧 Hierarchical Bubbling (Levels)</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        Rapid multi-click within 800ms or Opt+Shift traversal:
+      </text>
+
+      <!-- Mini diagram: Nested Boxes -->
+      <g transform="translate(20, 66)">
+        <rect width="320" height="84" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="10" y="18" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#64748B">Level 1: VPC Container (Parent)</text>
+        <rect x="30" y="26" width="260" height="46" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1"/>
+        <text x="40" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0F172A">Level 0: Microservice Leaf Card</text>
+        <path d="M 160 52 L 160 18" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+        <text x="170" y="36" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#4F46E5">Bubbling</text>
+      </g>
+
+      <rect x="18" y="162" width="324" height="34" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+      <text x="28" y="183" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#4338CA">extractParentContainer: N-Level Bubbling</text>
+    </g>
+
+    <!-- 1.3 Rubberband Drag-to-Snap -->
+    <g transform="translate(20, 562)">
+      <rect width="360" height="236" rx="12" fill="#F8FAFC" stroke="#DBEAFE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="4" fill="#2563EB"/>
+      <text x="18" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">🧲 Rubberband Drag-to-Snap</text>
+      <text x="18" y="50" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#475569">
+        Rough box snaps automatically to edges on mouse release:
+      </text>
+
+      <!-- Mini diagram: Rubberband to snapped -->
+      <g transform="translate(20, 68)">
+        <rect width="320" height="88" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <!-- Real Box -->
+        <rect x="50" y="14" width="220" height="60" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+        <text x="90" y="48" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0F766E">Target Element Contour</text>
+        <!-- Raw Dragged Box -->
+        <rect x="34" y="6" width="250" height="76" rx="4" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Inward Snap arrows -->
+        <path d="M 34 44 L 48 44" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <path d="M 284 44 L 272 44" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <text x="6" y="20" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#EF4444">Box</text>
+      </g>
+
+      <rect x="18" y="172" width="324" height="46" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+      <text x="28" y="192" font-family="ui-monospace, monospace" font-size="11" font-weight="600" fill="#1E40AF">snapBoxBounds: ±24~48px Tolerance Peak Finding</text>
+      <text x="28" y="208" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#3B82F6">Center 25% Interior Color Clustering + Asymmetric Rejection</text>
+    </g>
+
+    <!-- 1.4 Three Tier Architecture Card -->
+    <g transform="translate(20, 814)">
+      <rect width="360" height="496" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="360" height="36" rx="12" fill="#F1F5F9"/>
+      <text x="18" y="24" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="800" fill="#334155">
+        🏛️ 3-Tier Complementary Architecture
+      </text>
+
+      <!-- Tier 1 -->
+      <g transform="translate(16, 50)">
+        <rect width="328" height="116" rx="8" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#0F766E">Primary Engine: Phase 1 ~ 1.8 Morphology Suite</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0D9488">Latency: &lt; 2.5ms | Memory: &lt; 450KB Buffer Pool</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+          3-Ring clustering + floating BFS + anisotropic closing + 5 hardening features.
+        </text>
+        <text x="12" y="80" font-family="-apple-system, sans-serif" font-size="11" fill="#059669" font-weight="600">
+          ✓ 100% coverage for solid, gradient, dashed &amp; rounded cards
+        </text>
+        <rect x="238" y="86" width="80" height="20" rx="4" fill="#0D9488"/>
+        <text x="278" y="100" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#FFFFFF">Production</text>
+      </g>
+
+      <!-- Fallback Arrow -->
+      <path d="M 180 170 L 180 196" stroke="#D97706" stroke-width="2" stroke-dasharray="3 3" marker-end="url(#arrow-amber)"/>
+      <text x="190" y="186" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#D97706">Guard Failed / Fallback</text>
+
+      <!-- Tier 0 -->
+      <g transform="translate(16, 204)">
+        <rect width="328" height="106" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#92400E">Fallback Engine: Phase 0 Adaptive Parallel Raycast</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#D97706">Latency: &lt; 0.8ms | Memory: 0 KB Heap Allocation</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#78350F">
+          4-direction parallel raycast radar + geometric guards + subpixel fine-tuning.
+        </text>
+        <text x="12" y="78" font-family="-apple-system, sans-serif" font-size="10" fill="#B45309" font-weight="600">
+          ✓ Reliable fallback for flat cards &amp; frames
+        </text>
+        <rect x="238" y="78" width="80" height="20" rx="4" fill="#D97706"/>
+        <text x="278" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#FFFFFF">Lifeline</text>
+      </g>
+
+      <!-- Tier 2 Future -->
+      <g transform="translate(16, 334)">
+        <rect width="328" height="126" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#475569">Future Tier 2: MobileSAM WebGPU Model</text>
+        <text x="12" y="42" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#64748B">Latency: 50~150ms | VRAM: ~30 MB (ONNX)</text>
+        <text x="12" y="62" font-family="-apple-system, sans-serif" font-size="11" fill="#64748B">
+          Client-side segmentation reserved for non-rectangular polygons, cylinders &amp; clouds.
+        </text>
+        <text x="12" y="80" font-family="-apple-system, sans-serif" font-size="10.5" fill="#EF4444" font-weight="600">
+          ⚠️ Ironclad Rule: Standard rectangular cards must NEVER invoke heavy models!
+        </text>
+        <rect x="238" y="96" width="80" height="20" rx="4" fill="#64748B"/>
+        <text x="278" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#FFFFFF">Reserved</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 1 to Layer 2 -->
+  <path d="M 448 360 L 496 360" stroke="#0D9488" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 3. LAYER 2: Phase 1.6 Industrial Morphology Engine Core (Center-Left, x=508) -->
+  <!-- ===================================================================== -->
+  <g transform="translate(508, 168)">
+    <rect width="780" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 764 0 Q 780 0 780 16 L 780 64 L 0 64 Z" fill="#F0FDFA"/>
+    <circle cx="36" cy="32" r="14" fill="#0D9488"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">2</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0F766E">
+      Phase 1.6 Industrial Morphological Closing Engine (Core Pipeline)
+    </text>
+    <rect x="620" y="20" width="140" height="24" rx="6" fill="#CCFBF1"/>
+    <text x="690" y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F766E">Latency &lt; 2.0ms</text>
+
+    <!-- 2.1 Compact 3-Ring Background Profiler -->
+    <g transform="translate(24, 84)">
+      <rect width="732" height="276" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ① Compact 3-Ring Flatness-Weighted Background Profiler
+      </text>
+
+      <!-- Sub text & math -->
+      <text x="20" y="47" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+        <tspan x="20" dy="0">Single-point sampling often hits bold text or emoji artifacts. 4 concentric rings (33 points)</tspan>
+        <tspan x="20" dy="16">sample pure background weighted inversely by local Sobel gradient flatness:</tspan>
+      </text>
+
+      <!-- Visual Diagram: Concentric Rings with weighted dots -->
+      <g transform="translate(30, 68)">
+        <!-- Canvas representation -->
+        <rect width="260" height="180" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="20" font-family="ui-monospace, monospace" font-size="10" fill="#64748B">33-Point Radar Ring Grid</text>
+
+        <!-- Center Cross -->
+        <g transform="translate(130, 100)">
+          <!-- Rings -->
+          <circle cx="0" cy="0" r="16" fill="none" stroke="#99F6E4" stroke-width="1.2" stroke-dasharray="2 2"/>
+          <circle cx="0" cy="0" r="38" fill="none" stroke="#5EEAD4" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle cx="0" cy="0" r="64" fill="none" stroke="#2DD4BF" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+          <!-- Ring Labels -->
+          <text x="18" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r1=8px</text>
+          <text x="40" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r2=16px</text>
+          <text x="66" y="-4" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">r3=24px</text>
+
+          <!-- Center Click Dot -->
+          <circle cx="0" cy="0" r="4" fill="#EF4444"/>
+          <line x1="-8" y1="0" x2="8" y2="0" stroke="#EF4444" stroke-width="1.2"/>
+          <line x1="0" y1="-8" x2="0" y2="8" stroke="#EF4444" stroke-width="1.2"/>
+
+          <!-- Dots on Ring 1 (8 dots) -->
+          <circle cx="16" cy="0" r="2.5" fill="#0D9488"/><circle cx="-16" cy="0" r="2.5" fill="#0D9488"/>
+          <circle cx="0" cy="16" r="2.5" fill="#0D9488"/><circle cx="0" cy="-16" r="2.5" fill="#0D9488"/>
+          <circle cx="11.3" cy="11.3" r="2.5" fill="#0D9488"/><circle cx="-11.3" cy="11.3" r="2.5" fill="#0D9488"/>
+          <circle cx="11.3" cy="-11.3" r="2.5" fill="#0D9488"/><circle cx="-11.3" cy="-11.3" r="2.5" fill="#0D9488"/>
+
+          <!-- Dots on Ring 2 (12 dots sample) -->
+          <circle cx="38" cy="0" r="3" fill="#0D9488"/><circle cx="-38" cy="0" r="3" fill="#0D9488"/>
+          <circle cx="0" cy="38" r="3" fill="#0D9488"/><circle cx="0" cy="-38" r="3" fill="#0D9488"/>
+          <circle cx="27" cy="27" r="3" fill="#0D9488"/><circle cx="-27" cy="27" r="3" fill="#0D9488"/>
+          <circle cx="27" cy="-27" r="3" fill="#0D9488"/><circle cx="-27" cy="-27" r="3" fill="#0D9488"/>
+          
+          <!-- Dots on Ring 3 (12 dots sample) -->
+          <circle cx="64" cy="0" r="3.5" fill="#0D9488"/><circle cx="-64" cy="0" r="3.5" fill="#0D9488"/>
+          <circle cx="0" cy="64" r="3.5" fill="#0D9488"/><circle cx="0" cy="-64" r="3.5" fill="#0D9488"/>
+        </g>
+      </g>
+
+      <!-- Math formulas right side -->
+      <g transform="translate(310, 68)">
+        <rect width="400" height="180" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="18" y="24" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Mathematical Models &amp; Clustering Formulas:</text>
+        
+        <rect x="18" y="34" width="364" height="40" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="26" y="52" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#0F766E">
+          Sampling Flatness Weight: W_i = max(1, 35 - G_i)
+        </text>
+        <text x="26" y="66" font-family="-apple-system, sans-serif" font-size="9.5" fill="#0D9488">Flat background receives high weight; high text gradients dampened to 1</text>
+
+        <rect x="18" y="82" width="364" height="42" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="26" y="100" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" font-weight="700" fill="#0F766E">
+          ΔE(C1,C2) = √(2ΔR² + 4ΔG² + 3ΔB²)
+        </text>
+        <text x="26" y="116" font-family="-apple-system, sans-serif" font-size="9.5" fill="#0D9488">Human perceptual color difference weighted for green/red visual sensitivity</text>
+
+        <text x="18" y="142" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+          <tspan x="18" dy="0">• Radius 16px leaps over 22px bold glyphs to sample genuine background</tspan><tspan x="18" dy="18">• Radius 24px remains strictly bounded within 64px miniature badges</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- 2.2 Top-3 Candidate Cluster Fallback Loop -->
+    <g transform="translate(24, 380)">
+      <rect width="732" height="236" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ② Top-3 Candidate Cluster Fallback Loop
+      </text>
+      <text x="20" y="47" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+        <tspan x="20" dy="0">When clicking on text or icons, fragment boxes are caught by geometric guards,</tspan>
+        <tspan x="20" dy="16">triggering automatic fallback to secondary background clusters:</tspan>
+      </text>
+
+      <!-- State Machine Diagram -->
+      <g transform="translate(20, 68)">
+        <!-- Cluster 1 -->
+        <g transform="translate(0, 0)">
+          <rect width="180" height="136" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <rect x="12" y="12" width="156" height="24" rx="4" fill="#E0F2FE"/>
+          <text x="90" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0284C7">Cluster 1: Bold Glyph Color</text>
+          <text x="14" y="56" font-family="-apple-system, sans-serif" font-size="10.5" fill="#64748B">Direct hit on "120k QPS"</text>
+          <text x="14" y="74" font-family="-apple-system, sans-serif" font-size="10.5" fill="#64748B">Yields 120×22px fragment</text>
+          <rect x="14" y="90" width="152" height="32" rx="4" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1"/>
+          <text x="90" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#B91C1C">H = 22 &lt; 24px (Blocked)</text>
+        </g>
+
+        <!-- Arrow 1 to 2 -->
+        <path d="M 188 68 L 228 68" stroke="#EF4444" stroke-width="2" marker-end="url(#arrow-teal)"/>
+        <text x="208" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#EF4444">Fallback</text>
+
+        <!-- Cluster 2 -->
+        <g transform="translate(236, 0)">
+          <rect width="210" height="136" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+          <rect x="12" y="12" width="186" height="24" rx="4" fill="#CCFBF1"/>
+          <text x="105" y="28" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0F766E">Cluster 2: Genuine Background</text>
+          <text x="14" y="56" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">High-confidence candidate (#0f172a)</text>
+          <text x="14" y="74" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">Executes floating BFS &amp; closing</text>
+          <rect x="14" y="90" width="182" height="32" rx="4" fill="#D1FAE5" stroke="#6EE7B7" stroke-width="1"/>
+          <text x="105" y="110" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#065F46">450×180px Validated! ✓</text>
+        </g>
+
+        <!-- Arrow 2 to output -->
+        <path d="M 454 68 L 494 68" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+
+        <!-- Cluster 3 Fallback note -->
+        <g transform="translate(502, 0)">
+          <rect width="190" height="136" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+          <text x="12" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#92400E">Cluster 3 &amp; Fallback:</text>
+          <text x="12" y="38" font-family="-apple-system, sans-serif" font-size="9.5" fill="#78350F">
+            <tspan x="12" dy="0">If all 3 candidates fail,</tspan>
+            <tspan x="12" dy="13">degrades gracefully to</tspan>
+            <tspan x="12" dy="13">Phase 0 parallel raycast.</tspan>
+          </text>
+          <rect x="12" y="86" width="166" height="38" rx="4" fill="#FEF3C7"/>
+          <text x="95" y="102" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#B45309">Zero Silent Drops</text>
+          <text x="95" y="115" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#B45309">100% Robustness</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- 2.3 Floating Gradient BFS & Fast Path -->
+    <g transform="translate(24, 636)">
+      <rect width="732" height="316" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ③ Floating Gradient BFS &amp; Flat-Pixel Fast Path
+      </text>
+      <text x="20" y="47" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+        <tspan x="20" dy="0">Penetrates subtle CSS linear gradients while halting sharply at physical borders</tspan>
+        <tspan x="20" dy="16">via dynamic step constraints and flat-pixel bypass:</tspan>
+      </text>
+
+      <!-- Diagram: BFS Wavefront & Fast Path -->
+      <g transform="translate(20, 68)">
+        <!-- Wavefront Visualization -->
+        <rect width="320" height="216" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">BFS Wavefront Propagation &amp; Border Halting:</text>
+
+        <!-- Simulated Gradient Card -->
+        <g transform="translate(20, 36)">
+          <!-- Outer border -->
+          <rect width="280" height="144" rx="8" fill="#F1F5F9" stroke="#E11D48" stroke-width="2.5"/>
+          <text x="200" y="20" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#E11D48">G &gt; 22 (Physical Border Halt)</text>
+
+          <!-- Core Fast Path Area -->
+          <circle cx="100" cy="72" r="42" fill="#D1FAE5" opacity="0.6"/>
+          <circle cx="100" cy="72" r="4" fill="#059669"/>
+          <text x="100" y="66" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#065F46">ΔE ≤ 8</text>
+          <text x="100" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#065F46">Flat Core Area</text>
+          <text x="100" y="93" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="#047857">⚡ Skip Sobel</text>
+
+          <!-- Floating Gradient Wavefront Rings -->
+          <path d="M 60 72 C 60 30, 140 30, 180 50 C 220 70, 220 110, 170 125 C 120 140, 60 110, 60 72" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4 2"/>
+          <text x="175" y="115" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#0F766E">Floating BFS Wavefront</text>
+          <text x="175" y="128" font-family="ui-monospace, monospace" font-size="8.5" fill="#0D9488">ΔE_step ≤ 18</text>
+        </g>
+      </g>
+
+      <!-- Right formulas -->
+      <g transform="translate(360, 68)">
+        <rect width="350" height="216" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="16" y="24" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Dual-Criterion State Transition Constraints:</text>
+
+        <rect x="16" y="36" width="318" height="66" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+        <text x="24" y="54" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          1. Neighborhood Step Delta: ΔE(P_cur, P_next) ≤ 18
+        </text>
+        <text x="24" y="70" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          2. Global Drift Limit: ΔE(P_next, C_seed) ≤ 85
+        </text>
+        <text x="24" y="86" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#0F766E">
+          3. Gradient Breakwater: G(P_next) ≤ 22
+        </text>
+
+        <rect x="16" y="108" width="318" height="92" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+        <text x="24" y="126" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#065F46">
+          ⚡ Flat-Pixel Fast Path Acceleration:
+        </text>
+        <text x="24" y="144" font-family="-apple-system, sans-serif" font-size="9.5" fill="#047857">
+          <tspan x="24" dy="0">In 1300×300px cards, 95% of pixels satisfy ΔE ≤ 8,</tspan>
+          <tspan x="24" dy="14">completely skipping 3×3 Sobel convolution!</tspan>
+        </text>
+        <text x="24" y="186" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#059669">
+          Latency: 106ms ➔ 1.8ms (58x Speedup)
+        </text>
+      </g>
+    </g>
+
+    <!-- 2.4 Anisotropic Separable Morphological Closing -->
+    <g transform="translate(24, 972)">
+      <rect width="732" height="344" rx="12" fill="#F8FAFC" stroke="#CCFBF1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="732" height="4" fill="#0D9488"/>
+      
+      <text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="700" fill="#0F172A">
+        ④ Spatially Separable Anisotropic Morphological Closing
+      </text>
+      <text x="20" y="47" font-family="-apple-system, sans-serif" font-size="11" fill="#475569">
+        <tspan x="20" dy="0">Horizontal letter-spacing is tiny (2~6px) while line-spacing is wide (14~18px).</tspan>
+        <tspan x="20" dy="16">Anisotropic kernels bridge multi-line text gaps without bleeding past borders:</tspan>
+      </text>
+
+      <!-- Visual Kernel Comparison -->
+      <g transform="translate(20, 68)">
+        <!-- Wrong Isotropic Square -->
+        <g transform="translate(0, 0)">
+          <rect width="180" height="236" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#EF4444">❌ Isotropic Square Kernel (11×11)</text>
+          <rect x="45" y="40" width="90" height="90" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="90" y="88" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#B91C1C">r = 11px</text>
+          <text x="14" y="150" font-family="-apple-system, sans-serif" font-size="10.5" fill="#475569">Fatal Flaws:</text>
+          <text x="14" y="170" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• Over-dilates horizontally</text>
+          <text x="14" y="188" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• Breaches 1px side borders</text>
+          <text x="14" y="206" font-family="-apple-system, sans-serif" font-size="10" fill="#B91C1C">• 2D Complexity K² = 121</text>
+        </g>
+
+        <!-- Right Anisotropic Kernel -->
+        <g transform="translate(196, 0)">
+          <rect width="250" height="236" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#0F766E">✅ Separable Anisotropic Kernel</text>
+          
+          <!-- Anisotropic Kernel Shapes -->
+          <g transform="translate(46, 32)">
+            <!-- Vertical high, horizontal narrow -->
+            <rect x="50" y="0" width="34" height="88" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+            <text x="67" y="48" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#0F766E">ry=14</text>
+            <text x="67" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#0F766E">rx=6px</text>
+            <!-- Dimensions -->
+            <line x1="38" y1="0" x2="38" y2="88" stroke="#0D9488" stroke-width="1.2"/>
+            <text x="32" y="48" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#0D9488">28px</text>
+            <line x1="50" y1="94" x2="84" y2="94" stroke="#0D9488" stroke-width="1.2"/>
+          </g>
+
+          <text x="14" y="156" font-family="-apple-system, sans-serif" font-size="10.5" fill="#0F766E" font-weight="700">Key Architectural Benefits:</text>
+          <text x="14" y="174" font-family="-apple-system, sans-serif" font-size="9.5" fill="#334155">
+            <tspan x="14" dy="0">1. Horizontal rx=6px: Locks sides (≤1px)</tspan>
+            <tspan x="14" dy="15">2. Vertical ry=14px: Bridges 2~3 text lines</tspan>
+          </text>
+        </g>
+
+        <!-- Right Side Optimization box -->
+        <g transform="translate(460, 0)">
+          <rect width="232" height="236" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Separable Complexity Advantage:</text>
+
+          <rect x="12" y="34" width="208" height="42" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+          <text x="20" y="52" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#334155">K_aniso = K_(rx×1) * K_(1×ry)</text>
+          <text x="20" y="66" font-family="-apple-system, sans-serif" font-size="9" fill="#64748B">DilateX ➔ DilateY ➔ ErodeX ➔ ErodeY</text>
+
+          <text x="14" y="96" font-family="ui-monospace, monospace" font-size="10" fill="#0D9488" font-weight="700">
+            Complexity: K² ➔ 2K (5.5x Speedup)
+          </text>
+
+          <rect x="12" y="112" width="208" height="110" rx="6" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+          <text x="18" y="132" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="800" fill="#0F766E">Active Bounding Box Restraint:</text>
+          <text x="18" y="148" font-family="-apple-system, sans-serif" font-size="9" fill="#334155">
+            <tspan x="18" dy="0">Morphological closing runs only</tspan>
+            <tspan x="18" dy="13">within active BFS bounding box:</tspan>
+          </text>
+          <text x="18" y="172" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#0D9488">
+            [actX0, actY0] ~ [actX1, actY1]
+          </text>
+          <text x="18" y="196" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#059669">
+            Active Pixels: 2.0M ➔ 200k (90% Reduction)
+          </text>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 2 to Layer 3 -->
+  <path d="M 1288 360 L 1336 360" stroke="#4F46E5" stroke-width="3" marker-end="url(#arrow-indigo)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 4. LAYER 3: Phase 1.7 / 1.8 Semantic Regularization & Hardening Suites (Center-Right, x=1348) -->
+  <!-- ===================================================================== -->
+  <g transform="translate(1348, 168)">
+    <rect width="800" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 784 0 Q 800 0 800 16 L 800 64 L 0 64 Z" fill="#EEF2FF"/>
+    <circle cx="36" cy="32" r="14" fill="#4F46E5"/>
+    <text x="36" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">3</text>
+    <text x="62" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="14.5" font-weight="700" fill="#3730A3">
+      Phase 1.7 / 1.8 Semantic Regularization &amp; Hardening Suites
+    </text>
+    <rect x="580" y="20" width="200" height="24" rx="6" fill="#E0E7FF"/>
+    <text x="680" y="36" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#4338CA">Zero Magic Numbers · Robust</text>
+
+    <!-- Task 1: rx Corner Radius -->
+    <g transform="translate(24, 80)">
+      <rect width="752" height="230" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 1: Adaptive Corner Radius Fitting &amp; 2px Design Token Regularization
+      </text>
+
+      <g transform="translate(20, 42)">
+        <!-- Left: Geometric diagram of 45 deg vs tangent -->
+        <rect width="280" height="168" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">Scale-Adaptive Bi-Modal Fitting:</text>
+
+        <!-- Corner Arc drawing -->
+        <g transform="translate(50, 40)">
+          <!-- Straight axes -->
+          <line x1="0" y1="0" x2="160" y2="0" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="0" y1="0" x2="0" y2="100" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Arc -->
+          <path d="M 0 50 Q 0 0 50 0" fill="none" stroke="#4F46E5" stroke-width="2.5"/>
+          <!-- Tangent Setback vectors -->
+          <line x1="0" y1="50" x2="0" y2="0" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <line x1="50" y1="0" x2="0" y2="0" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="-8" y="28" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#EF4444">sv</text>
+          <text x="25" y="-6" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#EF4444">sh</text>
+          <!-- 45 degree ray -->
+          <line x1="0" y1="0" x2="50" y2="50" stroke="#0D9488" stroke-width="1.8"/>
+          <circle cx="15" cy="15" r="3" fill="#0D9488"/>
+          <text x="32" y="34" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0D9488">45° Peak</text>
+        </g>
+      </g>
+
+      <!-- Right: Formulas & Rules -->
+      <g transform="translate(316, 42)">
+        <rect width="416" height="168" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Bi-Modal Cross Criteria (Zero Magic Numbers):</text>
+
+        <rect x="14" y="28" width="388" height="52" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          1. Micro-radius (R &lt; 10px): Tangent setback distance (1.0px resolution)
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          2. Large-radius (R ≥ 10px): 45° diagonal peak inversion R = s(2+√2)
+        </text>
+
+        <text x="14" y="100" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• Local dual-wing sampling: Samples outer flanks independently, bypassing connectors</tspan><tspan x="14" dy="18">• 2px token quantization: Projected onto {0, 2, 4, 6, 8, 12, 16, 20, 24, H/2}</tspan><tspan x="14" dy="18">• Abolishes hardcoded rx:16; sharp rectangular entities snap cleanly to rx=0</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 2: Hierarchy Bubbling -->
+    <g transform="translate(24, 324)">
+      <rect width="752" height="230" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 2: Hierarchical Level Snapping (Nested Containers)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <!-- Diagram of normal ray sliding window -->
+        <rect width="280" height="168" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">Normal Flat-Segment Sliding Window:</text>
+
+        <g transform="translate(20, 36)">
+          <rect width="100" height="100" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+          <text x="16" y="54" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0F172A">Leaf Card</text>
+          
+          <!-- Sibling card close by -->
+          <rect x="140" y="0" width="90" height="100" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" opacity="0.6"/>
+          <text x="150" y="54" font-family="-apple-system, sans-serif" font-size="9" fill="#64748B">Sibling Card</text>
+
+          <!-- Sliding Window Ray -->
+          <line x1="100" y1="50" x2="140" y2="50" stroke="#4F46E5" stroke-width="2"/>
+          <!-- 5px sliding window box -->
+          <rect x="110" y="38" width="16" height="24" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1"/>
+          <text x="118" y="32" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="#4338CA">L=5px</text>
+          <text x="118" y="74" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="8" fill="#4338CA">Flat Background Gap</text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="168" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Sliding Window &amp; Dual Natural Closure Guards:</text>
+        
+        <rect x="14" y="28" width="388" height="50" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          1D Sliding Window: d ∈ [3, 64]px, window L=5px (G&lt;16, ΔE≥14)
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          Dual Natural Closure: Rejects full-canvas perimeter leaks (0 Leaks)
+        </text>
+
+        <text x="14" y="98" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• Eliminates four-corner (8,8) assumptions; supports gradient/complex canvases</tspan><tspan x="14" dy="18">• Narrow gaps (10px) never puncture sibling cards; halts at midpoint</tspan><tspan x="14" dy="18">• Four-side continuity check (≥0.55) enables Pod➔Node➔Subnet➔VPC 4-tier nesting</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 3: Wireframe & Dashed -->
+    <g transform="translate(24, 568)">
+      <rect width="752" height="240" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 3: Transparent Wireframe &amp; Dual-Scale Dashed Line Bridging
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="178" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">Dual-Scale Bridging &amp; Pulse Waveform:</text>
+
+        <!-- Dashed pulse waveform -->
+        <g transform="translate(20, 36)">
+          <!-- Square pulse representing dashed line -->
+          <path d="M 0 50 L 30 50 L 30 20 L 50 20 L 50 50 L 80 50 L 80 20 L 100 20 L 100 50 L 130 50 L 130 20 L 150 20 L 150 50 L 180 50" fill="none" stroke="#64748B" stroke-width="1.5"/>
+          <text x="0" y="70" font-family="ui-monospace, monospace" font-size="9" fill="#64748B">Raw Intermittent Dashed Pulse (12px Gap)</text>
+          
+          <!-- Bridged waveform -->
+          <path d="M 0 100 L 180 100 L 180 90 L 0 90 Z" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.2"/>
+          <text x="0" y="124" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#4338CA">Dual-Scale 1D Dilated Bridge (r=4, 7px)</text>
+          <text x="0" y="138" font-family="-apple-system, sans-serif" font-size="8.5" fill="#4338CA">Bridged Continuity Jumps to ≥ 0.72</text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="178" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Coefficient of Variation Guard &amp; Tangent Filter:</text>
+
+        <rect x="14" y="28" width="388" height="52" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#3730A3">
+          Gap Coefficient of Variation: CV_gap = σ_gap / μ_gap ≤ 0.35
+        </text>
+        <text x="22" y="60" font-family="-apple-system, sans-serif" font-size="9.5" fill="#4338CA">Equidistant pulses validate dashed borders; eliminates scattered glyph noise</text>
+
+        <text x="14" y="100" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• Transcends "6 6" hardcoding; supports sparse (4 12) &amp; dotted (1 5) patterns</tspan><tspan x="14" dy="18">• Fast ±6px orthogonal tangent filtering in gradient domain purges artifacts</tspan><tspan x="14" dy="18">• 1D ray hit clustering expanded to Top-5, preventing table grids from crowding</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 4: Drop Shadow Decoupling -->
+    <g transform="translate(24, 822)">
+      <rect width="752" height="246" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 4: Drop-Shadow &amp; Diffuse Glow Decoupling
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="184" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">Sharp Physical Peak vs. Gentle Shadow Slope:</text>
+
+        <!-- Peak diagram -->
+        <g transform="translate(20, 32)">
+          <!-- Axis -->
+          <line x1="0" y1="110" x2="220" y2="110" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Shadow slow Gaussian curve -->
+          <path d="M 0 110 L 60 110 Q 70 30 80 20 Q 90 30 100 110" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+          <text x="80" y="14" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="800" fill="#2563EB">1px Physical Border (K* ≥ 1.75)</text>
+
+          <!-- Shadow tail -->
+          <path d="M 80 20 Q 110 50 170 106 L 220 110" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <text x="160" y="65" font-family="-apple-system, sans-serif" font-size="8.5" fill="#D97706">Diffuse Shadow Tail</text>
+          <text x="160" y="78" font-family="ui-monospace, monospace" font-size="8.5" fill="#D97706">exp(-Δd/2.5)</text>
+
+          <line x1="80" y1="20" x2="80" y2="110" stroke="#2563EB" stroke-width="1" stroke-dasharray="2 2"/>
+          <circle cx="80" cy="20" r="3.5" fill="#2563EB"/>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="184" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Generalized Box-Hat Kurtosis &amp; Long-Range Projection:</text>
+
+        <rect x="14" y="28" width="388" height="56" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          Generalized Kurtosis: K*(i) = max_{w∈{1,2,3}} [max E(i+k) / Mean_bg]
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          Long-Range Strip: G_bar(x) = (1/81) * Σ |G_x(x, y_click + dy)|
+        </text>
+
+        <text x="14" y="104" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• Adaptive half-width w seamlessly handles 1px~5px thick borders + drop shadows</tspan><tspan x="14" dy="18">• 80px orthogonal strip integration boosts SNR by √N</tspan><tspan x="14" dy="18">• Solves white-on-white card opacity floor: threshold lowered from α=0.32 to α=0.06</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Task 5: Drag-to-Snap Hardening -->
+    <g transform="translate(24, 1082)">
+      <rect width="752" height="236" rx="12" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.2"/>
+      <rect x="0" y="0" width="752" height="4" fill="#4F46E5"/>
+
+      <text x="20" y="26" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">
+        Task 5: Interior Color Asymmetric Rejection (Anti-Collapse Snap)
+      </text>
+
+      <g transform="translate(20, 42)">
+        <rect width="280" height="174" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#3730A3">Left Accent Bar Anti-Shrinkage Guard:</text>
+
+        <!-- Accent bar diagram -->
+        <g transform="translate(20, 32)">
+          <!-- Card with accent bar -->
+          <rect width="220" height="100" rx="6" fill="#F8FAFC" stroke="#0D9488" stroke-width="2"/>
+          <!-- Left Accent bar -->
+          <rect x="18" y="0" width="6" height="100" fill="#F59E0B"/>
+          <text x="32" y="55" font-family="-apple-system, sans-serif" font-size="8.5" fill="#D97706">Internal Accent Bar</text>
+
+          <text x="28" y="20" font-family="ui-monospace, monospace" font-size="8" fill="#059669">ΔEin ≤ 18</text>
+          <text x="28" y="86" font-family="ui-monospace, monospace" font-size="8" fill="#059669">ΔEout ≤ 18</text>
+          <text x="6" y="122" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#EF4444">
+            Both sides match card interior ➔ Revoke first-peak priority!
+          </text>
+        </g>
+      </g>
+
+      <g transform="translate(316, 42)">
+        <rect width="416" height="174" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="14" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Interior Color Pre-Extraction &amp; Multi-Peak Competition:</text>
+
+        <rect x="14" y="28" width="388" height="56" rx="4" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <text x="22" y="44" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          Step 1: Cluster card interior color within center 25% safe zone
+        </text>
+        <text x="22" y="60" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="#3730A3">
+          Step 2: Large radius (&gt;14px) disables unconditional break on interior peaks
+        </text>
+
+        <text x="14" y="104" font-family="-apple-system, sans-serif" font-size="10.5" fill="#334155">
+          <tspan x="14" dy="0">• Only transitions matching "inside matches interior, outside deviates" become borders</tspan><tspan x="14" dy="18">• Completely eliminates box collapse onto internal decorative divider lines</tspan><tspan x="14" dy="18">• Peak convergence error strictly clamped to ≤ 1px</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Pipeline Arrow from Layer 3 to Layer 4 -->
+  <path d="M 2148 360 L 2196 360" stroke="#059669" stroke-width="3" marker-end="url(#arrow-teal)"/>
+
+  <!-- ===================================================================== -->
+  <!-- 5. LAYER 4: Output Contract & Design Tokens (Right Column, x=2208) -->
+  <!-- ===================================================================== -->
+  <g transform="translate(2208, 168)">
+    <rect width="304" height="1340" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" filter="url(#card-shadow)"/>
+    
+    <!-- Header -->
+    <path d="M 0 16 Q 0 0 16 0 L 288 0 Q 304 0 304 16 L 304 64 L 0 64 Z" fill="#ECFDF5"/>
+    <circle cx="32" cy="32" r="14" fill="#059669"/>
+    <text x="32" y="37" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="800" fill="#FFFFFF">4</text>
+    <text x="56" y="37" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#065F46">Output Contract &amp; Design Tokens</text>
+
+    <!-- Sub-blocks -->
+    <!-- SnappedBox Payload -->
+    <g transform="translate(16, 80)">
+      <rect width="272" height="340" rx="12" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="4" fill="#059669"/>
+      <text x="14" y="26" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#0F172A">📦 SnappedBox Contract Struct</text>
+      
+      <!-- Code box -->
+      <g transform="translate(12, 38)">
+        <rect width="248" height="282" rx="6" fill="#0F172A"/>
+        <text x="12" y="24" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10.5" fill="#38BDF8">interface SnappedBox {</text>
+        <text x="24" y="46" font-family="ui-monospace, monospace" font-size="10" fill="#94A3B8">// Physical Spatial Bounds</text>
+        <text x="24" y="66" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">x: number;</text>
+        <text x="24" y="86" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">y: number;</text>
+        <text x="24" y="106" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">width: number;</text>
+        <text x="24" y="126" font-family="ui-monospace, monospace" font-size="10.5" fill="#F8FAFC">height: number;</text>
+        <text x="24" y="152" font-family="ui-monospace, monospace" font-size="10" fill="#34D399">// Discrete Design Token</text>
+        <text x="24" y="172" font-family="ui-monospace, monospace" font-size="10.5" fill="#A7F3D0">rx: number;</text>
+        <text x="24" y="198" font-family="ui-monospace, monospace" font-size="10" fill="#818CF8">// Multi-Level Hierarchy Chain</text>
+        <text x="24" y="218" font-family="ui-monospace, monospace" font-size="10" fill="#C7D2FE">levels?: SnappedBoxLevel[];</text>
+        <text x="24" y="242" font-family="ui-monospace, monospace" font-size="10" fill="#94A3B8">// Introspection Metadata</text>
+        <text x="24" y="260" font-family="ui-monospace, monospace" font-size="9.5" fill="#FDE68A">meta?: SnapperMeta;</text>
+        <text x="12" y="278" font-family="ui-monospace, monospace" font-size="10.5" fill="#38BDF8">}</text>
+      </g>
+    </g>
+
+    <!-- Subpixel Fine-tuning Box -->
+    <g transform="translate(16, 436)">
+      <rect width="272" height="236" rx="12" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="4" fill="#059669"/>
+      <text x="14" y="26" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#0F172A">📐 Subpixel Fine-Tuning (snapRectBounds)</text>
+      <text x="14" y="46" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">
+        <tspan x="14" dy="0">Pre-output ±4px narrow-band search</tspan>
+        <tspan x="14" dy="14">absorbs anti-aliasing raster jitter:</tspan>
+      </text>
+
+      <rect x="14" y="74" width="244" height="66" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+      <text x="24" y="96" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#059669">
+        Peak(d) = argmax [K*(d) * Cont(d)]
+      </text>
+      <text x="24" y="114" font-family="ui-monospace, monospace" font-size="9" fill="#047857">d ∈ [-4, 4]px 2nd-order extremum peak finding</text>
+      <text x="24" y="128" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#059669">Physical border error locked to ≤ 1px</text>
+
+      <text x="14" y="156" font-family="-apple-system, sans-serif" font-size="9.5" fill="#334155">
+        <tspan x="14" dy="0">• Decouples spatial bounds &amp; corner curvature</tspan>
+        <tspan x="14" dy="16">• Emits discrete tokens for React/SVG renderers</tspan>
+        <tspan x="14" dy="16">• Eliminates dirty floating-point Git diff churn</tspan>
+      </text>
+    </g>
+
+    <!-- Benchmark Matrix Dashboard Card -->
+    <g transform="translate(16, 688)">
+      <rect width="272" height="476" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+      <rect x="0" y="0" width="272" height="36" rx="12" fill="#F1F5F9"/>
+      <text x="14" y="24" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#334155">
+        📊 Industrial E2E Benchmark Matrix
+      </text>
+
+      <g transform="translate(14, 48)">
+        <text x="0" y="16" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-01: Dual-line text</text>
+        <text x="244" y="16" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="38" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-02: 64px micro-badge</text>
+        <text x="244" y="38" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="60" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-03: 1330px gradient</text>
+        <text x="244" y="60" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="82" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-04: Emoji 🐘 immune</text>
+        <text x="244" y="82" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="104" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-06: Sharp corner rx=0</text>
+        <text x="244" y="104" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="126" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-07: Capsule rx=H/2</text>
+        <text x="244" y="126" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="148" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-08: Nested hierarchy</text>
+        <text x="244" y="148" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="170" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-10: Wireframe box</text>
+        <text x="244" y="170" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="192" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-11: Dashed (6 6)</text>
+        <text x="244" y="192" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="214" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-13: 1px in deep shadow</text>
+        <text x="244" y="214" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="236" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-14: White-on-white</text>
+        <text x="244" y="236" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="258" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-15: Wide-tolerance</text>
+        <text x="244" y="258" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="280" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-16: Sparse dash (4 12)</text>
+        <text x="244" y="280" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="302" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-17: Tight 10px gap</text>
+        <text x="244" y="302" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="324" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-18: Faint shadow (0.08)</text>
+        <text x="244" y="324" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+
+        <text x="0" y="346" font-family="ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#0D9488">TC-20: Left Accent Bar</text>
+        <text x="244" y="346" text-anchor="end" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="#059669">PASS</text>
+      </g>
+
+      <!-- Bottom Summary Box -->
+      <g transform="translate(14, 420)">
+        <rect width="244" height="42" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+        <text x="122" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#065F46">20 / 20 E2E Suites 100% Green</text>
+        <text x="122" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#047857">TypeScript 0 Errors · 0 GC Stalls</text>
+      </g>
+    </g>
+
+    <!-- Guardrail summary -->
+    <g transform="translate(16, 1176)">
+      <rect width="272" height="136" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="12" y="20" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#0F172A">🛡️ Architectural Guardrails:</text>
+      <text x="12" y="40" font-family="-apple-system, sans-serif" font-size="9.5" fill="#475569">
+        <tspan x="12" dy="0">1. 100% client-side zero-model runtime</tspan><tspan x="12" dy="16">2. Keep separable kernels (2D➔2×1D)</tspan><tspan x="12" dy="16">3. Enforce 3-tier fallback defense (1➔0)</tspan><tspan x="12" dy="16">4. Never inject magic dataset numbers</tspan>
+      </text>
+      <rect x="12" y="96" width="248" height="26" rx="4" fill="#0F172A"/>
+      <text x="136" y="113" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#38BDF8">FocusFlow Core Vision Engine</text>
+    </g>
+  </g>
+
+</svg>

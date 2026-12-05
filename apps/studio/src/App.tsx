@@ -30,8 +30,11 @@ import { AIVoiceoverSettingsModal } from '@/components/timeline/AIVoiceoverSetti
 import { SubscriptionModal } from '@/components/billing';
 import { PricingPage } from '@/pages/pricing';
 import { BillingPage } from '@/pages/billing';
+import { AuthPage } from '@/pages/auth';
 import { getActiveWorkspaceId } from '@/api/custom-instance';
-import { useEditorStore, useProjectStore, useStorageStore } from '@/stores';
+import { uploadBlobToCloud, isUserAuthenticated } from '@/services/storage';
+import { RequestPresignedUploadDtoType } from '@/api/model/requestPresignedUploadDtoType';
+import { useEditorStore, useProjectStore, useStorageStore, useAuthStore } from '@/stores';
 import { type ImageMeta, parseImageUrl } from '@/utils/imageDecoder';
 import { type ArchitectureTemplate, getTemplateTitle, getSceneVoiceoverScript, getCalloutTitle, getCalloutDesc } from '@/templates';
 import { captureCanvasToCamera } from '@/utils/cameraMath';
@@ -149,41 +152,90 @@ function StudioWorkbench() {
     openProject,
     createProject,
     saveProject,
+    isDraft,
   } = useStorageStore();
 
   const activeScene = dsl.scenes[activeSceneIndex] || dsl.scenes[0];
 
-  // 1. 初始化时从 IndexedDB 载入最近工程
+  // 1. 初始化工程决议流水线 (URL 参数优先 -> 本地缓存续接 -> 最近活跃工程回退 -> 纯内存草稿沙盒)
   useEffect(() => {
-    loadProjects().then(async () => {
-      const storageState = useStorageStore.getState();
-      if (storageState.currentProjectId) {
-        const record = await openProject(storageState.currentProjectId);
-        if (record?.dsl) {
-          loadProjectDSL(record.id, record.dsl);
-        }
-      } else if (storageState.projectList.length === 0) {
-        // 创建初始示范工程
-        const currentDSL = useProjectStore.getState().dsl;
-        const initialId = await createProject(currentDSL.meta.title, currentDSL);
-        loadProjectDSL(initialId, currentDSL);
-        console.log('Initialized first local project:', initialId);
-      }
-    });
-  }, [loadProjects, openProject, createProject, loadProjectDSL]);
+    let isMounted = true;
 
-  // 2. 500ms 防抖自动存盘至 IndexedDB
+    async function resolveInitialProject() {
+      await loadProjects();
+      if (!isMounted) return;
+
+      const storageState = useStorageStore.getState();
+      const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const urlProjectId = urlParams?.get('project') || urlParams?.get('p');
+
+      // Level 1: URL 参数显式直达 (?project=... / ?p=...)
+      if (urlProjectId) {
+        try {
+          const record = await openProject(urlProjectId);
+          if (record?.dsl && isMounted) {
+            loadProjectDSL(record.id, record.dsl);
+            console.log(`[ProjectResolver] Loaded project from URL query param: ${record.id}`);
+            return;
+          }
+        } catch (err) {
+          console.warn(`[ProjectResolver] Failed to load project ${urlProjectId} from URL:`, err);
+        }
+        toast.error(t('common:projectNotFound', '指定工程不存在或无权访问，已为您加载最近工程'));
+      }
+
+      // Level 2: 本地缓存 currentProjectId 续接
+      if (storageState.currentProjectId) {
+        const isStillInList = storageState.projectList.some((p) => p.id === storageState.currentProjectId);
+        if (isStillInList) {
+          const record = await openProject(storageState.currentProjectId);
+          if (record?.dsl && isMounted) {
+            loadProjectDSL(record.id, record.dsl);
+            console.log(`[ProjectResolver] Restored active project from cache: ${record.id}`);
+            return;
+          }
+        }
+      }
+
+      // Level 3: 降级回退至最近活跃工程 (Most Recently Updated)
+      if (storageState.projectList.length > 0) {
+        const mostRecent = storageState.projectList[0];
+        const record = await openProject(mostRecent.id);
+        if (record?.dsl && isMounted) {
+          loadProjectDSL(record.id, record.dsl);
+          console.log(`[ProjectResolver] Fallback to most recent project: ${record.id}`);
+          return;
+        }
+      }
+
+      // Level 4: 零工程新用户 / 匿名访客 -> 纯内存草稿沙盒态 (ZERO CLOUD POST!)
+      const defaultDSL = useProjectStore.getState().dsl;
+      loadProjectDSL(null, defaultDSL);
+      await useStorageStore.getState().setCurrentProjectId(null);
+      console.log('[ProjectResolver] Initialized pristine In-Memory Draft sandbox.');
+    }
+
+    resolveInitialProject().catch((err) => {
+      console.error('[ProjectResolver] Fatal initialization error:', err);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [loadProjects, openProject, loadProjectDSL, t]);
+
+  // 2. 500ms 防抖自动存盘 (已绑定工程持久化至云端/本地库，草稿态仅落盘 IndexedDB 影子草稿区)
   useEffect(() => {
-    if (!isDirty || !currentProjectId) return;
+    if (!isDirty) return;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
 
     saveTimeoutRef.current = setTimeout(async () => {
-      // 🌟 安全熔断门禁：确保当前正在保存的 DSL 确实归属于当前 currentProjectId，彻底避免跨工程覆盖
+      // 🌟 安全熔断门禁：若处于已绑定工程态，确保当前正在保存的 DSL 确实归属于当前 currentProjectId，彻底避免跨工程覆盖
       const storeActiveId = useProjectStore.getState().activeProjectId;
-      if (storeActiveId && storeActiveId !== currentProjectId) {
+      if (currentProjectId && storeActiveId && storeActiveId !== currentProjectId) {
         console.warn(
           `[Security Interceptor] Auto-save aborted: Project ID mismatch! Store has "${storeActiveId}", Storage has "${currentProjectId}".`
         );
@@ -192,7 +244,7 @@ function StudioWorkbench() {
 
       await saveProject(currentProjectId, dsl);
       markSaved();
-      console.log('Auto-saved project to IndexedDB at', new Date().toLocaleTimeString());
+      console.log('Auto-saved project at', new Date().toLocaleTimeString());
     }, 500);
 
     return () => {
@@ -446,20 +498,24 @@ function StudioWorkbench() {
       };
 
       audio.onerror = (e) => {
-        console.error('TTS audio preview error:', audio.error, e);
+        console.warn('TTS audio preview failed to demux, falling back to Web Speech:', audio.error, e);
         URL.revokeObjectURL(url);
         if (previewAudioRef.current === audio) {
           previewAudioRef.current = null;
         }
-        setTtsPreview((prev) => (prev ? { ...prev, isPlaying: false } : null));
+        speakWebSpeech(text, cfg.speed, undefined, cfg.voice, () => {
+          setTtsPreview((prev) => (prev ? { ...prev, isPlaying: false } : null));
+        });
       };
 
       audio.play().catch((err) => {
-        console.error('TTS audio.play() rejected:', err);
+        console.warn('TTS audio.play() rejected, falling back to Web Speech:', err);
         if (previewAudioRef.current === audio) {
           previewAudioRef.current = null;
         }
-        setTtsPreview((prev) => (prev ? { ...prev, isPlaying: false } : null));
+        speakWebSpeech(text, cfg.speed, undefined, cfg.voice, () => {
+          setTtsPreview((prev) => (prev ? { ...prev, isPlaying: false } : null));
+        });
       });
     } else {
       speakWebSpeech(text, cfg.speed, undefined, cfg.voice, () => {
@@ -584,20 +640,139 @@ function StudioWorkbench() {
     }
   };
 
-  const handleSaveDraft = async () => {
-    if (currentProjectId) {
+  const handleSaveDraft = useCallback(async () => {
+    const storage = useStorageStore.getState();
+    const isAuth = useAuthStore.getState().isAuthenticated || isUserAuthenticated();
+
+    if (!storage.currentProjectId || storage.isDraft) {
+      if (!isAuth) {
+        toast.info(t('common:loginToSaveCloud', '云端工程保存需要登录账号。已为您安全暂存本地草稿，请先登录绑定工作空间。'), {
+          action: {
+            label: t('common:loginNow', '立即登录'),
+            onClick: () => {
+              const currentPath = window.location.pathname + window.location.search;
+              const connector = currentPath.includes('?') ? '&' : '?';
+              const redirect = `/login?redirect=${encodeURIComponent(currentPath + connector + 'action=save')}`;
+              window.history.pushState(null, '', redirect);
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            },
+          },
+          duration: 6000,
+        });
+        return;
+      }
+      try {
+        const newId = await storage.promoteCurrentDraftToCloud();
+        markSaved();
+        toast.success(t('common:savedToCloud', '✨ 工程已成功保存至云端'));
+        if (typeof window !== 'undefined') {
+          const url = new URL(window.location.href);
+          url.searchParams.set('project', newId);
+          window.history.replaceState(null, '', url.toString());
+        }
+      } catch (err: any) {
+        console.error('Failed to promote draft to cloud:', err);
+        toast.error(t('common:saveFailed', '保存工程失败，请重试'));
+      }
+    } else {
       const storeActiveId = useProjectStore.getState().activeProjectId;
-      if (storeActiveId && storeActiveId !== currentProjectId) {
+      if (storeActiveId && storeActiveId !== storage.currentProjectId) {
         console.warn(
-          `[Security Interceptor] Manual save aborted: Project ID mismatch! Store has "${storeActiveId}", Storage has "${currentProjectId}".`
+          `[Security Interceptor] Manual save aborted: Project ID mismatch! Store has "${storeActiveId}", Storage has "${storage.currentProjectId}".`
         );
         return;
       }
-      await saveProject(currentProjectId, dsl);
+      await saveProject(storage.currentProjectId, dsl);
       markSaved();
       toast.success(t('common:projectSaved', '🎉 工程已实时存入本地 IndexedDB！'));
     }
-  };
+  }, [dsl, markSaved, saveProject, t]);
+
+  const handleEnsureCloudProject = useCallback(async (): Promise<string> => {
+    const storage = useStorageStore.getState();
+    if (storage.currentProjectId && !storage.isDraft && !storage.currentProjectId.startsWith('proj_')) {
+      return storage.currentProjectId;
+    }
+    const isAuth = useAuthStore.getState().isAuthenticated || isUserAuthenticated();
+    if (!isAuth) {
+      toast.info(t('common:loginRequiredForCloud', '请先登录您的账号以将工程上传至云端'));
+      const currentPath = window.location.pathname + window.location.search;
+      window.history.pushState(null, '', `/login?redirect=${encodeURIComponent(currentPath)}`);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      throw new Error('User not authenticated');
+    }
+    const newId = await storage.promoteCurrentDraftToCloud();
+    markSaved();
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('project', newId);
+      window.history.replaceState(null, '', url.toString());
+    }
+    return newId;
+  }, [markSaved, t]);
+
+  const handleOpenShare = useCallback(async () => {
+    const storage = useStorageStore.getState();
+    const isAuth = useAuthStore.getState().isAuthenticated || isUserAuthenticated();
+
+    if (!storage.currentProjectId || storage.isDraft) {
+      if (!isAuth) {
+        toast.info(t('common:loginRequiredForCloud', '请先登录您的账号以将工程上传至云端以生成分享链接'), {
+          action: {
+            label: t('common:loginNow', '立即登录'),
+            onClick: () => {
+              const currentPath = window.location.pathname + window.location.search;
+              const connector = currentPath.includes('?') ? '&' : '?';
+              const redirect = `/login?redirect=${encodeURIComponent(currentPath + connector + 'action=share')}`;
+              window.history.pushState(null, '', redirect);
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            },
+          },
+          duration: 6000,
+        });
+        return;
+      }
+      try {
+        toast.info(t('common:promotingDraftBeforeShare', '正在将草稿保存至云端以生成分享链接...'));
+        const newId = await storage.promoteCurrentDraftToCloud();
+        markSaved();
+        if (typeof window !== 'undefined') {
+          const url = new URL(window.location.href);
+          url.searchParams.set('project', newId);
+          window.history.replaceState(null, '', url.toString());
+        }
+      } catch (err) {
+        console.error('Failed to promote draft before share:', err);
+        toast.error('保存至云端失败，无法生成公开分享链接');
+        return;
+      }
+    }
+    setIsShareModalOpen(true);
+  }, [markSaved, t]);
+
+  // Resumption effect when returning with ?action=save or ?action=share after authenticating
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const action = sp.get('action');
+    if (!action) return;
+
+    if (action === 'save' || action === 'share') {
+      sp.delete('action');
+      const newSearch = sp.toString() ? `?${sp.toString()}` : '';
+      window.history.replaceState(null, '', window.location.pathname + newSearch);
+
+      if (isUserAuthenticated()) {
+        setTimeout(() => {
+          if (action === 'save') {
+            handleSaveDraft();
+          } else if (action === 'share') {
+            handleOpenShare();
+          }
+        }, 350);
+      }
+    }
+  }, [handleSaveDraft, handleOpenShare]);
 
   const handleAssetImported = async (meta: ImageMeta, options?: { enableAutoTour?: boolean }) => {
     // 1. 若当前旧工程有未落盘修改，立即清除防抖定时器并同步 flush 保存旧工程
@@ -610,6 +785,26 @@ function StudioWorkbench() {
     if (isDirty && currentId) {
       await saveProject(currentId, useProjectStore.getState().dsl);
       markSaved();
+    }
+
+    // Direct R2 Cloud Upload for registered users (Design 51 hybrid storage model)
+    if (meta.blob && isUserAuthenticated()) {
+      const workspaceId = getActiveWorkspaceId();
+      if (workspaceId) {
+        try {
+          const cloudUrl = await uploadBlobToCloud(
+            meta.blob,
+            meta.fileName ? `${meta.fileName}.png` : 'asset.png',
+            RequestPresignedUploadDtoType.BACKGROUND_IMAGE,
+            workspaceId,
+          );
+          if (cloudUrl) {
+            meta.url = cloudUrl;
+          }
+        } catch (uploadErr) {
+          console.warn('[handleAssetImported] Cloud upload fallback to local:', uploadErr);
+        }
+      }
     }
 
     if (options?.enableAutoTour) {
@@ -1050,6 +1245,7 @@ function StudioWorkbench() {
             onUndo={undo}
             onRedo={redo}
             isSaved={!isDirty}
+            isDraft={isDraft || !currentProjectId}
             showPlayerControls={!!dsl.meta.controls?.showControls}
             onTogglePlayerControls={toggleShowPlayerControls}
             onOpenTemplates={() => setIsTemplatesModalOpen(true)}
@@ -1057,7 +1253,7 @@ function StudioWorkbench() {
             onOpenImport={() => setIsUploadModalOpen(true)}
             onOpenAutoTour={() => setIsAutoTourModalOpen(true)}
             onOpenAudience={handleOpenAudience}
-            onOpenShare={() => setIsShareModalOpen(true)}
+            onOpenShare={handleOpenShare}
             onOpenDslEditor={() => setIsDslModalOpen(true)}
             onOpenSubscription={() => setIsSubscriptionModalOpen(true)}
             onSave={handleSaveDraft}
@@ -1247,14 +1443,12 @@ function StudioWorkbench() {
                 console.warn('[App] Failed to compose master audio track on apply:', err);
               }
 
-              // 🌟 立即持久化存盘到 IndexedDB，彻底避免用户立即刷新导致时差丢失
-              if (currentProjectId) {
-                saveProject(currentProjectId, {
-                  ...dsl,
-                  scenes: updatedScenes,
-                  audio: nextMasterTrack ? { ...dsl.audio, tracks: [nextMasterTrack] } : dsl.audio,
-                }).catch((err) => console.warn('[App] Failed to immediately save on apply:', err));
-              }
+              // 🌟 立即持久化存盘到 IndexedDB（含影子草稿态），彻底避免用户立即刷新导致音频二进制丢失
+              saveProject(currentProjectId, {
+                ...dsl,
+                scenes: updatedScenes,
+                audio: nextMasterTrack ? { ...dsl.audio, tracks: [nextMasterTrack] } : dsl.audio,
+              }).catch((err) => console.warn('[App] Failed to immediately save on apply:', err));
 
               stopCurrentTtsPreview();
               setTtsPreview(null);
@@ -1348,7 +1542,10 @@ function StudioWorkbench() {
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
         dsl={dsl}
+        projectId={currentProjectId || undefined}
+        workspaceId={getActiveWorkspaceId() || 'ws_default'}
         onStartRecording={handleStartVideoRecording}
+        onEnsureCloudProject={handleEnsureCloudProject}
       />
 
       <DslEditorModal
@@ -1387,11 +1584,17 @@ function StudioWorkbench() {
 
 export default function App() {
   const [routeInfo, setRouteInfo] = useState<{
-    view: 'workbench' | 'share' | 'embed' | 'shortlink' | 'pricing' | 'billing';
+    view: 'workbench' | 'share' | 'embed' | 'shortlink' | 'pricing' | 'billing' | 'login' | 'register';
     paramId?: string;
   }>(() => {
     if (typeof window === 'undefined') return { view: 'workbench' };
     const path = window.location.pathname;
+    if (path === '/login' || path.startsWith('/login/')) {
+      return { view: 'login' };
+    }
+    if (path === '/register' || path.startsWith('/register/')) {
+      return { view: 'register' };
+    }
     if (path === '/pricing' || path.startsWith('/pricing/')) {
       return { view: 'pricing' };
     }
@@ -1414,9 +1617,16 @@ export default function App() {
   });
 
   useEffect(() => {
+    // 静默水合用户认证与工作空间上下文 (若无 token 则 0ms 维持访客态)
+    useAuthStore.getState().initializeAuth();
+
     const handlePopState = () => {
       const path = window.location.pathname;
-      if (path === '/pricing' || path.startsWith('/pricing/')) {
+      if (path === '/login' || path.startsWith('/login/')) {
+        setRouteInfo({ view: 'login' });
+      } else if (path === '/register' || path.startsWith('/register/')) {
+        setRouteInfo({ view: 'register' });
+      } else if (path === '/pricing' || path.startsWith('/pricing/')) {
         setRouteInfo({ view: 'pricing' });
       } else if (path === '/billing' || path.startsWith('/billing/')) {
         setRouteInfo({ view: 'billing' });
@@ -1437,6 +1647,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  if (routeInfo.view === 'login' || routeInfo.view === 'register') {
+    return (
+      <AuthPage
+        initialMode={routeInfo.view === 'register' ? 'register' : 'login'}
+        onBackToWorkbench={() => {
+          window.history.pushState(null, '', '/');
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }}
+      />
+    );
+  }
   if (routeInfo.view === 'pricing') {
     return <PricingPage />;
   }

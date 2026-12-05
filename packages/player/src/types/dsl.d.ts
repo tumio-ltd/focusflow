@@ -28,6 +28,14 @@ export interface FocusFlowDSL {
       showProgress?: boolean; // 是否展示顶部进度条 (默认 true)
       showHUDButton?: boolean; // 是否在控制栏展示标定助手按钮 (默认 true)
     };
+    branding?: {
+      mode: 'OFFICIAL' | 'NONE' | 'CUSTOM';
+      custom?: {
+        logoUrl?: string;
+        brandName?: string;
+        websiteUrl?: string;
+      };
+    };
   };
   asset: {
     url: string; // 图像相对路径、绝对路径或 Base64
@@ -56,6 +64,7 @@ export interface ElementBox {
     glow?: boolean;
     fill?: string;
     dashLength?: number;
+    delay?: number; // explicit draw-in delay (s)
   };
 }
 
@@ -71,6 +80,7 @@ export interface ElementPath {
     speed?: number;
     flowSpeed?: number;
     glow?: boolean;
+    delay?: number; // explicit entrance delay (s)
   };
 }
 
@@ -83,6 +93,7 @@ export interface ElementDot {
     fill?: string;
     glow?: boolean;
     pulse?: boolean;
+    delay?: number; // explicit entrance delay (s)
   };
 }
 
@@ -96,9 +107,22 @@ export interface ElementImage {
   style?: {
     borderRadius?: number; // 圆角大小 (像素)
     boxShadow?: boolean | string; // 是否启用悬浮立体投影或自定义投影
-    animation?: 'fade' | 'zoom-fade' | 'slide-up'; // 出现动效
+    animation?:
+      | 'fade'
+      | 'zoom-fade'
+      | 'slide-up'
+      | 'cross-fade'
+      | 'radial-reveal' // 以 origin 为圆心的径向扩散揭示 (泛洪/扩散)
+      | 'wipe-right' // 自左向右擦除揭示 (扫描/滑窗)
+      | 'wipe-down' // 自上而下擦除揭示
+      | 'shrink-fade' // 由 1.12 倍收缩归位 (腐蚀/吸附咬合)
+      | 'grow-fade'; // 由 0.86 倍膨胀归位 (膨胀/扩张)
+    origin?: string; // radial-reveal / 缩放变换原点，如 "50% 55%"
     border?: string; // 发光边框
     opacity?: number; // 目标不透明度 (默认 1.0)
+    zIndex?: number; // 显式图层层级 (默认由数组索引推导 baseZ = 10 + index)
+    delay?: number; // 显式出场延迟 (秒)
+    duration?: number; // 显式过渡时长 (秒)
   };
 }
 
@@ -106,6 +130,11 @@ export interface CalloutItem {
   id: string;
   targetBoxId?: string;
   position: { left: string; top: string };
+  docking?: {
+    mode: 'absolute' | 'relative';
+    anchor?: 'top' | 'bottom' | 'left' | 'right';
+    offset?: { x: number; y: number };
+  };
   theme?: 'blue' | 'pink' | 'green' | 'amber' | string;
   title: string;
   desc: string;
@@ -113,6 +142,8 @@ export interface CalloutItem {
     fontSize?: number;
     titleFontSize?: number;
     maxWidth?: number;
+    padding?: number | string;
+    transformOrigin?: string;
   };
 }
 

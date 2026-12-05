@@ -217,9 +217,11 @@ async function verifyInBrowserHeuristicTourExecution(page: Page): Promise<void> 
  */
 async function verifyAutoTourModalAndConsDisclosure(page: Page): Promise<void> {
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
 
-  const openBtn = page.locator('[data-testid="open-auto-tour-btn"]');
+  const openBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
   await expect(openBtn).toBeVisible();
   await openBtn.click();
 
@@ -256,10 +258,13 @@ async function verifyAutoTourModalAndConsDisclosure(page: Page): Promise<void> {
  */
 async function verifyAutoTourExecutionAndUndo(page: Page): Promise<void> {
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-auto-tour-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
 
   // 当前默认微服务工程有 5 幕
-  const openBtn = page.locator('[data-testid="open-auto-tour-btn"]');
+  const openBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(openBtn).toBeVisible();
   await openBtn.click();
 
   const modal = page.locator('[data-testid="auto-tour-modal"]');
@@ -301,9 +306,12 @@ async function verifyAutoTourExecutionAndUndo(page: Page): Promise<void> {
  */
 async function verifyImageUploadModalAutoTourCard(page: Page): Promise<void> {
   await page.goto('/');
-  await page.waitForSelector('[data-testid="open-import-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
 
-  const openImportBtn = page.locator('[data-testid="open-import-btn"]');
+  const openImportBtn = page.locator('[data-testid="guest-open-import-btn"]');
+  await expect(openImportBtn).toBeVisible();
   await openImportBtn.click();
 
   const uploadModal = page.locator('[data-testid="image-upload-modal"]');
@@ -360,6 +368,7 @@ async function verifyImageUploadModalAutoTourCard(page: Page): Promise<void> {
   await expect(uploadModal).not.toBeVisible();
 
   // 再次打开弹窗，严格验证重置逻辑 (Clean Slate)：旧图元解析状态彻底清空，无任何残留缓存
+  await capsule.click();
   await openImportBtn.click();
   await expect(uploadModal).toBeVisible();
   await expect(uploadModal.locator('[data-testid="auto-tour-option-card"]')).not.toBeVisible();
@@ -381,7 +390,11 @@ async function verifyAutoTourModalEnglishLocalization(page: Page): Promise<void>
   await page.goto('/');
 
   // 1. 打开底图导入弹窗
-  const openImportBtn = page.locator('[data-testid="open-import-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible();
+  await capsule.click();
+  const openImportBtn = page.locator('[data-testid="guest-open-import-btn"]');
+  await expect(openImportBtn).toBeVisible();
   await openImportBtn.click();
 
   const uploadModal = page.locator('[data-testid="image-upload-modal"]');
@@ -427,7 +440,9 @@ async function verifyAutoTourModalEnglishLocalization(page: Page): Promise<void>
   expect(uploadToastText).not.toMatch(/[\u4e00-\u9fa5]/);
 
   // 2. 打开独立 AI 导览编排弹窗
-  const openTourBtn = page.locator('[data-testid="open-auto-tour-btn"]');
+  await capsule.click();
+  const openTourBtn = page.locator('[data-testid="guest-open-auto-tour-btn"]');
+  await expect(openTourBtn).toBeVisible();
   await openTourBtn.click();
 
   const tourModal = page.locator('[data-testid="auto-tour-modal"]');

@@ -23,14 +23,19 @@ export function isModeBEnabled(): boolean {
   const host = window.location.hostname;
   if (
     host.endsWith('github.io') ||
-    host === 'focusflow.pages.dev' ||
-    host === 'focusflow.tumio.site'
+    host === 'focusflow.pages.dev'
   ) {
     return false;
   }
 
-  // 3. Local dev server connecting to backend or production SaaS deployment
-  if (host === 'localhost' || host === '127.0.0.1' || host.includes('focusflow.io')) {
+  // 3. Local dev server connecting to backend or staging / production SaaS deployment
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.includes('stage-') ||
+    host.includes('focusflow.io') ||
+    host.includes('tumio.site')
+  ) {
     return true;
   }
 

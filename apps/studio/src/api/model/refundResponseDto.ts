@@ -35,4 +35,8 @@ export interface RefundResponseDto {
   invoiceRedOffset: boolean;
   /** List of revoked quotas for this refund */
   revokedQuotas: RevokedQuotaItemDto[];
+  /** Exchange gain or loss in cents (positive = gain, negative = loss) */
+  fxGainLossCents?: number;
+  /** Base currency refund amount written off in cents */
+  baseRefundAmountCents?: number;
 }

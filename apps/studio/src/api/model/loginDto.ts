@@ -8,7 +8,9 @@
 
 export interface LoginDto {
   /** User login email address */
-  email: string;
+  email?: string;
+  /** User login identifier (alias for email) */
+  identifier?: string;
   /** User password */
   password: string;
 }

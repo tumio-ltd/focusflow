@@ -5,6 +5,7 @@
  * FocusFlow Mode-B SaaS Enterprise API Contract (statically generated via TypeScript AST and DTO reflection)
  * OpenAPI spec version: 1.0.0
  */
+import type { EarlyBirdStatusDto } from './earlyBirdStatusDto';
 import type { PlanResponseDtoBillingCycle } from './planResponseDtoBillingCycle';
 import type { PlanResponseDtoCurrencyPricesJson } from './planResponseDtoCurrencyPricesJson';
 import type { PlanResponseDtoFeaturesJson } from './planResponseDtoFeaturesJson';
@@ -32,6 +33,28 @@ export interface PlanResponseDto {
      * @nullable
      */
   currencyPricesJson?: PlanResponseDtoCurrencyPricesJson;
+  /** Geotargeted effective price in smallest currency unit */
+  effectivePriceCents?: number;
+  /** Geotargeted effective currency */
+  effectiveCurrency?: string;
+  /** Geotargeted allowed payment gateways */
+  effectiveGateways?: string[];
+  /** Whether the price includes tax */
+  taxIncluded?: boolean;
+  /** Resolved pricing region code */
+  pricingRegion?: string;
+  /** Tax calculation policy */
+  taxPolicy?: string;
+  /** Statutory or nominal tax rate decimal */
+  taxRate?: number;
+  /** Determined business rule code */
+  decisionRule?: string;
+  /** Whether returned prices are simulated by privileged operator */
+  isSimulated?: boolean;
+  /** Simulated pricing region code */
+  simulatedRegion?: string;
+  /** Simulation expiration timestamp ISO */
+  simulationExpiresAt?: string;
   /** Feature flags and declarative SkuEffect definitions */
   featuresJson: PlanResponseDtoFeaturesJson;
   /** Max allowed active project slots (-1 = unlimited) */
@@ -52,4 +75,6 @@ export interface PlanResponseDto {
   createdAt: string;
   /** Last update timestamp */
   updatedAt: string;
+  /** Dynamic early bird seats status and countdown metadata */
+  earlyBird?: EarlyBirdStatusDto;
 }

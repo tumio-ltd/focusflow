@@ -26,12 +26,11 @@ export interface CalloutAdaptiveStyle {
 export function calculateAdaptiveCalloutStyle(params: AdaptiveCalloutStyleParams): CalloutAdaptiveStyle {
   const { viewportWidth, viewportHeight, targetBox } = params;
 
-  // 1. 优先度 1：若关联了目标框元 (Target Box)
+  // 1. 优先度 1：若关联了目标框元 (Target Box)，限制在 HUD 安全可读区间避免巨框撑爆或微框过小
   if (targetBox && targetBox.height > 0) {
-    // 架构节点高度通常是字号的 3~4.5 倍
-    const fontSize = Math.max(10, Math.min(24, Math.round(targetBox.height * 0.20)));
-    const titleFontSize = Math.max(9, Math.min(20, Math.round(fontSize * 0.92)));
-    const maxWidth = Math.max(240, Math.min(600, Math.round(Math.max(targetBox.width * 1.15, 300))));
+    const fontSize = Math.max(12, Math.min(16, Math.round(targetBox.height * 0.16)));
+    const titleFontSize = Math.max(11, Math.min(15, Math.round(fontSize * 0.92)));
+    const maxWidth = Math.max(260, Math.min(420, Math.round(Math.max(targetBox.width * 1.1, 300))));
 
     return {
       fontSize,

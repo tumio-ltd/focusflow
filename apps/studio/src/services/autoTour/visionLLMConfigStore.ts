@@ -10,7 +10,42 @@ import {
   setProviderCredentials,
   PROVIDER_DEFAULT_BASE_URLS,
 } from '@/services/ai/aiProviderVault';
+import { isUserAuthenticated } from '@/services/storage';
 import modelCatalog from './modelCatalog.generated.json' with { type: 'json' };
+
+export type VisionConfigMode = 'managed' | 'byok';
+
+export interface ManagedVisionModelOption {
+  id: string;
+  name: string;
+  nameEn?: string;
+  creditsCost: number;
+  description?: string;
+  descriptionEn?: string;
+  disabled?: boolean;
+  comingSoon?: boolean;
+}
+
+export const MANAGED_VISION_MODELS: ManagedVisionModelOption[] = [
+  {
+    id: 'gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash (推荐 · 快速高精度视觉)',
+    nameEn: 'Gemini 3.8 Flash (Recommended · High Precision)',
+    creditsCost: 10,
+    description: '官方推荐多模态视觉模型，极速 OCR 识别与电影级运镜编排',
+    descriptionEn: 'Official multimodal model for fast topology OCR and cinematic tour choreography',
+  },
+  {
+    id: 'gpt-4o',
+    name: 'GPT-4o Vision (OpenAI 旗舰多模态)',
+    nameEn: 'GPT-4o Vision (OpenAI Flagship)',
+    creditsCost: 10,
+    description: 'OpenAI 旗舰级视觉推理引擎，支持复杂架构图微观拓扑分析',
+    descriptionEn: 'OpenAI flagship multimodal reasoning engine for microscopic topology analysis',
+    disabled: true,
+    comingSoon: true,
+  },
+];
 
 export interface VisionModelItem {
   id: string;
@@ -65,6 +100,8 @@ export const VISION_PRESETS: Record<AIProviderId, VisionPresetDefinition> = {
 };
 
 export interface VisionLLMStoredConfig {
+  mode: VisionConfigMode;
+  managedModel: string;
   provider: AIProviderId;
   inheritKeyFromVault: boolean;
   customApiKey?: string;
@@ -78,6 +115,8 @@ export interface VisionLLMStoredConfig {
 const STORAGE_KEY = 'focusflow_vision_llm_settings';
 
 export const DEFAULT_VISION_CONFIG: VisionLLMStoredConfig = {
+  mode: 'byok',
+  managedModel: 'gemini-3.8-flash',
   provider: 'gemini',
   inheritKeyFromVault: true,
   model: VISION_PRESETS.gemini.defaultModel,
@@ -92,18 +131,39 @@ let memoryVisionConfig: VisionLLMStoredConfig = { ...DEFAULT_VISION_CONFIG };
  * Retrieve saved Vision LLM configuration from localStorage or memory store.
  */
 export function getStoredVisionConfig(): VisionLLMStoredConfig {
+  const isAuth = isUserAuthenticated();
+
   if (typeof window === 'undefined' || !window.localStorage) {
-    return { ...memoryVisionConfig };
+    const config = { ...memoryVisionConfig };
+    if (isAuth && !config.mode) {
+      config.mode = 'managed';
+    } else if (!isAuth && config.mode === 'managed') {
+      config.mode = 'byok';
+    }
+    return config;
   }
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_VISION_CONFIG };
-    const parsed = JSON.parse(raw);
+    const parsed = raw ? JSON.parse(raw) : null;
+
+    // Smart default: authenticated users default to 'managed' mode, unauthenticated to 'byok'
+    const defaultMode: VisionConfigMode = isAuth ? 'managed' : 'byok';
+
     const config: VisionLLMStoredConfig = {
       ...DEFAULT_VISION_CONFIG,
-      ...parsed,
+      mode: defaultMode,
+      ...(parsed || {}),
     };
+
+    // If stored mode was 'managed' but user is now logged out, safely downgrade to 'byok'
+    if (!isAuth && config.mode === 'managed') {
+      config.mode = 'byok';
+    }
+
+    if (!config.managedModel) {
+      config.managedModel = 'gemini-3.8-flash';
+    }
 
     // Ensure model validity
     if (!config.isCustomModel) {
@@ -164,6 +224,8 @@ export function saveStoredVisionConfig(
 }
 
 export interface EffectiveVisionCredentials {
+  mode: VisionConfigMode;
+  isManaged: boolean;
   provider: AIProviderId;
   apiKey: string;
   baseUrl: string;
@@ -177,6 +239,26 @@ export interface EffectiveVisionCredentials {
  */
 export function getEffectiveVisionCredentials(): EffectiveVisionCredentials {
   const config = getStoredVisionConfig();
+  const isAuth = isUserAuthenticated();
+
+  // If user is authenticated and running in managed mode -> green light ready without any client key!
+  if (config.mode === 'managed' && isAuth) {
+    const effectiveModel =
+      config.managedModel && config.managedModel !== 'gpt-4o'
+        ? config.managedModel
+        : 'gemini-3.8-flash';
+    return {
+      mode: 'managed',
+      isManaged: true,
+      provider: 'gemini',
+      apiKey: '',
+      baseUrl: '/api/platform/ai/chat/completions',
+      model: effectiveModel,
+      isInherited: false,
+      isKeyReady: true,
+    };
+  }
+
   const vaultCreds = getProviderCredentials(config.provider);
 
   let apiKey = '';
@@ -192,6 +274,8 @@ export function getEffectiveVisionCredentials(): EffectiveVisionCredentials {
   }
 
   return {
+    mode: 'byok',
+    isManaged: false,
     provider: config.provider,
     apiKey,
     baseUrl,

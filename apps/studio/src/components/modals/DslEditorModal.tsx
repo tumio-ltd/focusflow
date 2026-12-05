@@ -8,14 +8,10 @@ import {
   Save, 
   X, 
   AlertCircle, 
-  Sparkles,
   FileCode,
   Maximize2,
   Minimize2,
-  Wand2,
-  Layers,
-  Square,
-  GitCommit
+  Wand2
 } from 'lucide-react';
 import { Button } from '@/components/ui';
 

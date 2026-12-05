@@ -34,7 +34,11 @@ export default {
   // AI Voiceover Settings Modal
   settingsTitle: 'AI Voiceover & TTS Settings',
   dualModeBadge: 'Dual Modes',
+  triModeBadge: 'Adaptive Tri-Mode',
   settingsSubtitle: 'Choose keyless offline browser voices, or configure cloud broadcast-grade master AI audio',
+  modeManagedTitle: 'Cloud Managed TTS',
+  modeManagedBadge: 'Recommended · No Key',
+  modeManagedDesc: 'Directly powered by platform character quota, one-click master neural narration',
   modeOfflineTitle: 'Offline Native Speech',
   modeOfflineBadge: 'No Key / Zero Setup',
   modeOfflineDesc: 'Native OS voices read aloud with zero buzzing drones',
@@ -69,11 +73,15 @@ export default {
 
   modelLabel: 'Model',
   voiceLabel: 'Voice',
+  managedVoiceModelDesc: 'Powered by official multimodal end-to-end audio models, featuring natural prosody and broadcast-grade fidelity.',
 
-  previewSectionTitle: 'Single Sentence Preview',
+  previewSectionTitle: 'Preview Voice Quality',
+  previewTestSection: 'Preview Voice Quality',
   previewGenerating: 'Generating...',
   testVoiceBtn: 'Test Voice',
+  previewPlayBtn: 'Test Voice',
   previewSampleText: 'Welcome to FocusFlow, the next-generation architecture evolution visualization system.',
+  previewSamplePlaceholder: 'Enter preview sample text...',
   previewSuccessOffline: 'Preview spoken aloud via browser native speech engine',
   previewSuccessCloud: 'Synthesized successfully! Audio duration {{duration}}s',
   previewErrorNoKey: 'Please enter an API Key before testing cloud synthesis',
@@ -81,8 +89,11 @@ export default {
 
   footerPersistedNote: 'Settings persisted in local browser storage',
   closeBtn: 'Cancel',
+  cancelBtn: 'Cancel',
   saveConfigBtn: 'Save Settings',
+  saveOnlyBtn: 'Save Settings',
   saveAndBatchBtn: 'Save & Synthesize All Scenes',
+  batchSynthesizing: 'Synthesizing...',
   batchSynthesizingBtn: 'Synthesizing...',
 
   // Audio Conflict Modal

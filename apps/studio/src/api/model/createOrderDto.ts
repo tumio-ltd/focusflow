@@ -10,10 +10,22 @@ import type { CreateOrderItemDto } from './createOrderItemDto';
 export interface CreateOrderDto {
   /** Target workspace TypeID */
   workspaceId: string;
+  /** Target project ID for project-specific passes (e.g. Sprint Pass) */
+  projectId?: string;
   /** Direct plan code subscription (e.g. PLAN_PRO_MONTHLY) */
   planCode?: string;
   /** Direct plan TypeID subscription (e.g. pln_01j...) */
   planId?: string;
   /** Custom items list for add-on packs or cart-style checkout */
   items?: CreateOrderItemDto[];
+  /** Client acknowledged pricing region code for 409 re-confirmation flow */
+  acknowledgedRegion?: string;
+  /** Privileged simulated region code (Ops preview) */
+  simulatedRegion?: string;
+  /** Promotional discount coupon code */
+  couponCode?: string;
+  /** Deprecated client-submitted price field (strictly ignored by server) */
+  priceCents?: number;
+  /** Deprecated client-submitted currency field (strictly ignored by server) */
+  currency?: string;
 }

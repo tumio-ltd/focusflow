@@ -29,6 +29,54 @@ export const DEFAULT_RENDER_JOB_OPTIONS = {
   },
 };
 
+export type ComputeProviderType = 'modal' | 'runpod' | 'aws_batch' | 'local_worker';
+
+export interface RenderDecisionSnapshot {
+  source: 'SYSTEM_POLICY' | 'EXPLICIT_OVERRIDE';
+  ruleName:
+    | 'ENTERPRISE_VIP'
+    | 'PRO_SHORT_VIDEO'
+    | 'PRO_LONG_VIDEO'
+    | 'FREE_SINGLE_GPU'
+    | 'MANUAL_OVERRIDE';
+  workspaceTier: 'FREE' | 'PRO' | 'ENTERPRISE';
+  hasPriorityBoost: boolean;
+  inputDurationSeconds: number;
+  inputTotalFrames: number;
+  targetProvider: ComputeProviderType;
+  reason: string;
+  calculatedAt: string; // ISO 8601
+}
+
+export interface UniversalRenderOptions {
+  fanoutWorkers?: number;
+  fanoutThresholdFrames?: number;
+  priority?: 'normal' | 'priority' | 'urgent';
+  targetProvider?: ComputeProviderType;
+  decision?: RenderDecisionSnapshot;
+}
+
+export type ModalRenderOptions = UniversalRenderOptions;
+
+export interface UnifiedExecutionMetrics {
+  provider: ComputeProviderType;
+  executionMode: 'single_gpu_direct' | 'fanout_2_gpu' | 'fanout_4_gpu' | 'fanout_8_gpu';
+  gpuType?: string;
+  workerCount: number;
+  totalFrames: number;
+  timings: {
+    totalElapsedSec: number;
+    renderSec?: number;
+    stitchAndUploadSec?: number;
+  };
+  cost?: {
+    currency: 'USD' | 'CNY';
+    estimatedCost: number;
+    billingDescription?: string;
+  };
+  providerDetails?: Record<string, any>;
+}
+
 /**
  * 4K 视频渲染任务负载契约 (BullMQ Job Payload)
  */
@@ -44,6 +92,7 @@ export interface RenderVideoJobPayload {
   requestedBy: string;
   createdAt: string;
   quotaLeaseKey?: string;
+  renderOptions?: ModalRenderOptions; // 动态算力调度参数 (QoS / 扇出并行度)
 }
 
 /**
@@ -57,6 +106,11 @@ export interface RenderJobProgressEvent {
   status: 'queued' | 'rendering_frames' | 'encoding_ffmpeg' | 'uploading_s3' | 'completed' | 'failed';
   etaSeconds?: number;
   downloadUrl?: string;
+  artifacts?: {
+    videoKey: string;
+    posterKey?: string;
+    waveformKey?: string;
+  };
   error?: string;
 }
 

@@ -28,7 +28,8 @@ import type {
   CreateProjectDto,
   DeleteProjectResponseDto,
   DuplicateProjectDto,
-  FocusflowProjectsControllerListProjectsParams,
+  FocusflowProjectsControllerListProjects0Params,
+  FocusflowProjectsControllerListProjects1Params,
   ProjectListResponseDto,
   ProjectResponseDto,
   UpdateProjectDto
@@ -59,7 +60,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Create a new FocusFlow canvas presentation project
  */
-export const focusflowProjectsControllerCreateProject = (
+export const focusflowProjectsControllerCreateProject0 = (
     createProjectDto: CreateProjectDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -76,69 +77,69 @@ export const focusflowProjectsControllerCreateProject = (
 
 
 
-export const getFocusflowProjectsControllerCreateProjectQueryKey = (createProjectDto?: CreateProjectDto,) => {
+export const getFocusflowProjectsControllerCreateProject0QueryKey = (createProjectDto?: CreateProjectDto,) => {
     return [
     'POST', `/focusflow/projects`, createProjectDto
     ] as const;
     }
 
 
-export const getFocusflowProjectsControllerCreateProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError = void>(createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerCreateProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError = void>(createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerCreateProjectQueryKey(createProjectDto);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerCreateProject0QueryKey(createProjectDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>> = ({ signal }) => focusflowProjectsControllerCreateProject(createProjectDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>> = ({ signal }) => focusflowProjectsControllerCreateProject0(createProjectDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerCreateProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>>
-export type FocusflowProjectsControllerCreateProjectQueryError = void
+export type FocusflowProjectsControllerCreateProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>>
+export type FocusflowProjectsControllerCreateProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerCreateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError = void>(
- createProjectDto: CreateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerCreateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError = void>(
+ createProjectDto: CreateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerCreateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError = void>(
- createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerCreateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerCreateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError = void>(
- createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerCreateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Create a new FocusFlow canvas presentation project
  */
 
-export function useFocusflowProjectsControllerCreateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError = void>(
- createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerCreateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerCreateProjectQueryOptions(createProjectDto,options)
+  const queryOptions = getFocusflowProjectsControllerCreateProject0QueryOptions(createProjectDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -153,8 +154,8 @@ export function useFocusflowProjectsControllerCreateProject<TData = Awaited<Retu
 /**
  * @summary List projects within workspace with search and archive filters
  */
-export const focusflowProjectsControllerListProjects = (
-    params?: FocusflowProjectsControllerListProjectsParams,
+export const focusflowProjectsControllerListProjects0 = (
+    params?: FocusflowProjectsControllerListProjects0Params,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
@@ -169,13 +170,13 @@ export const focusflowProjectsControllerListProjects = (
 
 
 
-export const getFocusflowProjectsControllerListProjectsMutationKey = () => ['focusflowProjectsControllerListProjects'] as const;
+export const getFocusflowProjectsControllerListProjects0MutationKey = () => ['focusflowProjectsControllerListProjects0'] as const;
 
-export const getFocusflowProjectsControllerListProjectsMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>, TError,FocusflowProjectsControllerListProjectsMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>, TError,FocusflowProjectsControllerListProjectsMutationVariables, TContext> => {
+export const getFocusflowProjectsControllerListProjects0MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>, TError,FocusflowProjectsControllerListProjects0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>, TError,FocusflowProjectsControllerListProjects0MutationVariables, TContext> => {
 
-const mutationKey = getFocusflowProjectsControllerListProjectsMutationKey();
+const mutationKey = getFocusflowProjectsControllerListProjects0MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -185,10 +186,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>, FocusflowProjectsControllerListProjectsMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>, FocusflowProjectsControllerListProjects0MutationVariables> = (props) => {
           const {params} = props ?? {};
 
-          return  focusflowProjectsControllerListProjects(params,requestOptions)
+          return  focusflowProjectsControllerListProjects0(params,requestOptions)
         }
 
 
@@ -198,28 +199,188 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type FocusflowProjectsControllerListProjectsMutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>>
+    export type FocusflowProjectsControllerListProjects0MutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>>
 
-    export type FocusflowProjectsControllerListProjectsMutationError = void
-    export type FocusflowProjectsControllerListProjectsMutationVariables = {params?: FocusflowProjectsControllerListProjectsParams}
+    export type FocusflowProjectsControllerListProjects0MutationError = void
+    export type FocusflowProjectsControllerListProjects0MutationVariables = {params?: FocusflowProjectsControllerListProjects0Params}
 
     /**
  * @summary List projects within workspace with search and archive filters
  */
-export const useFocusflowProjectsControllerListProjects = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>, TError,FocusflowProjectsControllerListProjectsMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useFocusflowProjectsControllerListProjects0 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>, TError,FocusflowProjectsControllerListProjects0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof focusflowProjectsControllerListProjects>>,
+        Awaited<ReturnType<typeof focusflowProjectsControllerListProjects0>>,
         TError,
-        FocusflowProjectsControllerListProjectsMutationVariables,
+        FocusflowProjectsControllerListProjects0MutationVariables,
         TContext
       > => {
-      return useMutation(getFocusflowProjectsControllerListProjectsMutationOptions(options), queryClient);
+      return useMutation(getFocusflowProjectsControllerListProjects0MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Create a new FocusFlow canvas presentation project
+ */
+export const focusflowProjectsControllerCreateProject1 = (
+    createProjectDto: CreateProjectDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectResponseDto>(
+      {url: `/projects`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createProjectDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerCreateProject1QueryKey = (createProjectDto?: CreateProjectDto,) => {
+    return [
+    'POST', `/projects`, createProjectDto
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerCreateProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError = void>(createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerCreateProject1QueryKey(createProjectDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>> = ({ signal }) => focusflowProjectsControllerCreateProject1(createProjectDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerCreateProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>>
+export type FocusflowProjectsControllerCreateProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerCreateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError = void>(
+ createProjectDto: CreateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerCreateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerCreateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Create a new FocusFlow canvas presentation project
+ */
+
+export function useFocusflowProjectsControllerCreateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError = void>(
+ createProjectDto: CreateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerCreateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerCreateProject1QueryOptions(createProjectDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary List projects within workspace with search and archive filters
+ */
+export const focusflowProjectsControllerListProjects1 = (
+    params?: FocusflowProjectsControllerListProjects1Params,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectListResponseDto>(
+      {url: `/projects`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerListProjects1MutationKey = () => ['focusflowProjectsControllerListProjects1'] as const;
+
+export const getFocusflowProjectsControllerListProjects1MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>, TError,FocusflowProjectsControllerListProjects1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>, TError,FocusflowProjectsControllerListProjects1MutationVariables, TContext> => {
+
+const mutationKey = getFocusflowProjectsControllerListProjects1MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>, FocusflowProjectsControllerListProjects1MutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  focusflowProjectsControllerListProjects1(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FocusflowProjectsControllerListProjects1MutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>>
+
+    export type FocusflowProjectsControllerListProjects1MutationError = void
+    export type FocusflowProjectsControllerListProjects1MutationVariables = {params?: FocusflowProjectsControllerListProjects1Params}
+
+    /**
+ * @summary List projects within workspace with search and archive filters
+ */
+export const useFocusflowProjectsControllerListProjects1 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>, TError,FocusflowProjectsControllerListProjects1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof focusflowProjectsControllerListProjects1>>,
+        TError,
+        FocusflowProjectsControllerListProjects1MutationVariables,
+        TContext
+      > => {
+      return useMutation(getFocusflowProjectsControllerListProjects1MutationOptions(options), queryClient);
     }
     /**
  * @summary Retrieve project details and full FocusFlow DSL v1.0 state tree
  */
-export const focusflowProjectsControllerGetProject = (
+export const focusflowProjectsControllerGetProject0 = (
     id: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -234,13 +395,13 @@ export const focusflowProjectsControllerGetProject = (
 
 
 
-export const getFocusflowProjectsControllerGetProjectMutationKey = () => ['focusflowProjectsControllerGetProject'] as const;
+export const getFocusflowProjectsControllerGetProject0MutationKey = () => ['focusflowProjectsControllerGetProject0'] as const;
 
-export const getFocusflowProjectsControllerGetProjectMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>, TError,FocusflowProjectsControllerGetProjectMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>, TError,FocusflowProjectsControllerGetProjectMutationVariables, TContext> => {
+export const getFocusflowProjectsControllerGetProject0MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>, TError,FocusflowProjectsControllerGetProject0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>, TError,FocusflowProjectsControllerGetProject0MutationVariables, TContext> => {
 
-const mutationKey = getFocusflowProjectsControllerGetProjectMutationKey();
+const mutationKey = getFocusflowProjectsControllerGetProject0MutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -250,10 +411,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>, FocusflowProjectsControllerGetProjectMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>, FocusflowProjectsControllerGetProject0MutationVariables> = (props) => {
           const {id} = props ?? {};
 
-          return  focusflowProjectsControllerGetProject(id,requestOptions)
+          return  focusflowProjectsControllerGetProject0(id,requestOptions)
         }
 
 
@@ -263,28 +424,28 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type FocusflowProjectsControllerGetProjectMutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>>
+    export type FocusflowProjectsControllerGetProject0MutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>>
 
-    export type FocusflowProjectsControllerGetProjectMutationError = void
-    export type FocusflowProjectsControllerGetProjectMutationVariables = {id: string}
+    export type FocusflowProjectsControllerGetProject0MutationError = void
+    export type FocusflowProjectsControllerGetProject0MutationVariables = {id: string}
 
     /**
  * @summary Retrieve project details and full FocusFlow DSL v1.0 state tree
  */
-export const useFocusflowProjectsControllerGetProject = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>, TError,FocusflowProjectsControllerGetProjectMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useFocusflowProjectsControllerGetProject0 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>, TError,FocusflowProjectsControllerGetProject0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof focusflowProjectsControllerGetProject>>,
+        Awaited<ReturnType<typeof focusflowProjectsControllerGetProject0>>,
         TError,
-        FocusflowProjectsControllerGetProjectMutationVariables,
+        FocusflowProjectsControllerGetProject0MutationVariables,
         TContext
       > => {
-      return useMutation(getFocusflowProjectsControllerGetProjectMutationOptions(options), queryClient);
+      return useMutation(getFocusflowProjectsControllerGetProject0MutationOptions(options), queryClient);
     }
     /**
  * @summary Update project metadata and incrementally save canvas DSL
  */
-export const focusflowProjectsControllerUpdateProject = (
+export const focusflowProjectsControllerUpdateProject0 = (
     id: string,
     updateProjectDto: UpdateProjectDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -302,7 +463,7 @@ export const focusflowProjectsControllerUpdateProject = (
 
 
 
-export const getFocusflowProjectsControllerUpdateProjectQueryKey = (id: string,
+export const getFocusflowProjectsControllerUpdateProject0QueryKey = (id: string,
     updateProjectDto?: UpdateProjectDto,) => {
     return [
     'PATCH', `/focusflow/projects/${id}`, updateProjectDto
@@ -310,67 +471,67 @@ export const getFocusflowProjectsControllerUpdateProjectQueryKey = (id: string,
     }
 
 
-export const getFocusflowProjectsControllerUpdateProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError = void>(id: string,
-    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerUpdateProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError = void>(id: string,
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerUpdateProjectQueryKey(id,updateProjectDto);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerUpdateProject0QueryKey(id,updateProjectDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>> = ({ signal }) => focusflowProjectsControllerUpdateProject(id,updateProjectDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>> = ({ signal }) => focusflowProjectsControllerUpdateProject0(id,updateProjectDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerUpdateProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>>
-export type FocusflowProjectsControllerUpdateProjectQueryError = void
+export type FocusflowProjectsControllerUpdateProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>>
+export type FocusflowProjectsControllerUpdateProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerUpdateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError = void>(
+export function useFocusflowProjectsControllerUpdateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError = void>(
  id: string,
-    updateProjectDto: UpdateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData>> & Pick<
+    updateProjectDto: UpdateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerUpdateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError = void>(
+export function useFocusflowProjectsControllerUpdateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError = void>(
  id: string,
-    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData>> & Pick<
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerUpdateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError = void>(
+export function useFocusflowProjectsControllerUpdateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError = void>(
  id: string,
-    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Update project metadata and incrementally save canvas DSL
  */
 
-export function useFocusflowProjectsControllerUpdateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError = void>(
+export function useFocusflowProjectsControllerUpdateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError = void>(
  id: string,
-    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerUpdateProjectQueryOptions(id,updateProjectDto,options)
+  const queryOptions = getFocusflowProjectsControllerUpdateProject0QueryOptions(id,updateProjectDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -385,7 +546,7 @@ export function useFocusflowProjectsControllerUpdateProject<TData = Awaited<Retu
 /**
  * @summary Soft-delete project and move to Trash Bin
  */
-export const focusflowProjectsControllerDeleteProject = (
+export const focusflowProjectsControllerDeleteProject0 = (
     id: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -400,69 +561,327 @@ export const focusflowProjectsControllerDeleteProject = (
 
 
 
-export const getFocusflowProjectsControllerDeleteProjectQueryKey = (id: string,) => {
+export const getFocusflowProjectsControllerDeleteProject0QueryKey = (id: string,) => {
     return [
     'DELETE', `/focusflow/projects/${id}`
     ] as const;
     }
 
 
-export const getFocusflowProjectsControllerDeleteProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerDeleteProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDeleteProjectQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDeleteProject0QueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>> = ({ signal }) => focusflowProjectsControllerDeleteProject(id, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>> = ({ signal }) => focusflowProjectsControllerDeleteProject0(id, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerDeleteProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>>
-export type FocusflowProjectsControllerDeleteProjectQueryError = void
+export type FocusflowProjectsControllerDeleteProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>>
+export type FocusflowProjectsControllerDeleteProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError = void>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Soft-delete project and move to Trash Bin
  */
 
-export function useFocusflowProjectsControllerDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerDeleteProjectQueryOptions(id,options)
+  const queryOptions = getFocusflowProjectsControllerDeleteProject0QueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Retrieve project details and full FocusFlow DSL v1.0 state tree
+ */
+export const focusflowProjectsControllerGetProject1 = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectResponseDto>(
+      {url: `/projects/${id}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerGetProject1MutationKey = () => ['focusflowProjectsControllerGetProject1'] as const;
+
+export const getFocusflowProjectsControllerGetProject1MutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>, TError,FocusflowProjectsControllerGetProject1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>, TError,FocusflowProjectsControllerGetProject1MutationVariables, TContext> => {
+
+const mutationKey = getFocusflowProjectsControllerGetProject1MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>, FocusflowProjectsControllerGetProject1MutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  focusflowProjectsControllerGetProject1(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FocusflowProjectsControllerGetProject1MutationResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>>
+
+    export type FocusflowProjectsControllerGetProject1MutationError = void
+    export type FocusflowProjectsControllerGetProject1MutationVariables = {id: string}
+
+    /**
+ * @summary Retrieve project details and full FocusFlow DSL v1.0 state tree
+ */
+export const useFocusflowProjectsControllerGetProject1 = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>, TError,FocusflowProjectsControllerGetProject1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof focusflowProjectsControllerGetProject1>>,
+        TError,
+        FocusflowProjectsControllerGetProject1MutationVariables,
+        TContext
+      > => {
+      return useMutation(getFocusflowProjectsControllerGetProject1MutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Update project metadata and incrementally save canvas DSL
+ */
+export const focusflowProjectsControllerUpdateProject1 = (
+    id: string,
+    updateProjectDto: UpdateProjectDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectResponseDto>(
+      {url: `/projects/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateProjectDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerUpdateProject1QueryKey = (id: string,
+    updateProjectDto?: UpdateProjectDto,) => {
+    return [
+    'PATCH', `/projects/${id}`, updateProjectDto
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerUpdateProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError = void>(id: string,
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerUpdateProject1QueryKey(id,updateProjectDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>> = ({ signal }) => focusflowProjectsControllerUpdateProject1(id,updateProjectDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerUpdateProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>>
+export type FocusflowProjectsControllerUpdateProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerUpdateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError = void>(
+ id: string,
+    updateProjectDto: UpdateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerUpdateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError = void>(
+ id: string,
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerUpdateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError = void>(
+ id: string,
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Update project metadata and incrementally save canvas DSL
+ */
+
+export function useFocusflowProjectsControllerUpdateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError = void>(
+ id: string,
+    updateProjectDto: UpdateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerUpdateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerUpdateProject1QueryOptions(id,updateProjectDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Soft-delete project and move to Trash Bin
+ */
+export const focusflowProjectsControllerDeleteProject1 = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteProjectResponseDto>(
+      {url: `/projects/${id}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerDeleteProject1QueryKey = (id: string,) => {
+    return [
+    'DELETE', `/projects/${id}`
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerDeleteProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDeleteProject1QueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>> = ({ signal }) => focusflowProjectsControllerDeleteProject1(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerDeleteProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>>
+export type FocusflowProjectsControllerDeleteProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Soft-delete project and move to Trash Bin
+ */
+
+export function useFocusflowProjectsControllerDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerDeleteProject1QueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -477,7 +896,7 @@ export function useFocusflowProjectsControllerDeleteProject<TData = Awaited<Retu
 /**
  * @summary Duplicate an existing project and its canvas DSL
  */
-export const focusflowProjectsControllerDuplicateProject = (
+export const focusflowProjectsControllerDuplicateProject0 = (
     id: string,
     duplicateProjectDto: DuplicateProjectDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
@@ -495,7 +914,7 @@ export const focusflowProjectsControllerDuplicateProject = (
 
 
 
-export const getFocusflowProjectsControllerDuplicateProjectQueryKey = (id: string,
+export const getFocusflowProjectsControllerDuplicateProject0QueryKey = (id: string,
     duplicateProjectDto?: DuplicateProjectDto,) => {
     return [
     'POST', `/focusflow/projects/${id}/duplicate`, duplicateProjectDto
@@ -503,67 +922,168 @@ export const getFocusflowProjectsControllerDuplicateProjectQueryKey = (id: strin
     }
 
 
-export const getFocusflowProjectsControllerDuplicateProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError = void>(id: string,
-    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerDuplicateProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError = void>(id: string,
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDuplicateProjectQueryKey(id,duplicateProjectDto);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDuplicateProject0QueryKey(id,duplicateProjectDto);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>> = ({ signal }) => focusflowProjectsControllerDuplicateProject(id,duplicateProjectDto, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>> = ({ signal }) => focusflowProjectsControllerDuplicateProject0(id,duplicateProjectDto, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerDuplicateProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>>
-export type FocusflowProjectsControllerDuplicateProjectQueryError = void
+export type FocusflowProjectsControllerDuplicateProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>>
+export type FocusflowProjectsControllerDuplicateProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerDuplicateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError = void>(
+export function useFocusflowProjectsControllerDuplicateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError = void>(
  id: string,
-    duplicateProjectDto: DuplicateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData>> & Pick<
+    duplicateProjectDto: DuplicateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerDuplicateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError = void>(
+export function useFocusflowProjectsControllerDuplicateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError = void>(
  id: string,
-    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData>> & Pick<
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerDuplicateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError = void>(
+export function useFocusflowProjectsControllerDuplicateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError = void>(
  id: string,
-    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Duplicate an existing project and its canvas DSL
  */
 
-export function useFocusflowProjectsControllerDuplicateProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError = void>(
+export function useFocusflowProjectsControllerDuplicateProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError = void>(
  id: string,
-    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerDuplicateProjectQueryOptions(id,duplicateProjectDto,options)
+  const queryOptions = getFocusflowProjectsControllerDuplicateProject0QueryOptions(id,duplicateProjectDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Duplicate an existing project and its canvas DSL
+ */
+export const focusflowProjectsControllerDuplicateProject1 = (
+    id: string,
+    duplicateProjectDto: DuplicateProjectDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectResponseDto>(
+      {url: `/projects/${id}/duplicate`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: duplicateProjectDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerDuplicateProject1QueryKey = (id: string,
+    duplicateProjectDto?: DuplicateProjectDto,) => {
+    return [
+    'POST', `/projects/${id}/duplicate`, duplicateProjectDto
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerDuplicateProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError = void>(id: string,
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerDuplicateProject1QueryKey(id,duplicateProjectDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>> = ({ signal }) => focusflowProjectsControllerDuplicateProject1(id,duplicateProjectDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerDuplicateProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>>
+export type FocusflowProjectsControllerDuplicateProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerDuplicateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError = void>(
+ id: string,
+    duplicateProjectDto: DuplicateProjectDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerDuplicateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError = void>(
+ id: string,
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerDuplicateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError = void>(
+ id: string,
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Duplicate an existing project and its canvas DSL
+ */
+
+export function useFocusflowProjectsControllerDuplicateProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError = void>(
+ id: string,
+    duplicateProjectDto: DuplicateProjectDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerDuplicateProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerDuplicateProject1QueryOptions(id,duplicateProjectDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -578,7 +1098,7 @@ export function useFocusflowProjectsControllerDuplicateProject<TData = Awaited<R
 /**
  * @summary Restore soft-deleted project from Trash Bin
  */
-export const focusflowProjectsControllerRestoreProject = (
+export const focusflowProjectsControllerRestoreProject0 = (
     id: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -593,69 +1113,161 @@ export const focusflowProjectsControllerRestoreProject = (
 
 
 
-export const getFocusflowProjectsControllerRestoreProjectQueryKey = (id: string,) => {
+export const getFocusflowProjectsControllerRestoreProject0QueryKey = (id: string,) => {
     return [
     'POST', `/focusflow/projects/${id}/restore`
     ] as const;
     }
 
 
-export const getFocusflowProjectsControllerRestoreProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerRestoreProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerRestoreProjectQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerRestoreProject0QueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>> = ({ signal }) => focusflowProjectsControllerRestoreProject(id, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>> = ({ signal }) => focusflowProjectsControllerRestoreProject0(id, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerRestoreProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>>
-export type FocusflowProjectsControllerRestoreProjectQueryError = void
+export type FocusflowProjectsControllerRestoreProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>>
+export type FocusflowProjectsControllerRestoreProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerRestoreProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError = void>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerRestoreProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerRestoreProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerRestoreProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerRestoreProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerRestoreProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Restore soft-deleted project from Trash Bin
  */
 
-export function useFocusflowProjectsControllerRestoreProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerRestoreProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerRestoreProjectQueryOptions(id,options)
+  const queryOptions = getFocusflowProjectsControllerRestoreProject0QueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Restore soft-deleted project from Trash Bin
+ */
+export const focusflowProjectsControllerRestoreProject1 = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ProjectResponseDto>(
+      {url: `/projects/${id}/restore`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerRestoreProject1QueryKey = (id: string,) => {
+    return [
+    'POST', `/projects/${id}/restore`
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerRestoreProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerRestoreProject1QueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>> = ({ signal }) => focusflowProjectsControllerRestoreProject1(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerRestoreProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>>
+export type FocusflowProjectsControllerRestoreProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerRestoreProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerRestoreProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerRestoreProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Restore soft-deleted project from Trash Bin
+ */
+
+export function useFocusflowProjectsControllerRestoreProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerRestoreProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerRestoreProject1QueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -670,7 +1282,7 @@ export function useFocusflowProjectsControllerRestoreProject<TData = Awaited<Ret
 /**
  * @summary Permanently purge project from database
  */
-export const focusflowProjectsControllerPermanentlyDeleteProject = (
+export const focusflowProjectsControllerPermanentlyDeleteProject0 = (
     id: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
@@ -685,69 +1297,161 @@ export const focusflowProjectsControllerPermanentlyDeleteProject = (
 
 
 
-export const getFocusflowProjectsControllerPermanentlyDeleteProjectQueryKey = (id: string,) => {
+export const getFocusflowProjectsControllerPermanentlyDeleteProject0QueryKey = (id: string,) => {
     return [
     'DELETE', `/focusflow/projects/${id}/permanent`
     ] as const;
     }
 
 
-export const getFocusflowProjectsControllerPermanentlyDeleteProjectQueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getFocusflowProjectsControllerPermanentlyDeleteProject0QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerPermanentlyDeleteProjectQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerPermanentlyDeleteProject0QueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>> = ({ signal }) => focusflowProjectsControllerPermanentlyDeleteProject(id, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>> = ({ signal }) => focusflowProjectsControllerPermanentlyDeleteProject0(id, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type FocusflowProjectsControllerPermanentlyDeleteProjectQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>>
-export type FocusflowProjectsControllerPermanentlyDeleteProjectQueryError = void
+export type FocusflowProjectsControllerPermanentlyDeleteProject0QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>>
+export type FocusflowProjectsControllerPermanentlyDeleteProject0QueryError = void
 
 
-export function useFocusflowProjectsControllerPermanentlyDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError = void>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerPermanentlyDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerPermanentlyDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData>> & Pick<
+export function useFocusflowProjectsControllerPermanentlyDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>,
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>,
           TError,
-          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useFocusflowProjectsControllerPermanentlyDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerPermanentlyDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Permanently purge project from database
  */
 
-export function useFocusflowProjectsControllerPermanentlyDeleteProject<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useFocusflowProjectsControllerPermanentlyDeleteProject0<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getFocusflowProjectsControllerPermanentlyDeleteProjectQueryOptions(id,options)
+  const queryOptions = getFocusflowProjectsControllerPermanentlyDeleteProject0QueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Permanently purge project from database
+ */
+export const focusflowProjectsControllerPermanentlyDeleteProject1 = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<DeleteProjectResponseDto>(
+      {url: `/projects/${id}/permanent`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowProjectsControllerPermanentlyDeleteProject1QueryKey = (id: string,) => {
+    return [
+    'DELETE', `/projects/${id}/permanent`
+    ] as const;
+    }
+
+
+export const getFocusflowProjectsControllerPermanentlyDeleteProject1QueryOptions = <TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowProjectsControllerPermanentlyDeleteProject1QueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>> = ({ signal }) => focusflowProjectsControllerPermanentlyDeleteProject1(id, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowProjectsControllerPermanentlyDeleteProject1QueryResult = NonNullable<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>>
+export type FocusflowProjectsControllerPermanentlyDeleteProject1QueryError = void
+
+
+export function useFocusflowProjectsControllerPermanentlyDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerPermanentlyDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowProjectsControllerPermanentlyDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Permanently purge project from database
+ */
+
+export function useFocusflowProjectsControllerPermanentlyDeleteProject1<TData = Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowProjectsControllerPermanentlyDeleteProject1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowProjectsControllerPermanentlyDeleteProject1QueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

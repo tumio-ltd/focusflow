@@ -1,5 +1,6 @@
 import React, { useRef, useCallback } from 'react';
 import type { ElementBox, CalloutItem } from '@focusflow/dsl';
+import { pickBestDockingAnchor, computeSmartDockingUpdate } from '@focusflow/player';
 import { calculateAdaptiveCalloutStyle } from '@/utils/calloutTypography';
 
 export interface CalloutOverlayProps {
@@ -61,7 +62,7 @@ export function CalloutOverlay({
     const calloutId = `callout-${calloutSuffix}`;
     const defaultTitle = `callout-${calloutSuffix}`;
 
-    const newCallout: CalloutItem = {
+    const baseCallout: CalloutItem = {
       id: calloutId,
       targetBoxId: clickedBox?.id,
       position: {
@@ -73,6 +74,25 @@ export function CalloutOverlay({
       desc: '支持在右侧属性检查器中编辑详细架构原理、协议流程与高并发应对策略...',
       style: adaptiveStyle,
     };
+
+    let newCallout: CalloutItem = baseCallout;
+    if (clickedBox) {
+      const bestAnchor = pickBestDockingAnchor(clickedBox, undefined, contentWidth, contentHeight);
+      const dockUpdate = computeSmartDockingUpdate(
+        baseCallout,
+        clickedBox,
+        bestAnchor,
+        undefined,
+        contentWidth,
+        contentHeight,
+      );
+      newCallout = {
+        ...baseCallout,
+        position: dockUpdate.position,
+        docking: dockUpdate.docking,
+        style: dockUpdate.style,
+      };
+    }
 
     onCalloutCreated(newCallout);
   };

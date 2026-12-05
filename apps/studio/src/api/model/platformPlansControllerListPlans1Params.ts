@@ -17,4 +17,32 @@ tier?: PlatformPlansControllerListPlans1Tier;
  * Filter plans by billing cycle specification (MONTHLY, YEARLY, ONE_TIME)
  */
 billingCycle?: PlatformPlansControllerListPlans1BillingCycle;
+/**
+ * Target workspace ID for enterprise regional pricing resolution
+ */
+workspaceId?: string;
+/**
+ * Include complete multi-region pricing matrix in response
+ */
+includeAllRegions?: boolean;
+/**
+ * Include one-time passes and addon SKUs alongside subscription plans
+ */
+includeAddons?: boolean;
+/**
+ * Privileged simulated region code (Ops preview)
+ */
+simulatedRegion?: string;
+/**
+ * Privileged preview region code (Ops preview query alias)
+ */
+preview_region?: string;
+/**
+ * Privileged preview workspace ID (Ops preview)
+ */
+preview_workspace?: string;
+/**
+ * Simulation days offset for early bird testing (Non-production only)
+ */
+sim_days?: number;
 };

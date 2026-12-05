@@ -14,11 +14,11 @@ export interface GeminiTTSOptions {
 }
 
 export const GEMINI_DEFAULT_VOICES: TTSVoiceOption[] = [
-  { id: 'Puck', name: 'Puck (活力自然男声)', lang: 'multilingual' },
-  { id: 'Charon', name: 'Charon (沉稳厚重男声)', lang: 'multilingual' },
-  { id: 'Kore', name: 'Kore (知性温婉女声)', lang: 'multilingual' },
-  { id: 'Fenrir', name: 'Fenrir (清爽磁性男声)', lang: 'multilingual' },
-  { id: 'Aoede', name: 'Aoede (典雅叙事女声)', lang: 'multilingual' },
+  { id: 'Puck', name: 'Puck (活力自然男声)', nameEn: 'Puck (Energetic Natural Male)', lang: 'multilingual' },
+  { id: 'Charon', name: 'Charon (沉稳厚重男声)', nameEn: 'Charon (Deep & Steady Male)', lang: 'multilingual' },
+  { id: 'Kore', name: 'Kore (知性温婉女声)', nameEn: 'Kore (Gentle & Wise Female)', lang: 'multilingual' },
+  { id: 'Fenrir', name: 'Fenrir (清爽磁性男声)', nameEn: 'Fenrir (Crisp & Magnetic Male)', lang: 'multilingual' },
+  { id: 'Aoede', name: 'Aoede (典雅叙事女声)', nameEn: 'Aoede (Elegant Narrative Female)', lang: 'multilingual' },
 ];
 
 /**

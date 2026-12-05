@@ -45,6 +45,26 @@ export const zDslControls = z
 export const zDSLControls = zDslControls;
 
 /**
+ * 水印模式运行时校验器
+ */
+export const zWatermarkMode = z.enum(['OFFICIAL', 'NONE', 'CUSTOM']);
+
+export const zCustomBrandingBadge = z
+  .object({
+    logoUrl: z.string().optional(),
+    brandName: z.string().max(64).optional(),
+    websiteUrl: z.string().optional(),
+  })
+  .optional();
+
+export const zProjectBrandingMeta = z
+  .object({
+    mode: zWatermarkMode,
+    custom: zCustomBrandingBadge,
+  })
+  .optional();
+
+/**
  * 全局元数据运行时校验器
  */
 export const zDslMeta = z.object({
@@ -52,6 +72,7 @@ export const zDslMeta = z.object({
   viewport: zDslViewport,
   theme: zDslTheme,
   controls: zDslControls,
+  branding: zProjectBrandingMeta,
 });
 export const zDSLMeta = zDslMeta;
 
@@ -76,6 +97,7 @@ export const zDslNodeStyle = z
     glow: z.boolean().optional(),
     fill: z.string().optional(),
     dashLength: z.number().nonnegative().optional(),
+    delay: z.number().min(0).optional(),
   })
   .optional();
 
@@ -107,6 +129,7 @@ export const zDslConnectorStyle = z
     speed: z.number().optional(),
     flowSpeed: z.number().optional(),
     glow: z.boolean().optional(),
+    delay: z.number().min(0).optional(),
   })
   .optional();
 
@@ -136,6 +159,7 @@ export const zDslDot = z.object({
       fill: z.string().optional(),
       glow: z.boolean().optional(),
       pulse: z.boolean().optional(),
+      delay: z.number().min(0).optional(),
     })
     .optional(),
 });
@@ -155,13 +179,33 @@ export const zDslImage = z.object({
     .object({
       borderRadius: z.number().optional(),
       boxShadow: z.union([z.boolean(), z.string()]).optional(),
-      animation: z.enum(['fade', 'zoom-fade', 'slide-up']).optional(),
+      animation: z
+        .enum(['fade', 'zoom-fade', 'slide-up', 'cross-fade', 'radial-reveal', 'wipe-right', 'wipe-down', 'shrink-fade', 'grow-fade'])
+        .optional(),
+      origin: z.string().optional(),
       border: z.string().optional(),
       opacity: z.number().min(0).max(1).optional(),
+      zIndex: z.number().int().optional(),
+      delay: z.number().min(0).optional(),
+      duration: z.number().min(0).optional(),
     })
     .optional(),
 });
 export const zElementImage = zDslImage;
+
+/**
+ * Callout 相对目标框元拓扑锚定校验器
+ */
+export const zCalloutDocking = z.object({
+  mode: z.enum(['absolute', 'relative']),
+  anchor: z.enum(['top', 'bottom', 'left', 'right']).optional(),
+  offset: z
+    .object({
+      x: z.number(),
+      y: z.number(),
+    })
+    .optional(),
+});
 
 /**
  * 架构解说悬浮气泡卡片运行时校验器 (DslAnnotation / CalloutItem)
@@ -173,6 +217,7 @@ export const zDslAnnotation = z.object({
     left: z.string(),
     top: z.string(),
   }),
+  docking: zCalloutDocking.optional(),
   theme: z.string().optional(),
   title: z.string(),
   desc: z.string(),
@@ -183,6 +228,8 @@ export const zDslAnnotation = z.object({
       fontSize: z.number().optional(),
       titleFontSize: z.number().optional(),
       maxWidth: z.number().optional(),
+      padding: z.union([z.number(), z.string()]).optional(),
+      transformOrigin: z.string().optional(),
     })
     .optional(),
 });

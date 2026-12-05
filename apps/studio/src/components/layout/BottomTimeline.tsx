@@ -85,6 +85,7 @@ function BottomTimelineComponent({
   const [isWaveformExpanded, setIsWaveformExpanded] = useState(Boolean(dsl.audio?.tracks?.length));
   const [isSynthesizingTTS, setIsSynthesizingTTS] = useState(false);
   const [isAIVoiceoverSettingsOpen, setIsAIVoiceoverSettingsOpen] = useState(false);
+  const [isVoiceoverSettingsTopup, setIsVoiceoverSettingsTopup] = useState(false);
   const [isConflictModalOpen, setIsConflictModalOpen] = useState(false);
   const [pendingImportTrack, setPendingImportTrack] = useState<AudioTrackConfig | null>(null);
   const [pendingFileName, setPendingFileName] = useState('');
@@ -209,7 +210,8 @@ function BottomTimelineComponent({
 
   const handleBatchAIVoiceover = async () => {
     const cfg = getStoredTTSConfig();
-    if (cfg.mode === 'cloud' && !cfg.apiKey.trim()) {
+    if ((cfg.mode === 'byok' || cfg.mode === 'cloud') && !cfg.apiKey.trim()) {
+      setIsVoiceoverSettingsTopup(false);
       setIsAIVoiceoverSettingsOpen(true);
       return;
     }
@@ -266,14 +268,29 @@ function BottomTimelineComponent({
       }
     } catch (err: any) {
       console.error('Failed to synthesize batch voiceover:', err);
+      const isQuotaExhausted =
+        err?.code === 'TTS_QUOTA_EXHAUSTED' ||
+        err?.statusCode === 402 ||
+        err?.response?.status === 402 ||
+        err?.message?.includes('配额已耗尽');
+
+      if (isQuotaExhausted) {
+        setIsVoiceoverSettingsTopup(true);
+        setIsAIVoiceoverSettingsOpen(true);
+        return;
+      }
+
       const cfg = getStoredTTSConfig();
       showAudioErrorToast({
         title: t('audio:errorModalTitle', '批量配音合成失败'),
         message: err?.message || String(err),
         details: err?.stack || String(err),
-        provider: cfg.preset,
-        model: cfg.model,
-        onOpenSettings: () => setIsAIVoiceoverSettingsOpen(true),
+        provider: cfg.mode === 'managed' ? 'FocusFlow Managed' : cfg.preset,
+        model: cfg.mode === 'managed' ? (cfg.managedVoice || 'Puck') : cfg.model,
+        onOpenSettings: () => {
+          setIsVoiceoverSettingsTopup(false);
+          setIsAIVoiceoverSettingsOpen(true);
+        },
         onRetry: () => handleBatchAIVoiceover(),
       });
     } finally {
@@ -595,7 +612,10 @@ function BottomTimelineComponent({
                 size="icon"
                 variant="ai"
                 data-testid="ai-tts-settings-btn"
-                onClick={() => setIsAIVoiceoverSettingsOpen(true)}
+                onClick={() => {
+                  setIsVoiceoverSettingsTopup(false);
+                  setIsAIVoiceoverSettingsOpen(true);
+                }}
                 className="h-7 w-6 px-0 rounded-l-none"
               >
                 <Settings className="w-3 h-3" />
@@ -640,7 +660,11 @@ function BottomTimelineComponent({
       {/* AI 语音合成与提词配置弹层 */}
       <AIVoiceoverSettingsModal
         isOpen={isAIVoiceoverSettingsOpen}
-        onClose={() => setIsAIVoiceoverSettingsOpen(false)}
+        initialShowTopup={isVoiceoverSettingsTopup}
+        onClose={() => {
+          setIsAIVoiceoverSettingsOpen(false);
+          setIsVoiceoverSettingsTopup(false);
+        }}
         onSynthesizeBatch={handleBatchAIVoiceover}
       />
 

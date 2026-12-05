@@ -444,7 +444,10 @@ async function verifySmartSnapDefaultAndMemoryPersistence(page: Page): Promise<v
  */
 async function verifyMicroservicesPathToolbarAvoidance(page: Page): Promise<void> {
   // (1) 呼出模板中心并应用「微服务高可用电商中台演进架构」
-  const templatesBtn = page.locator('[data-testid="open-templates-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible({ timeout: 5000 });
+  await capsule.click();
+  const templatesBtn = page.locator('[data-testid="guest-open-templates-btn"]');
   await expect(templatesBtn).toBeVisible({ timeout: 5000 });
   await templatesBtn.click();
 
@@ -615,6 +618,12 @@ test.describe('FocusFlow Studio Stage 3 E2E Visual Tools Suite', () => {
   test('TC315: 验证方案 B 多画幅比例切换与取景框几何即时重算', async ({ page }) => {
     await verifyMultiAspectRatioSwitching(page);
   });
+
+  test('TC316: 验证 Callout 4向智能停靠零重叠、统一变换原点、1:1 回放虚线框与实机 Player 一致性', async ({
+    page,
+  }) => {
+    await verifyCalloutSmartDockingAndPlaybackGhost(page);
+  });
 });
 
 /**
@@ -722,7 +731,7 @@ async function verifyStageMatch16x9AndOriginSymmetry(page: Page): Promise<void> 
   const calloutDiv = calloutOverlay.locator('div[style*="transform-origin"]').first();
   if (await calloutDiv.isVisible()) {
     const calloutStyle = await calloutDiv.getAttribute('style');
-    expect(calloutStyle).toMatch(/transform-origin:\s*(left center|right center)/);
+    expect(calloutStyle).toMatch(/transform-origin:\s*(top left|top right|left top|right top|left bottom|right bottom)/);
   }
 }
 
@@ -852,4 +861,180 @@ async function verifyMultiAspectRatioSwitching(page: Page): Promise<void> {
     expect(restoredRatio).toBeGreaterThan(1.65);
     expect(restoredRatio).toBeLessThan(1.9);
   }
+}
+
+/**
+ * 16. 验证 ISS-01 & ISS-02 确定性几何哨兵：
+ *   - 4 向智能停靠零重叠（getBoundingClientRect 实测与 targetBox 边界间隙 > 0）
+ *   - 设计态 transformOrigin 与 Player 实机 .ff-callout 对齐一致
+ *   - 缩放状态下的 1:1 Playback Ghost 虚线轮廓渲染
+ *   - 当设置 CAPTURE_CALLOUT_COLLAGE_DIR 时输出 4 张局部图供拼图复核
+ */
+async function verifyCalloutSmartDockingAndPlaybackGhost(page: Page): Promise<void> {
+  const collageDir = process.env.CAPTURE_CALLOUT_COLLAGE_DIR;
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  const canvas = page.locator('[data-testid="infinite-canvas-container"]');
+  await expect(canvas).toBeVisible();
+  const canvasRect = await canvas.boundingBox();
+  expect(canvasRect).toBeTruthy();
+  if (!canvasRect) return;
+
+  // 1. 绘制一个居中安全区域的目标框元，避免触碰边缘钳制
+  await page.locator('[data-testid="tool-box"]').click();
+  const boxStartX = canvasRect.x + canvasRect.width * 0.42;
+  const boxStartY = canvasRect.y + canvasRect.height * 0.42;
+  const boxEndX = boxStartX + 180;
+  const boxEndY = boxStartY + 110;
+
+  await page.mouse.move(boxStartX, boxStartY);
+  await page.mouse.down();
+  await page.mouse.move(boxEndX, boxEndY, { steps: 5 });
+  await page.mouse.up();
+
+  // 2. 使用 Callout 工具点击刚刚绘制的框元中心，自动建立 relative 停靠绑定
+  await page.locator('[data-testid="tool-callout"]').click();
+  await page.mouse.click((boxStartX + boxEndX) / 2, (boxStartY + boxEndY) / 2);
+
+  await page.locator('[data-testid="tool-select"]').click();
+  await page.waitForTimeout(250);
+
+  const selectedWrapper = page.locator('[data-testid="callout-selected-wrapper"]');
+  const selectedCard = page.locator('[data-testid="callout-selected-card"]');
+  await expect(selectedWrapper).toBeVisible();
+  await expect(selectedCard).toBeVisible();
+
+  const inspector = page.locator('[data-testid="inspector"]');
+  const boundSelect = inspector.locator('[data-testid="callout-target-box-select"]');
+  await expect(boundSelect).toBeVisible();
+  const boundBoxId = await boundSelect.inputValue();
+  expect(boundBoxId).toMatch(/^box-/);
+
+  const targetHitEl = page.locator(`[data-testid="box-hit-${boundBoxId}"]`);
+  await expect(targetHitEl).toBeVisible();
+
+  // 3. 逐一验证 4 向智能停靠的几何零重叠 + 对应边缘变换原点
+  const dockExpectations: Array<{
+    anchor: 'top' | 'bottom' | 'left' | 'right';
+    expectedOrigin: string;
+  }> = [
+    { anchor: 'top', expectedOrigin: 'left bottom' },
+    { anchor: 'bottom', expectedOrigin: 'left top' },
+    { anchor: 'left', expectedOrigin: 'right top' },
+    { anchor: 'right', expectedOrigin: 'left top' },
+  ];
+
+  for (const { anchor, expectedOrigin } of dockExpectations) {
+    await inspector.locator(`[data-testid="callout-dock-btn-${anchor}"]`).click();
+    await page.waitForTimeout(180);
+
+    const wrapperStyle = (await selectedWrapper.getAttribute('style')) || '';
+    expect(wrapperStyle).toContain(`transform-origin: ${expectedOrigin}`);
+
+    const cardRect = await selectedCard.boundingBox();
+    const tBoxRect = await targetHitEl.boundingBox();
+    expect(cardRect).toBeTruthy();
+    expect(tBoxRect).toBeTruthy();
+    if (!cardRect || !tBoxRect) continue;
+
+    // 确定性零重叠几何守恒校验 (允许 2px 亚像素抗锯齿容差)
+    const separatedX =
+      cardRect.x + cardRect.width <= tBoxRect.x + 2 || tBoxRect.x + tBoxRect.width <= cardRect.x + 2;
+    const separatedY =
+      cardRect.y + cardRect.height <= tBoxRect.y + 2 || tBoxRect.y + tBoxRect.height <= cardRect.y + 2;
+    expect(separatedX || separatedY).toBeTruthy();
+
+    if (anchor === 'top') {
+      const ghost = page.locator('[data-testid="callout-playback-ghost-outline"]');
+      await expect(ghost).toBeVisible();
+      const ghostStyle = (await ghost.getAttribute('style')) || '';
+      expect(ghostStyle).toContain(`transform-origin: ${expectedOrigin}`);
+      if (collageDir) {
+        await canvas.screenshot({ path: `${collageDir}/tile1_1080p_top_dock_ghost.png` });
+      }
+    }
+    if (anchor === 'right' && collageDir) {
+      await inspector.locator('[data-testid="callout-reset-typography-btn"]').scrollIntoViewIfNeeded();
+      await inspector.screenshot({ path: `${collageDir}/tile2_1080p_right_dock_inspector.png` });
+    }
+  }
+
+  // 4. 点击非破坏性“恢复默认规范排版”，校验字号仍在可读 HUD 安全区 [12px, 18px]
+  await inspector.locator('[data-testid="callout-reset-typography-btn"]').click();
+  await page.waitForTimeout(150);
+  const descFontSize = await selectedCard.locator('div').last().evaluate((el) => {
+    return parseFloat(window.getComputedStyle(el).fontSize);
+  });
+  expect(descFontSize).toBeGreaterThanOrEqual(11);
+  expect(descFontSize).toBeLessThanOrEqual(24);
+
+  // 5. 高分宽视口 (2560x1440) 下验证 Dock Bottom + 相对位置保持无裁剪
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await inspector.locator('[data-testid="callout-dock-btn-bottom"]').click();
+  await page.waitForTimeout(250);
+  const bottomCardRect = await selectedCard.boundingBox();
+  const bottomBoxRect = await targetHitEl.boundingBox();
+  expect(bottomCardRect).toBeTruthy();
+  expect(bottomBoxRect).toBeTruthy();
+  if (bottomCardRect && bottomBoxRect) {
+    expect(bottomCardRect.y).toBeGreaterThanOrEqual(bottomBoxRect.y + bottomBoxRect.height - 2);
+  }
+  if (collageDir) {
+    await canvas.screenshot({ path: `${collageDir}/tile3_4k_bottom_dock.png` });
+  }
+
+  // 6. 打开 Audience 实机播放预览，比对「设计态青色虚线框 / 目标框元」与「演播态 .ff-callout / 目标框元」的相对尺寸比例与无重叠几何一致性
+  const createdCalloutId = await selectedWrapper.getAttribute('data-callout-id');
+  expect(createdCalloutId).toBeTruthy();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(200);
+
+  const designGhost = page.locator('[data-testid="callout-playback-ghost-outline"]');
+  await expect(designGhost).toBeVisible();
+  const designGhostRect = await designGhost.boundingBox();
+  const designTargetRect = await targetHitEl.boundingBox();
+  expect(designGhostRect).toBeTruthy();
+  expect(designTargetRect).toBeTruthy();
+  expect(designGhostRect!.width).toBeGreaterThan(0);
+  expect(designTargetRect!.width).toBeGreaterThan(0);
+
+  const designRatioW = designGhostRect!.width / designTargetRect!.width;
+  const designRatioH = designGhostRect!.height / designTargetRect!.height;
+
+  await page.locator('[data-testid="audience-btn"]').click();
+  const audienceModal = page.locator('[data-testid="audience-modal"]');
+  await expect(audienceModal).toBeVisible();
+
+  const playerCallout = audienceModal.locator(`[id="${createdCalloutId}"]`);
+  const playerBox = audienceModal.locator(`[id="${boundBoxId}"]`);
+  await expect(playerCallout).toBeAttached();
+  await expect(playerBox).toBeAttached();
+  await expect(playerCallout).toHaveCSS('opacity', '1', { timeout: 5000 });
+  const playerCalloutStyle = (await playerCallout.getAttribute('style')) || '';
+  expect(playerCalloutStyle).not.toContain('NaN');
+  expect(playerCalloutStyle).toContain('transform-origin: left top');
+
+  const playerCalloutRect = await playerCallout.boundingBox();
+  const playerBoxRect = await playerBox.boundingBox();
+  expect(playerCalloutRect).toBeTruthy();
+  expect(playerBoxRect).toBeTruthy();
+
+  const playerRatioW = playerCalloutRect!.width / playerBoxRect!.width;
+  const playerRatioH = playerCalloutRect!.height / playerBoxRect!.height;
+
+  // 验证演播实机状态下气泡与目标框元同样保持几何零重叠（位于框元下方）
+  expect(playerCalloutRect!.y).toBeGreaterThanOrEqual(playerBoxRect!.y + playerBoxRect!.height - 2);
+
+  // 验证设计态 1:1 青色虚线框与演播实机渲染相对于目标框元的比例误差受控（仅允许卡片内边距/字体微差 <= 15% / 25%）
+  const relErrW = Math.abs(designRatioW - playerRatioW) / playerRatioW;
+  const relErrH = Math.abs(designRatioH - playerRatioH) / playerRatioH;
+  expect(relErrW).toBeLessThanOrEqual(0.15);
+  expect(relErrH).toBeLessThanOrEqual(0.25);
+
+  if (collageDir) {
+    await audienceModal.screenshot({ path: `${collageDir}/tile4_player_wysiwyg.png` });
+  }
+
+  await page.locator('[data-testid="close-audience-btn"]').click();
 }

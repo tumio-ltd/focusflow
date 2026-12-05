@@ -37,12 +37,14 @@ import type {
   PlatformEntitlementsControllerGetWorkspaceEntitlements1Params,
   PlatformEntitlementsControllerVerifyLedgerConservation0Params,
   PlatformEntitlementsControllerVerifyLedgerConservation1Params,
+  QuotaResetResponseDto,
   ReleaseHoldDto,
   ReleaseHoldResponseDto,
   ReserveQuotaDto,
   ReserveQuotaResponseDto,
   SettleQuotaDto,
-  SettleQuotaResponseDto
+  SettleQuotaResponseDto,
+  TriggerQuotaResetDto
 } from '../../model';
 
 import { customInstance } from '../../custom-instance';
@@ -1356,6 +1358,196 @@ export function usePlatformEntitlementsControllerAdjustBalance1<TData = Awaited<
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getPlatformEntitlementsControllerAdjustBalance1QueryOptions(adjustEntitlementBalanceDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Resets cycleBalance back to standard plan allowances while preserving 100% of perpetual balance with physical isolation assertion.
+ * @summary Manually trigger monthly cycle quota reset for a specific workspace or batch
+ */
+export const platformEntitlementsControllerTriggerCycleReset0 = (
+    triggerQuotaResetDto: TriggerQuotaResetDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<QuotaResetResponseDto>(
+      {url: `/entitlements/ops/trigger-reset`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: triggerQuotaResetDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformEntitlementsControllerTriggerCycleReset0QueryKey = (triggerQuotaResetDto?: TriggerQuotaResetDto,) => {
+    return [
+    'POST', `/entitlements/ops/trigger-reset`, triggerQuotaResetDto
+    ] as const;
+    }
+
+
+export const getPlatformEntitlementsControllerTriggerCycleReset0QueryOptions = <TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError = void>(triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformEntitlementsControllerTriggerCycleReset0QueryKey(triggerQuotaResetDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>> = ({ signal }) => platformEntitlementsControllerTriggerCycleReset0(triggerQuotaResetDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformEntitlementsControllerTriggerCycleReset0QueryResult = NonNullable<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>>
+export type PlatformEntitlementsControllerTriggerCycleReset0QueryError = void
+
+
+export function usePlatformEntitlementsControllerTriggerCycleReset0<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>,
+          TError,
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformEntitlementsControllerTriggerCycleReset0<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>,
+          TError,
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformEntitlementsControllerTriggerCycleReset0<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Manually trigger monthly cycle quota reset for a specific workspace or batch
+ */
+
+export function usePlatformEntitlementsControllerTriggerCycleReset0<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset0>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformEntitlementsControllerTriggerCycleReset0QueryOptions(triggerQuotaResetDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Resets cycleBalance back to standard plan allowances while preserving 100% of perpetual balance with physical isolation assertion.
+ * @summary Manually trigger monthly cycle quota reset for a specific workspace or batch
+ */
+export const platformEntitlementsControllerTriggerCycleReset1 = (
+    triggerQuotaResetDto: TriggerQuotaResetDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<QuotaResetResponseDto>(
+      {url: `/platform/entitlements/ops/trigger-reset`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: triggerQuotaResetDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformEntitlementsControllerTriggerCycleReset1QueryKey = (triggerQuotaResetDto?: TriggerQuotaResetDto,) => {
+    return [
+    'POST', `/platform/entitlements/ops/trigger-reset`, triggerQuotaResetDto
+    ] as const;
+    }
+
+
+export const getPlatformEntitlementsControllerTriggerCycleReset1QueryOptions = <TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError = void>(triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPlatformEntitlementsControllerTriggerCycleReset1QueryKey(triggerQuotaResetDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>> = ({ signal }) => platformEntitlementsControllerTriggerCycleReset1(triggerQuotaResetDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PlatformEntitlementsControllerTriggerCycleReset1QueryResult = NonNullable<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>>
+export type PlatformEntitlementsControllerTriggerCycleReset1QueryError = void
+
+
+export function usePlatformEntitlementsControllerTriggerCycleReset1<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>,
+          TError,
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformEntitlementsControllerTriggerCycleReset1<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>,
+          TError,
+          Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function usePlatformEntitlementsControllerTriggerCycleReset1<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Manually trigger monthly cycle quota reset for a specific workspace or batch
+ */
+
+export function usePlatformEntitlementsControllerTriggerCycleReset1<TData = Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError = void>(
+ triggerQuotaResetDto: TriggerQuotaResetDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformEntitlementsControllerTriggerCycleReset1>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getPlatformEntitlementsControllerTriggerCycleReset1QueryOptions(triggerQuotaResetDto,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

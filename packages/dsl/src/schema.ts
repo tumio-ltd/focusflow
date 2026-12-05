@@ -46,6 +46,30 @@ export interface DslControls {
 export type DSLControls = DslControls;
 
 /**
+ * 水印与品牌微标显示模式
+ * - OFFICIAL: 渲染 FocusFlow 官方微型徽章
+ * - NONE: 100% 纯净无水印 (Pro / Enterprise / Pass 特权)
+ * - CUSTOM: 团队/企业自定义微标 (Phase 3 扩展)
+ */
+export type WatermarkMode = 'OFFICIAL' | 'NONE' | 'CUSTOM';
+
+export interface CustomBrandingBadge {
+  /** 自定义品牌/企业 Logo 图片完整公网 URL */
+  logoUrl?: string;
+  /** 自定义品牌/团队显示名称 */
+  brandName?: string;
+  /** 点击品牌角标时的跳转外链 */
+  websiteUrl?: string;
+}
+
+export interface ProjectBrandingMeta {
+  /** 当前项目生效的水印与品牌微标模式 */
+  mode: WatermarkMode;
+  /** 自定义角标详细数据 (仅在 mode === 'CUSTOM' 时生效) */
+  custom?: CustomBrandingBadge;
+}
+
+/**
  * 项目与视口全局元数据配置
  */
 export interface DslMeta {
@@ -53,6 +77,7 @@ export interface DslMeta {
   viewport: DslViewport;
   theme?: DslTheme;
   controls?: DslControls;
+  branding?: ProjectBrandingMeta;
 }
 export type DSLMeta = DslMeta;
 
@@ -84,6 +109,7 @@ export interface DslNodeStyle {
   glow?: boolean; // 是否启用外发光霓虹特效
   fill?: string; // 内部遮罩或半透明填充色
   dashLength?: number; // 虚线描边步长 (0 或空为实线)
+  delay?: number; // 显式描边出场延迟 (秒)，缺省按数组索引交错
 }
 
 /**
@@ -128,6 +154,7 @@ export interface DslConnectorStyle {
   speed?: number; // 粒子流光动画速度
   flowSpeed?: number;
   glow?: boolean;
+  delay?: number; // 显式出场延迟 (秒)，缺省按数组索引交错
 }
 
 /**
@@ -159,6 +186,7 @@ export interface DslDot {
     fill?: string;
     glow?: boolean;
     pulse?: boolean; // 是否开启呼吸光晕动画
+    delay?: number; // 显式出场延迟 (秒)
   };
 }
 export type ElementDot = DslDot;
@@ -176,23 +204,54 @@ export interface DslImage {
   style?: {
     borderRadius?: number; // 圆角大小 (像素)
     boxShadow?: boolean | string; // 是否启用悬浮立体投影或自定义投影
-    animation?: 'fade' | 'zoom-fade' | 'slide-up'; // 出现动效
+    animation?:
+      | 'fade'
+      | 'zoom-fade'
+      | 'slide-up'
+      | 'cross-fade'
+      | 'radial-reveal' // 以 origin 为圆心的径向扩散揭示 (泛洪/扩散)
+      | 'wipe-right' // 自左向右擦除揭示 (扫描/滑窗)
+      | 'wipe-down' // 自上而下擦除揭示
+      | 'shrink-fade' // 由 1.12 倍收缩归位 (腐蚀/吸附咬合)
+      | 'grow-fade'; // 由 0.86 倍膨胀归位 (膨胀/扩张)
+    origin?: string; // radial-reveal / 缩放变换原点，如 "50% 55%"
     border?: string; // 发光边框
     opacity?: number; // 目标不透明度 (默认 1.0)
+    zIndex?: number; // 显式图层层级 (默认由数组索引推导 baseZ = 10 + index)
+    delay?: number; // 显式出场延迟 (秒)
+    duration?: number; // 显式过渡时长 (秒)
   };
 }
 export type ElementImage = DslImage;
+
+/**
+ * Callout 相对目标框元的拓扑停靠方向
+ */
+export type CalloutDockingAnchor = 'top' | 'bottom' | 'left' | 'right';
+
+/**
+ * Callout 相对目标框元拓扑锚定配置 (ISS-02-B)
+ */
+export interface CalloutDocking {
+  mode: 'absolute' | 'relative';
+  anchor?: CalloutDockingAnchor;
+  offset?: {
+    x: number;
+    y: number;
+  };
+}
 
 /**
  * 架构解说悬浮气泡卡片标注 (DslAnnotation / CalloutItem)
  */
 export interface DslAnnotation {
   id: string;
-  targetBoxId?: string; // 关联图元 ID (可选，用于计算引导线)
+  targetBoxId?: string; // 关联图元 ID (可选，用于计算引导线与拓扑锚定)
   position: {
     left: string; // CSS 百分比或 px 定位，如 "34.5%"
     top: string;
   };
+  docking?: CalloutDocking; // 可选：相对目标框元的拓扑锚定配置
   theme?: 'blue' | 'pink' | 'green' | 'amber' | string;
   title: string;
   desc: string;
@@ -202,6 +261,8 @@ export interface DslAnnotation {
     fontSize?: number; // 正文字体大小 (px，默认 12)
     titleFontSize?: number; // 标题徽章字体大小 (px，默认 11)
     maxWidth?: number; // 气泡最大宽度 (px，默认 320)
+    padding?: number | string; // 气泡内边距
+    transformOrigin?: string; // 显式缩放变换原点 (与渲染/播放态保持严格对称)
   };
 }
 export type CalloutItem = DslAnnotation;

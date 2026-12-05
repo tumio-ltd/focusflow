@@ -25,13 +25,20 @@ async function verifyWorkbenchLayoutMounted(page: Page): Promise<void> {
   await expect(timeline).toBeVisible();
 }
 
+async function openGuestPreferencesMenu(page: Page): Promise<void> {
+  const dropdown = page.locator('[data-testid="guest-preferences-dropdown"]');
+  if (!(await dropdown.isVisible())) {
+    const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+    await expect(capsule).toBeVisible();
+    await capsule.click();
+    await expect(dropdown).toBeVisible();
+  }
+}
+
 /**
- * 2. 验证 Dark / Light / System 三态科技主题循环切换、Semantic Tokens 变量求值与 LocalStorage 深度持久化
+ * 2. 验证 Dark / Light / System 三态科技主题切换、Semantic Tokens 变量求值与 LocalStorage 深度持久化
  */
 async function verifyThemeToggleBehavior(page: Page): Promise<void> {
-  const themeBtn = page.locator('[data-testid="theme-toggle"]');
-  await expect(themeBtn).toBeVisible();
-
   // 1. 验证默认科技暗黑模式 (Dark)
   await expect(page.locator('html')).toHaveClass(/dark/);
   
@@ -50,8 +57,13 @@ async function verifyThemeToggleBehavior(page: Page): Promise<void> {
   expect(darkTokens.border).toBe('#1e293b');
   expect(darkTokens.accent).toBe('#38bdf8');
 
+  await openGuestPreferencesMenu(page);
+  const lightBtn = page.locator('[data-testid="theme-light-btn"]');
+  const systemBtn = page.locator('[data-testid="theme-system-btn"]');
+  const darkBtn = page.locator('[data-testid="theme-dark-btn"]');
+
   // 2. 切换为极简明亮模式 (Light)
-  await themeBtn.click();
+  await lightBtn.click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 
   // 求值明亮模式下的核心 Semantic Tokens 变量与 LocalStorage 存储
@@ -72,12 +84,12 @@ async function verifyThemeToggleBehavior(page: Page): Promise<void> {
   expect(lightTokens.storageTheme).toBe('light');
 
   // 3. 切换为跟随系统模式 (System)
-  await themeBtn.click();
+  await systemBtn.click();
   const systemStorage = await page.evaluate(() => window.localStorage.getItem('theme'));
   expect(systemStorage).toBe('system');
 
-  // 4. 再次点击，循环回到科技暗黑模式 (Dark)
-  await themeBtn.click();
+  // 4. 切换回科技暗黑模式 (Dark)
+  await darkBtn.click();
   await expect(page.locator('html')).toHaveClass(/dark/);
 
   const restoredDarkTokens = await page.evaluate(() => {
@@ -97,22 +109,21 @@ async function verifyThemeToggleBehavior(page: Page): Promise<void> {
  * 3. 验证中英多语言 100% 动态切换与 Key 替换
  */
 async function verifyLanguageSwitchingBehavior(page: Page): Promise<void> {
-  const langBtn = page.locator('[data-testid="locale-picker"]');
-  await expect(langBtn).toBeVisible();
-
   // 初始为中文 (ZH)
   await expect(page.locator('header').getByText('导出独立 HTML')).toBeVisible();
   await expect(page.locator('[data-testid="audience-btn"]')).toHaveText(/演播/);
   await expect(page.locator('[data-testid="timeline"]').getByText('添加新场景')).toBeVisible();
 
+  await openGuestPreferencesMenu(page);
+
   // 切换为英文 (EN)
-  await langBtn.click();
+  await page.locator('[data-testid="locale-en-btn"]').click();
   await expect(page.locator('header').getByText('Export HTML')).toBeVisible();
   await expect(page.locator('[data-testid="audience-btn"]')).toHaveText(/Present/);
   await expect(page.locator('[data-testid="timeline"]').getByText('Add Scene')).toBeVisible();
 
-  // 切回中文
-  await langBtn.click();
+  // 切回中文 (ZH)
+  await page.locator('[data-testid="locale-zh-btn"]').click();
   await expect(page.locator('header').getByText('导出独立 HTML')).toBeVisible();
   await expect(page.locator('[data-testid="audience-btn"]')).toHaveText(/演播/);
 }
@@ -212,18 +223,20 @@ async function verifyZoomControlsAndDragging(page: Page): Promise<void> {
  * 7. 验证独立播放控制栏显隐切换 (Standalone Player Controls Toggle)
  */
 async function verifyPlayerControlsToggle(page: Page): Promise<void> {
-  const toggleBtn = page.locator('[data-testid="toggle-player-controls-btn"]');
-  await expect(toggleBtn).toBeVisible();
-
   const controls = page.locator('.focusflow-controls');
   // 默认情况下 Studio 内底层播放器控制栏隐藏
   await expect(controls).toBeHidden();
 
   // 点击开启
+  await openGuestPreferencesMenu(page);
+  const toggleBtn = page.locator('[data-testid="toggle-player-controls-btn"]');
+  await expect(toggleBtn).toBeVisible();
   await toggleBtn.click();
   await expect(controls).toBeVisible();
 
   // 再次点击关闭
+  await openGuestPreferencesMenu(page);
+  await expect(toggleBtn).toBeVisible();
   await toggleBtn.click();
   await expect(controls).toBeHidden();
 }

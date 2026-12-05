@@ -4,6 +4,10 @@ export default defineConfig({
   focusflowApi: {
     input: {
       target: '../api/openapi.json',
+      filters: {
+        mode: 'exclude',
+        tags: [/^Admin/],
+      },
     },
     output: {
       mode: 'tags-split',

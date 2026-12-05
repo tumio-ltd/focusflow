@@ -146,7 +146,7 @@ export function speakWebSpeech(
   if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
     try {
       window.speechSynthesis.cancel();
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }
@@ -155,7 +155,7 @@ export function speakWebSpeech(
   if (window.speechSynthesis.paused) {
     try {
       window.speechSynthesis.resume();
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }
@@ -287,7 +287,7 @@ export function stopWebSpeech(): void {
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
         window.speechSynthesis.cancel();
       }
-    } catch (e) {
+    } catch {
       // Ignore
     }
   }

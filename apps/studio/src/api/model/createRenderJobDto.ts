@@ -8,6 +8,7 @@
 import type { CreateRenderJobDtoFps } from './createRenderJobDtoFps';
 import type { CreateRenderJobDtoOutputFormat } from './createRenderJobDtoOutputFormat';
 import type { CreateRenderJobDtoResolution } from './createRenderJobDtoResolution';
+import type { ModalRenderOptionsDto } from './modalRenderOptionsDto';
 
 export interface CreateRenderJobDto {
   /** Video target resolution */
@@ -18,4 +19,6 @@ export interface CreateRenderJobDto {
   outputFormat?: CreateRenderJobDtoOutputFormat;
   /** Optional workspace TypeID override */
   workspaceId?: string;
+  /** Optional dynamic render options for cloud worker */
+  renderOptions?: ModalRenderOptionsDto;
 }

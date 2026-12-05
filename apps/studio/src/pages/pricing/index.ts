@@ -1,1 +1,3 @@
-export * from './PricingPage';
+export function PricingPage() {
+  return null;
+}

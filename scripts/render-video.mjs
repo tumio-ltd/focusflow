@@ -207,7 +207,7 @@ const detectedEncoder = detectEncoder(options.hwaccel);
 
 function detectEncoder(pref) {
   if (pref !== 'auto') {
-    if (pref === 'videotoolbox') return { codec: 'h264_videotoolbox', extraArgs: ['-b:v', '14M', '-pix_fmt', 'yuv420p'] };
+    if (pref === 'videotoolbox') return { codec: 'h264_videotoolbox', extraArgs: ['-b:v', '14M', '-pix_fmt', 'yuv420p', '-allow_sw', '1'] };
     if (pref === 'nvenc') return { codec: 'h264_nvenc', extraArgs: ['-preset', 'p7', '-cq', '19', '-b:v', '14M', '-pix_fmt', 'yuv420p'] };
     if (pref === 'vaapi') return { codec: 'h264_vaapi', extraArgs: ['-vaapi_device', '/dev/dri/renderD128', '-vf', 'format=nv12,hwupload'] };
     return { codec: 'libx264', extraArgs: ['-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p'] };
@@ -215,7 +215,7 @@ function detectEncoder(pref) {
 
   // Auto-detect
   if (process.platform === 'darwin') {
-    return { codec: 'h264_videotoolbox', extraArgs: ['-b:v', '14M', '-pix_fmt', 'yuv420p'] };
+    return { codec: 'h264_videotoolbox', extraArgs: ['-b:v', '14M', '-pix_fmt', 'yuv420p', '-allow_sw', '1'] };
   }
 
   try {
@@ -253,39 +253,46 @@ try {
   let stats = fs.statSync(options.input);
   if (stats.isDirectory()) {
     const configPath = path.join(options.input, 'config.json');
-    if (!fs.existsSync(configPath)) {
-      throw new Error(`config.json not found in directory: ${options.input}`);
+    const localStandalone = path.join(options.input, 'standalone.html');
+    if (!fs.existsSync(configPath) && !fs.existsSync(localStandalone)) {
+      throw new Error(`config.json or standalone.html not found in directory: ${options.input}`);
     }
-    htmlFilePath = createTempStandaloneHtml(options.input, configPath);
-    tempHtmlCreated = true;
+    // Prioritize pre-built standalone HTML if available as it contains full bundled runtime and inlined assets
+    if (fs.existsSync(localStandalone)) {
+      htmlFilePath = localStandalone;
+    } else {
+      htmlFilePath = createTempStandaloneHtml(options.input, configPath);
+      tempHtmlCreated = true;
+    }
   } else if (options.input.endsWith('.html')) {
     htmlFilePath = options.input;
-    // Auto-detect and extract embedded audio from standalone HTML for FFmpeg muxing
-    if (!options.audio) {
-      try {
-        const htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
-        const match = htmlContent.match(/data:audio\/([a-zA-Z0-9]+);base64,([A-Za-z0-9+/=]+)/);
-        if (match) {
-          const ext = match[1] || 'wav';
-          const audioBuffer = Buffer.from(match[2], 'base64');
-          const tempDir = getTempDir();
-          tempAudioPath = path.join(tempDir, `.temp-audio-${Date.now()}.${ext}`);
-          fs.writeFileSync(tempAudioPath, audioBuffer);
-          tempFilesToClean.add(tempAudioPath);
-          options.audio = tempAudioPath;
-        }
-      } catch (err) {
-        if (options.debug) {
-          console.warn('[DEBUG] Failed to extract audio from HTML:', err);
-        }
-      }
-    }
   } else if (options.input.endsWith('.json')) {
     const baseDir = path.dirname(options.input);
     htmlFilePath = createTempStandaloneHtml(baseDir, options.input);
     tempHtmlCreated = true;
   } else {
     throw new Error(`Unsupported input format: ${options.input}`);
+  }
+
+  // Auto-detect and extract embedded audio from standalone HTML for FFmpeg muxing if not explicitly supplied
+  if (!options.audio && htmlFilePath && fs.existsSync(htmlFilePath)) {
+    try {
+      const htmlContent = fs.readFileSync(htmlFilePath, 'utf-8');
+      const match = htmlContent.match(/data:audio\/([a-zA-Z0-9]+);base64,([A-Za-z0-9+/=]+)/);
+      if (match) {
+        const ext = match[1] || 'wav';
+        const audioBuffer = Buffer.from(match[2], 'base64');
+        const tempDir = getTempDir();
+        tempAudioPath = path.join(tempDir, `.temp-audio-${Date.now()}.${ext}`);
+        fs.writeFileSync(tempAudioPath, audioBuffer);
+        tempFilesToClean.add(tempAudioPath);
+        options.audio = tempAudioPath;
+      }
+    } catch (err) {
+      if (options.debug) {
+        console.warn('[DEBUG] Failed to extract audio from HTML:', err);
+      }
+    }
   }
 } catch (err) {
   emitJsonOrLog({
@@ -314,9 +321,10 @@ function createTempStandaloneHtml(baseDir, configPath) {
       });
       process.exit(ERR_ASSET_LOAD_FAILED);
     }
-    const ext = path.extname(absImgPath).slice(1) || 'png';
+    const ext = path.extname(absImgPath).slice(1).toLowerCase() || 'png';
+    const mime = ext === 'svg' ? 'image/svg+xml' : (ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
     const b64 = fs.readFileSync(absImgPath).toString('base64');
-    dslObj.asset.url = `data:image/${ext};base64,${b64}`;
+    dslObj.asset.url = `data:${mime};base64,${b64}`;
   }
 
   // Inlining overlay images
@@ -326,9 +334,10 @@ function createTempStandaloneHtml(baseDir, configPath) {
         const cleanImgPath = img.url.startsWith('./') ? img.url.slice(2) : img.url;
         const absImgPath = path.isAbsolute(cleanImgPath) ? cleanImgPath : path.resolve(baseDir, cleanImgPath);
         if (fs.existsSync(absImgPath)) {
-          const ext = path.extname(absImgPath).slice(1) || 'png';
+          const ext = path.extname(absImgPath).slice(1).toLowerCase() || 'png';
+          const mime = ext === 'svg' ? 'image/svg+xml' : (ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
           const b64 = fs.readFileSync(absImgPath).toString('base64');
-          img.url = `data:image/${ext};base64,${b64}`;
+          img.url = `data:${mime};base64,${b64}`;
         }
       }
     });
@@ -581,8 +590,11 @@ async function run() {
   const hasAudioFile = Boolean(options.audio && fs.existsSync(options.audio));
   const tempDir = getTempDir();
 
-  // Watchdog 2: Max timeout limit
-  const adaptiveTimeoutSec = Math.max(options.timeout, Math.ceil((totalDurationMs / 1000) * 3 + 30));
+  // Watchdog 2: Max timeout limit (resolution and pixel-aware adaptive scaling)
+  const pixelRatio = (resConfig.width * resConfig.height) / (1920 * 1080);
+  const durationFactor = Math.max(5, Math.ceil(5 * Math.sqrt(pixelRatio)));
+  const calculatedTimeout = Math.ceil((totalDurationMs / 1000) * durationFactor + 180);
+  const adaptiveTimeoutSec = Math.max(options.timeout, calculatedTimeout);
   const maxTimeoutMs = adaptiveTimeoutSec * 1000;
   const isAbortedRef = { aborted: false };
   const timeoutTimer = setTimeout(() => {
@@ -600,12 +612,12 @@ async function run() {
 
   // Partition slices
   let slices = [];
-  let isSingleSliceMode = false;
+  let isExplicitSliceMode = false;
   let pass1FinalVideoPath = '';
 
   if (options.startFrame !== undefined && options.endFrame !== undefined) {
     // Explicit frame slice mode (e.g. Serverless Worker invoked for a specific slice)
-    isSingleSliceMode = true;
+    isExplicitSliceMode = true;
     slices = [{
       workerId: 0,
       startFrame: Math.max(0, options.startFrame),
@@ -613,8 +625,7 @@ async function run() {
       output: options.output,
     }];
   } else if (options.workers <= 1 || grandTotalFrames <= 10) {
-    // Single worker mode
-    isSingleSliceMode = true;
+    // Single worker full-video mode (still runs Pass 2 audio muxing when hasAudioFile is true)
     pass1FinalVideoPath = hasAudioFile
       ? path.join(tempDir, `.temp-video-${Date.now()}.mp4`)
       : options.output;
@@ -736,7 +747,7 @@ async function run() {
   }
 
   // Pass 2: Fast muxing via stream copy for video, AAC for audio
-  if (hasAudioFile && !isSingleSliceMode) {
+  if (hasAudioFile && !isExplicitSliceMode) {
     emitJsonOrLog({
       type: 'progress',
       currentFrame: grandTotalFrames,
@@ -811,9 +822,18 @@ async function preparePageForRender(page, calloutScale, controlsScale) {
         transform: translateX(-50%) scale(var(--ff-island-res-scale, 1)) !important;
         bottom: calc(24px * var(--ff-island-res-scale, 1)) !important;
       }
-      /* Disable asynchronous CSS keyframes so virtual clock stepper drives deterministic pulse */
+      .ff-watermark-badge {
+        transform-origin: bottom right !important;
+        transform: scale(var(--ff-island-res-scale, 1)) !important;
+        bottom: calc(24px * var(--ff-island-res-scale, 1)) !important;
+        right: calc(24px * var(--ff-island-res-scale, 1)) !important;
+        opacity: 0.9 !important;
+      }
+      /* Disable asynchronous CSS keyframes so virtual clock stepper drives deterministic pulse & stream */
       .ff-island-dot,
-      .ff-dot.active {
+      .ff-dot.active,
+      .ff-stream,
+      .ff-path.ff-path-pulse {
         animation: none !important;
       }
     `,
@@ -873,6 +893,7 @@ async function preparePageForRender(page, calloutScale, controlsScale) {
 
     const player = window.FocusFlowInstance;
     const scenes = player?.dsl?.scenes || [];
+    const elementsMap = player?.animator?.elementsMap || player?.elementsMap || new Map();
     let accum = 0;
     const timeline = scenes.map((s, idx) => {
       const dur = typeof s.duration === 'number' && s.duration > 0 ? s.duration : 3800;
@@ -884,11 +905,128 @@ async function preparePageForRender(page, calloutScale, controlsScale) {
       const transDuration = (rawCam.duration !== undefined ? rawCam.duration : 1.2) * 1000;
       return {
         index: idx,
+        id: s.id,
         startTime,
         duration: dur,
         endTime: accum,
         targetCamera: { zoom, x: clamped.x, y: clamped.y },
         transDuration,
+        activeElements: s.activeElements || {},
+      };
+    });
+
+    // Pre-build per-scene element drawing metadata for deterministic headless playback
+    const sceneMotionData = scenes.map((s, idx) => {
+      const isOverviewRecap = idx === scenes.length - 1 || s.id === 'scene-5';
+      const prevScene = idx > 0 ? scenes[idx - 1] : null;
+      const prevPathIds = new Set(prevScene?.activeElements?.paths || []);
+      const prevBoxIds = new Set(prevScene?.activeElements?.boxes || []);
+
+      const activePathIds = s.activeElements?.paths || [];
+      const newDrawPaths = [];
+      const persistedDrawPaths = [];
+      const activeStreamPaths = [];
+
+      activePathIds.forEach((id) => {
+        let meta = elementsMap.get(id);
+        if (!meta) {
+          const dom = document.getElementById(id);
+          if (dom) {
+            const length = typeof dom.getTotalLength === 'function' ? Math.ceil(dom.getTotalLength()) + 20 : 1000;
+            meta = { id, dom, length, data: { style: { mode: 'draw' } } };
+          }
+        }
+        if (!meta || !meta.dom) return;
+        const mode = meta.data?.style?.mode || 'draw';
+
+        if (mode === 'stream') {
+          const flowSpeed = typeof meta.data?.style?.flowSpeed === 'number' && meta.data.style.flowSpeed > 0
+            ? meta.data.style.flowSpeed
+            : 1.0;
+          const delay = typeof meta.data?.style?.delay === 'number' ? meta.data.style.delay * 1000 : 0;
+          const targetOpacity = typeof meta.data?.style?.opacity === 'number' ? meta.data.style.opacity : 0.95;
+
+          let dashArray = '14, 10';
+          let period = 24;
+          if (meta.data?.style?.dashArray) {
+            const da = meta.data.style.dashArray;
+            if (Array.isArray(da) && da.length >= 2) {
+              dashArray = `${da[0]}, ${da[1]}`;
+              period = Number(da[0]) + Number(da[1]);
+            } else if (typeof da === 'string') {
+              dashArray = da;
+              const parts = da.split(/[\s,]+/).map(Number);
+              if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                period = parts[0] + parts[1];
+              }
+            }
+          }
+
+          activeStreamPaths.push({
+            id,
+            dom: meta.dom,
+            flowSpeed,
+            delayMs: delay,
+            targetOpacity,
+            dashArray,
+            period,
+          });
+          return;
+        }
+
+        if (mode !== 'draw') return;
+
+        if (isOverviewRecap || prevPathIds.has(id)) {
+          persistedDrawPaths.push(meta);
+        } else {
+          newDrawPaths.push(meta);
+        }
+      });
+
+      const activeBoxIds = s.activeElements?.boxes || [];
+      const newBoxes = [];
+      const persistedBoxes = [];
+
+      activeBoxIds.forEach((id) => {
+        let meta = elementsMap.get(id);
+        if (!meta) {
+          const dom = document.getElementById(id);
+          if (dom) {
+            meta = { id, dom, perimeter: 1000, data: {} };
+          }
+        }
+        if (!meta || !meta.dom) return;
+
+        if (isOverviewRecap || prevBoxIds.has(id)) {
+          persistedBoxes.push(meta);
+        } else {
+          newBoxes.push(meta);
+        }
+      });
+
+      const prevImageIds = new Set(prevScene?.activeElements?.images || []);
+      const activeImageIds = s.activeElements?.images || [];
+      const newImages = [];
+      const persistedImages = [];
+
+      activeImageIds.forEach((id) => {
+        const meta = elementsMap.get(id);
+        if (!meta || !meta.dom) return;
+        if (isOverviewRecap || prevImageIds.has(id)) {
+          persistedImages.push(meta);
+        } else {
+          newImages.push(meta);
+        }
+      });
+
+      return {
+        newDrawPaths,
+        persistedDrawPaths,
+        activeStreamPaths,
+        newBoxes,
+        persistedBoxes,
+        newImages,
+        persistedImages,
       };
     });
 
@@ -896,6 +1034,7 @@ async function preparePageForRender(page, calloutScale, controlsScale) {
 
     window.__ffRenderStepper = {
       timeline,
+      sceneMotionData,
       totalDuration: accum,
       lastSceneIdx: -1,
       wrapEl,
@@ -978,7 +1117,187 @@ async function preparePageForRender(page, calloutScale, controlsScale) {
         st.pulseDots[i].style.opacity = dotOpacity.toFixed(3);
       }
 
-      // 7. Step virtual clock for SVG stream paths and CSS animations
+      // 6.1 Deterministic Pulse Paths (.ff-path.ff-path-pulse)
+      if (!st.pulsePaths || curSceneIdx !== st.lastPulsePathSceneIdx) {
+        st.pulsePaths = Array.from(document.querySelectorAll('.ff-path.ff-path-pulse.active'));
+        st.lastPulsePathSceneIdx = curSceneIdx;
+      }
+      const pathPulseOpacity = 0.40 + pulseU * (1.0 - 0.40);
+      for (let i = 0; i < st.pulsePaths.length; i++) {
+        st.pulsePaths[i].style.transition = 'none';
+        st.pulsePaths[i].style.strokeDasharray = 'none';
+        st.pulsePaths[i].style.strokeDashoffset = '0';
+        st.pulsePaths[i].style.opacity = pathPulseOpacity.toFixed(3);
+      }
+
+      // 7. Deterministic SVG Path & Box Draw-in Stepper
+      const smd = st.sceneMotionData && st.sceneMotionData[curSceneIdx];
+      if (smd) {
+        // Persisted elements (already drawn or recap)
+        for (let i = 0; i < smd.persistedDrawPaths.length; i++) {
+          const p = smd.persistedDrawPaths[i];
+          const len = p.length || 1000;
+          p.dom.style.transition = 'none';
+          p.dom.style.strokeDasharray = `${len}`;
+          p.dom.style.strokeDashoffset = '0';
+          p.dom.style.opacity = '0.95';
+        }
+        for (let i = 0; i < smd.persistedBoxes.length; i++) {
+          const b = smd.persistedBoxes[i];
+          b.dom.style.transition = 'none';
+          b.dom.style.strokeDasharray = 'none';
+          b.dom.style.strokeDashoffset = '0';
+          b.dom.style.opacity = '0.95';
+        }
+
+        // Newly introduced draw-in paths
+        const pathStartDelay = 350;
+        const pathStagger = 150;
+        const pathDuration = 1200;
+
+        for (let i = 0; i < smd.newDrawPaths.length; i++) {
+          const p = smd.newDrawPaths[i];
+          const len = p.length || 1000;
+          const explicitDelayMs = typeof p.data?.style?.delay === 'number' ? p.data.style.delay * 1000 : null;
+          const delay = explicitDelayMs !== null ? explicitDelayMs : (pathStartDelay + i * pathStagger);
+          const u = Math.max(0, Math.min(1, (localElapsed - delay) / pathDuration));
+          const eased = st.ease(u);
+          p.dom.style.transition = 'none';
+          p.dom.style.strokeDasharray = `${len}`;
+          if (localElapsed < delay) {
+            p.dom.style.strokeDashoffset = `${len}`;
+            p.dom.style.opacity = '0';
+          } else {
+            p.dom.style.strokeDashoffset = `${(len * (1 - eased)).toFixed(2)}`;
+            p.dom.style.opacity = '0.95';
+          }
+        }
+
+        // 7.1 Deterministic SVG Stream Path Stepper (Scheme A)
+        if (smd.activeStreamPaths && smd.activeStreamPaths.length > 0) {
+          for (let i = 0; i < smd.activeStreamPaths.length; i++) {
+            const sp = smd.activeStreamPaths[i];
+            const v = (sp.period / 750) * sp.flowSpeed; // drift velocity: period px per 750ms
+            const offset = -((targetTimeMs * v) % sp.period);
+
+            sp.dom.style.transition = 'none';
+            sp.dom.style.strokeDasharray = sp.dashArray;
+            sp.dom.style.strokeDashoffset = `${offset.toFixed(2)}`;
+
+            if (localElapsed < sp.delayMs) {
+              sp.dom.style.opacity = '0';
+            } else {
+              sp.dom.style.opacity = `${sp.targetOpacity}`;
+            }
+          }
+        }
+
+        // Newly introduced draw-in boxes (Scheme A + Scheme B combination)
+        const boxStartDelay = 200;
+        const boxStagger = 120;
+        const boxDuration = 1100;
+        const nominalWidth = player?.dsl?.meta?.viewport?.width || 1920;
+        const resScale = (window.innerWidth || 1920) / nominalWidth;
+
+        for (let i = 0; i < smd.newBoxes.length; i++) {
+          const b = smd.newBoxes[i];
+          const perim = b.perimeter || 1000;
+          const explicitDelayMs = typeof b.data?.style?.delay === 'number' ? b.data.style.delay * 1000 : null;
+          const delay = explicitDelayMs !== null ? explicitDelayMs : (boxStartDelay + i * boxStagger);
+          const effectivePerim = Math.ceil(perim * resScale * curZoom);
+
+          b.dom.style.transition = 'none';
+
+          if (localElapsed < delay) {
+            b.dom.style.strokeDasharray = `${effectivePerim}`;
+            b.dom.style.strokeDashoffset = `${effectivePerim}`;
+            b.dom.style.opacity = '0';
+          } else if (localElapsed >= delay + boxDuration) {
+            // Scheme A: Clean up dasharray to guarantee 100% solid closed border
+            b.dom.style.strokeDasharray = 'none';
+            b.dom.style.strokeDashoffset = '0';
+            b.dom.style.opacity = '0.95';
+          } else {
+            // Scheme B: In-flight adaptive physical perimeter scaling
+            const u = Math.max(0, Math.min(1, (localElapsed - delay) / boxDuration));
+            const eased = st.ease(u);
+            b.dom.style.strokeDasharray = `${effectivePerim}`;
+            b.dom.style.strokeDashoffset = `${(effectivePerim * (1 - eased)).toFixed(2)}`;
+            b.dom.style.opacity = '0.95';
+          }
+        }
+
+        // Persisted images (immediately visible at resolved state)
+        for (let i = 0; i < (smd.persistedImages || []).length; i++) {
+          const m = smd.persistedImages[i];
+          const el = m.dom;
+          el.style.transition = 'none';
+          el.style.opacity = `${m.data?.style?.opacity ?? 1}`;
+          el.style.transform = 'none';
+          el.style.clipPath = 'none';
+          el.classList.add('active');
+        }
+
+        // Newly introduced Layer 0.5 kinetic images
+        for (let i = 0; i < (smd.newImages || []).length; i++) {
+          const m = smd.newImages[i];
+          const el = m.dom;
+          const anim = m.data?.style?.animation || 'zoom-fade';
+          const origin = m.data?.style?.origin || '50% 50%';
+          const targetOpacity = m.data?.style?.opacity ?? 1;
+          const isCrossFade =
+            anim === 'cross-fade' ||
+            Boolean(player?.animator?._isCrossFadeMode?.(m, nominalWidth, player?.viewportHeight || 1080));
+          const defaultDelay = isCrossFade ? 0 : (250 + i * 150);
+          const defaultDuration = isCrossFade ? 320 : 500;
+          const delay = typeof m.data?.style?.delay === 'number' ? m.data.style.delay * 1000 : defaultDelay;
+          const duration = typeof m.data?.style?.duration === 'number' ? m.data.style.duration * 1000 : defaultDuration;
+          const isClipReveal = anim === 'radial-reveal' || anim === 'wipe-right' || anim === 'wipe-down';
+
+          el.style.transition = 'none';
+          if (localElapsed < delay) {
+            el.style.opacity = '0';
+            el.classList.remove('active');
+            el.style.clipPath = '';
+            el.style.transform = '';
+          } else {
+            const u = Math.max(0, Math.min(1, duration > 0 ? (localElapsed - delay) / duration : 1));
+            const eased = st.ease(u);
+            const opDur = isClipReveal ? Math.min(duration, 450) : duration;
+            const opU = opDur > 0 ? Math.min(1, (localElapsed - delay) / opDur) : 1;
+            el.classList.add('active');
+            el.style.opacity = `${(targetOpacity * st.ease(opU)).toFixed(3)}`;
+
+            if (anim === 'radial-reveal') {
+              el.style.transform = 'none';
+              el.style.clipPath = u >= 1 ? 'none' : `circle(${(eased * 150).toFixed(2)}% at ${origin})`;
+            } else if (anim === 'wipe-right') {
+              el.style.transform = 'none';
+              el.style.clipPath = u >= 1 ? 'none' : `inset(0 ${((1 - eased) * 100).toFixed(2)}% 0 0)`;
+            } else if (anim === 'wipe-down') {
+              el.style.transform = 'none';
+              el.style.clipPath = u >= 1 ? 'none' : `inset(0 0 ${((1 - eased) * 100).toFixed(2)}% 0)`;
+            } else if (anim === 'shrink-fade') {
+              el.style.clipPath = 'none';
+              el.style.transform = u >= 1 ? 'none' : `scale(${(1.12 - 0.12 * eased).toFixed(4)})`;
+            } else if (anim === 'grow-fade') {
+              el.style.clipPath = 'none';
+              el.style.transform = u >= 1 ? 'none' : `scale(${(0.86 + 0.14 * eased).toFixed(4)})`;
+            } else if (anim === 'zoom-fade') {
+              el.style.clipPath = 'none';
+              el.style.transform = u >= 1 ? 'none' : `scale(${(0.94 + 0.06 * eased).toFixed(4)})`;
+            } else if (anim === 'slide-up') {
+              el.style.clipPath = 'none';
+              el.style.transform = u >= 1 ? 'none' : `translateY(${((1 - eased) * 30).toFixed(2)}px) scale(${(0.96 + 0.04 * eased).toFixed(4)})`;
+            } else {
+              el.style.clipPath = 'none';
+              el.style.transform = 'none';
+            }
+          }
+        }
+      }
+
+      // 8. Step virtual clock for SVG stream paths and CSS animations
       if (typeof window.__stepVirtualTime === 'function') {
         window.__stepVirtualTime(deltaMs);
       }
@@ -1089,7 +1408,19 @@ async function renderSlice({
     if (!ffmpegProcess.stdin.destroyed && ffmpegProcess.stdin.writable) {
       const ok = ffmpegProcess.stdin.write(buffer);
       if (!ok) {
-        await new Promise((resolve) => ffmpegProcess.stdin.once('drain', resolve));
+        await new Promise((resolve) => {
+          const onDrain = () => { cleanup(); resolve(); };
+          const onClose = () => { cleanup(); resolve(); };
+          const onError = () => { cleanup(); resolve(); };
+          function cleanup() {
+            ffmpegProcess.stdin.removeListener('drain', onDrain);
+            ffmpegProcess.removeListener('close', onClose);
+            ffmpegProcess.removeListener('error', onError);
+          }
+          ffmpegProcess.stdin.once('drain', onDrain);
+          ffmpegProcess.once('close', onClose);
+          ffmpegProcess.once('error', onError);
+        });
       }
     } else {
       break;

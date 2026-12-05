@@ -34,8 +34,18 @@ import {
   X,
   Mic,
   Settings2,
+  Loader2,
 } from 'lucide-react';
+import { uploadBlobToCloud, isUserAuthenticated } from '@/services/storage';
+import { getActiveWorkspaceId } from '@/api/custom-instance';
+import { RequestPresignedUploadDtoType } from '@/api/model/requestPresignedUploadDtoType';
 import { Input, Slider, Button, CopyableIdBadge } from '@/components/ui';
+import {
+  computeSmartDockingUpdate,
+  pickBestDockingAnchor,
+  resolveCalloutPosition,
+} from '@focusflow/player';
+import type { CalloutDockingAnchor } from '@focusflow/dsl';
 import { coordinateBus } from '@/utils/coordinateBus';
 import { calculateAdaptiveCalloutStyle } from '@/utils/calloutTypography';
 import { PATH_FLOW_MODES } from '@/utils/pathModes';
@@ -165,8 +175,8 @@ function RightInspectorComponent({
   cameraY = 0,
   onCameraYChange,
   onCameraReset,
-  cameraDuration = 1.2,
-  onCameraDurationChange,
+  cameraDuration: _cameraDuration = 1.2,
+  onCameraDurationChange: _onCameraDurationChange,
   onCaptureCurrentCamera,
   canInherit = false,
   onInheritPreviousScene,
@@ -201,6 +211,7 @@ function RightInspectorComponent({
 
   const [isAspectLocked, setIsAspectLocked] = useState(true);
   const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // 当在画布或列表中选中任何图元时，自动平滑切入【图元属性】Tab
   useEffect(() => {
@@ -272,7 +283,7 @@ function RightInspectorComponent({
     >
       <div
         onClick={() => setIsLayersOpen(!isLayersOpen)}
-        className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition"
+        className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition select-none"
       >
         <div className="flex items-center gap-2">
           <Layers className="w-3.5 h-3.5 text-primary" />
@@ -317,7 +328,7 @@ function RightInspectorComponent({
           )}
 
           {/* 图元项目列表 */}
-          <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+          <div className="space-y-1 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
             {filteredElements.length === 0 ? (
               <div className="text-center py-4 text-xs text-muted-foreground">
                 {t('noElements', '暂无图元')}
@@ -395,7 +406,7 @@ function RightInspectorComponent({
     <aside
       id="right-inspector"
       data-testid="inspector"
-      className="w-80 h-full border-l border-border bg-panel/90 backdrop-blur-md flex flex-col select-none z-20 shrink-0 text-foreground transition-colors duration-200"
+      className="w-80 h-full border-l border-border bg-panel/90 backdrop-blur-md flex flex-col z-20 shrink-0 text-foreground transition-colors duration-200"
     >
       {/* 1. 顶部 Header 与实时 HUD */}
       <div className="p-3 border-b border-border space-y-2 bg-muted/20">
@@ -409,7 +420,7 @@ function RightInspectorComponent({
           <span
             data-testid="inspector-viewport-res"
             title={t('baseImageResTip', '底图画布原生基准分辨率')}
-            className="text-[10px] font-mono bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded cursor-default"
+            className="text-[10px] font-mono bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded cursor-default select-none"
           >
             {viewport.width} × {viewport.height}
           </span>
@@ -424,7 +435,7 @@ function RightInspectorComponent({
         <button
           type="button"
           onClick={() => setActiveTab('scene')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer select-none ${
             activeTab === 'scene'
               ? 'bg-primary text-primary-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -437,7 +448,7 @@ function RightInspectorComponent({
         <button
           type="button"
           onClick={() => setActiveTab('elements')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer relative ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer relative select-none ${
             activeTab === 'elements'
               ? 'bg-primary text-primary-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -452,7 +463,7 @@ function RightInspectorComponent({
       </div>
 
       {/* 3. Tab 内容区 (滚动容器) */}
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-4 scrollbar-thin">
         {/* =========================================================================
             TAB 1: 🎬 场景与运镜 (Scene & Camera & Calibration)
            ========================================================================= */}
@@ -462,7 +473,7 @@ function RightInspectorComponent({
             <div className="space-y-3 bg-muted/20 border border-border rounded-xl p-3">
               <div
                 onClick={() => setIsCameraOpen(!isCameraOpen)}
-                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition"
+                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition select-none"
               >
                 <div className="flex items-center gap-2">
                   <Camera className="w-3.5 h-3.5 text-primary" />
@@ -637,7 +648,7 @@ function RightInspectorComponent({
             >
               <div
                 onClick={() => setIsVoiceoverOpen(!isVoiceoverOpen)}
-                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition"
+                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition select-none"
               >
                 <div className="flex items-center gap-2">
                   <Mic className="w-3.5 h-3.5 text-[var(--ff-ai-text)]" />
@@ -776,7 +787,7 @@ function RightInspectorComponent({
             >
               <div
                 onClick={() => setIsCalibrationOpen(!isCalibrationOpen)}
-                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition"
+                className="flex items-center justify-between font-semibold text-foreground cursor-pointer hover:text-primary transition select-none"
               >
                 <div className="flex items-center gap-2">
                   <Target className="w-3.5 h-3.5 text-primary animate-pulse" />
@@ -1402,10 +1413,40 @@ function RightInspectorComponent({
                     )}
                   </label>
                   <select
+                    data-testid="callout-target-box-select"
                     value={selectedCallout.targetBoxId || ''}
                     onChange={(e) => {
                       const boxId = e.target.value || undefined;
-                      updateCallout(selectedCallout.id, { targetBoxId: boxId });
+                      if (!boxId) {
+                        updateCallout(selectedCallout.id, {
+                          targetBoxId: undefined,
+                          docking: { mode: 'absolute' },
+                          style: { transformOrigin: undefined },
+                        });
+                        return;
+                      }
+                      const newBox = (dsl.elements?.boxes || []).find((b) => b.id === boxId);
+                      if (newBox) {
+                        const anchor =
+                          selectedCallout.docking?.anchor ||
+                          pickBestDockingAnchor(
+                            newBox,
+                            undefined,
+                            dsl.meta.viewport.width,
+                            dsl.meta.viewport.height,
+                          );
+                        const dockUpdate = computeSmartDockingUpdate(
+                          selectedCallout,
+                          newBox,
+                          anchor,
+                          undefined,
+                          dsl.meta.viewport.width,
+                          dsl.meta.viewport.height,
+                        );
+                        updateCallout(selectedCallout.id, dockUpdate);
+                      } else {
+                        updateCallout(selectedCallout.id, { targetBoxId: boxId });
+                      }
                     }}
                     className="w-full text-xs bg-background border border-border rounded-md px-2 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                   >
@@ -1417,63 +1458,133 @@ function RightInspectorComponent({
                     ))}
                   </select>
 
-                  {/* 快捷对齐按钮 */}
+                  {/* 4 向智能停靠控制与相对吸附开关 */}
                   {selectedCallout.targetBoxId &&
                     (() => {
                       const tBox = (dsl.elements?.boxes || []).find(
                         (b) => b.id === selectedCallout.targetBoxId,
                       );
                       if (!tBox) return null;
+                      const isRelative = selectedCallout.docking?.mode === 'relative';
+                      const activeAnchor = selectedCallout.docking?.anchor;
+                      const anchors: Array<{ id: CalloutDockingAnchor; label: string; arrow: string }> = [
+                        { id: 'top', label: t('calloutDockTop', '上方'), arrow: '⬆️' },
+                        { id: 'bottom', label: t('calloutDockBottom', '下方'), arrow: '⬇️' },
+                        { id: 'left', label: t('calloutDockLeft', '左侧'), arrow: '⬅️' },
+                        { id: 'right', label: t('calloutDockRight', '右侧'), arrow: '➡️' },
+                      ];
+
                       return (
                         <div className="space-y-1.5 pt-1">
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                updateCallout(selectedCallout.id, {
-                                  position: {
-                                    left: `${Math.round(tBox.x + 20)}px`,
-                                    top: `${Math.round(Math.max(20, tBox.y - 80))}px`,
-                                  },
-                                });
-                              }}
-                              className="flex-1 text-[9px] bg-secondary/80 hover:bg-secondary text-secondary-foreground py-1 px-2 rounded border border-border transition cursor-pointer"
-                            >
-                              ⬆️ {t('calloutAlignAbove', '对齐至框元上方')}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                updateCallout(selectedCallout.id, {
-                                  position: {
-                                    left: `${Math.round(tBox.x + tBox.width + 20)}px`,
-                                    top: `${Math.round(tBox.y + 10)}px`,
-                                  },
-                                });
-                              }}
-                              className="flex-1 text-[9px] bg-secondary/80 hover:bg-secondary text-secondary-foreground py-1 px-2 rounded border border-border transition cursor-pointer"
-                            >
-                              ➡️ {t('calloutAlignRight', '对齐至框元右侧')}
-                            </button>
+                          <div className="flex items-center justify-between gap-1 text-[9px] text-muted-foreground">
+                            <span>{t('calloutDockModeLabel', '位置吸附模式')}</span>
+                            <div className="flex rounded border border-border overflow-hidden">
+                              <button
+                                type="button"
+                                data-testid="callout-dock-mode-relative"
+                                onClick={() => {
+                                  const dockUpdate = computeSmartDockingUpdate(
+                                    selectedCallout,
+                                    tBox,
+                                    activeAnchor ||
+                                      pickBestDockingAnchor(
+                                        tBox,
+                                        undefined,
+                                        dsl.meta.viewport.width,
+                                        dsl.meta.viewport.height,
+                                      ),
+                                    undefined,
+                                    dsl.meta.viewport.width,
+                                    dsl.meta.viewport.height,
+                                  );
+                                  updateCallout(selectedCallout.id, dockUpdate);
+                                }}
+                                className={`px-1.5 py-0.5 cursor-pointer transition ${
+                                  isRelative
+                                    ? 'bg-primary text-primary-foreground font-semibold'
+                                    : 'bg-background hover:bg-muted text-muted-foreground'
+                                }`}
+                              >
+                                {t('calloutDockRelative', '框元相对吸附')}
+                              </button>
+                              <button
+                                type="button"
+                                data-testid="callout-dock-mode-absolute"
+                                onClick={() => {
+                                  const resolved = resolveCalloutPosition(
+                                    selectedCallout,
+                                    dsl.elements?.boxes || [],
+                                    undefined,
+                                    dsl.meta.viewport.width,
+                                    dsl.meta.viewport.height,
+                                  );
+                                  updateCallout(selectedCallout.id, {
+                                    position: { left: `${resolved.x}px`, top: `${resolved.y}px` },
+                                    docking: { mode: 'absolute' },
+                                    style: { transformOrigin: undefined },
+                                  });
+                                }}
+                                className={`px-1.5 py-0.5 cursor-pointer transition ${
+                                  !isRelative
+                                    ? 'bg-secondary text-secondary-foreground font-semibold'
+                                    : 'bg-background hover:bg-muted text-muted-foreground'
+                                }`}
+                              >
+                                {t('calloutDockAbsolute', '画布绝对坐标')}
+                              </button>
+                            </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const adaptive = calculateAdaptiveCalloutStyle({
-                                viewportWidth: dsl.meta.viewport.width,
-                                viewportHeight: dsl.meta.viewport.height,
-                                targetBox: tBox,
-                              });
-                              updateCallout(selectedCallout.id, { style: adaptive });
-                            }}
-                            className="w-full text-[9px] bg-primary/10 hover:bg-primary/20 text-primary py-1 px-2 rounded border border-primary/30 transition cursor-pointer flex items-center justify-center gap-1 font-medium"
-                          >
-                            <Sparkles className="w-2.5 h-2.5" />
-                            <span>{t('calloutAutoAdaptStyle', '一键匹配目标框元尺寸与字号')}</span>
-                          </button>
+
+                          <div className="grid grid-cols-4 gap-1">
+                            {anchors.map((a) => {
+                              const isCurrent = isRelative && activeAnchor === a.id;
+                              return (
+                                <button
+                                  key={a.id}
+                                  type="button"
+                                  data-testid={`callout-dock-btn-${a.id}`}
+                                  onClick={() => {
+                                    const dockUpdate = computeSmartDockingUpdate(
+                                      selectedCallout,
+                                      tBox,
+                                      a.id,
+                                      undefined,
+                                      dsl.meta.viewport.width,
+                                      dsl.meta.viewport.height,
+                                    );
+                                    updateCallout(selectedCallout.id, dockUpdate);
+                                  }}
+                                  className={`text-[9px] py-1 px-1 rounded border transition cursor-pointer flex items-center justify-center gap-0.5 ${
+                                    isCurrent
+                                      ? 'bg-primary/15 border-primary text-primary font-semibold'
+                                      : 'bg-secondary/80 hover:bg-secondary text-secondary-foreground border-border'
+                                  }`}
+                                >
+                                  <span>{a.arrow}</span>
+                                  <span>{a.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
                       );
                     })()}
+
+                  <button
+                    type="button"
+                    data-testid="callout-reset-typography-btn"
+                    onClick={() => {
+                      const viewportDefault = calculateAdaptiveCalloutStyle({
+                        viewportWidth: dsl.meta.viewport.width,
+                        viewportHeight: dsl.meta.viewport.height,
+                      });
+                      updateCallout(selectedCallout.id, { style: viewportDefault });
+                    }}
+                    className="w-full mt-1 text-[9px] bg-primary/10 hover:bg-primary/20 text-primary py-1 px-2 rounded border border-primary/30 transition cursor-pointer flex items-center justify-center gap-1 font-medium"
+                  >
+                    <Sparkles className="w-2.5 h-2.5" />
+                    <span>{t('calloutResetDefaultStyle', '恢复默认规范排版')}</span>
+                  </button>
                 </div>
               </div>
             )}
@@ -1507,11 +1618,21 @@ function RightInspectorComponent({
                     <span>{t('imagePreview', '图片预览')}</span>
                     <button
                       type="button"
+                      disabled={isUploadingImage}
                       onClick={() => imageFileInputRef.current?.click()}
-                      className="text-[10px] text-pink-400 hover:text-pink-300 flex items-center gap-1 cursor-pointer font-medium"
+                      className="text-[10px] text-pink-400 hover:text-pink-300 flex items-center gap-1 cursor-pointer font-medium disabled:opacity-50"
                     >
-                      <Upload className="w-3 h-3" />
-                      <span>{t('uploadNewImage', '本地上传')}</span>
+                      {isUploadingImage ? (
+                        <>
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                          <span>{t('uploading', '上传中...')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3 h-3" />
+                          <span>{t('uploadNewImage', '本地上传')}</span>
+                        </>
+                      )}
                     </button>
                   </label>
 
@@ -1520,26 +1641,59 @@ function RightInspectorComponent({
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = (loadEvt) => {
-                        const res = loadEvt.target?.result as string;
-                        if (res) {
-                          const img = new Image();
-                          img.onload = () => {
-                            updateImage(selectedImage.id, {
-                              url: res,
-                              width: img.naturalWidth > 0 ? img.naturalWidth : selectedImage.width,
-                              height:
-                                img.naturalHeight > 0 ? img.naturalHeight : selectedImage.height,
-                            });
-                          };
-                          img.src = res;
+
+                      let finalUrl = '';
+                      const workspaceId = getActiveWorkspaceId();
+                      if (isUserAuthenticated() && workspaceId) {
+                        try {
+                          setIsUploadingImage(true);
+                          finalUrl = await uploadBlobToCloud(
+                            file,
+                            file.name || 'overlay.png',
+                            RequestPresignedUploadDtoType.OVERLAY_IMAGE,
+                            workspaceId,
+                          );
+                        } catch (err) {
+                          console.warn('[RightInspector] Cloud upload failed, fallback to local dataURL:', err);
+                        } finally {
+                          setIsUploadingImage(false);
                         }
+                      }
+
+                      if (!finalUrl) {
+                        const reader = new FileReader();
+                        reader.onload = (loadEvt) => {
+                          const res = loadEvt.target?.result as string;
+                          if (res) {
+                            const img = new Image();
+                            img.onload = () => {
+                              updateImage(selectedImage.id, {
+                                url: res,
+                                width: img.naturalWidth > 0 ? img.naturalWidth : selectedImage.width,
+                                height:
+                                  img.naturalHeight > 0 ? img.naturalHeight : selectedImage.height,
+                              });
+                            };
+                            img.src = res;
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        return;
+                      }
+
+                      const img = new Image();
+                      img.onload = () => {
+                        updateImage(selectedImage.id, {
+                          url: finalUrl,
+                          width: img.naturalWidth > 0 ? img.naturalWidth : selectedImage.width,
+                          height:
+                            img.naturalHeight > 0 ? img.naturalHeight : selectedImage.height,
+                        });
                       };
-                      reader.readAsDataURL(file);
+                      img.src = finalUrl;
                     }}
                   />
 

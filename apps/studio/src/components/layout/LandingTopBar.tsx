@@ -1,8 +1,10 @@
 import React from 'react';
-import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
-import { Sun, Moon, Languages, ArrowLeft } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { Button, BrandLogo } from '@/components/ui';
+import { useAuthStore } from '@/stores';
+import { GuestMenu } from './GuestMenu';
+import { UserAccountMenu } from './UserAccountMenu';
 
 export interface LandingTopBarProps {
   onBackToWorkbench?: () => void;
@@ -13,27 +15,8 @@ export const LandingTopBar: React.FC<LandingTopBarProps> = ({
   onBackToWorkbench,
   activeNav = 'pricing',
 }) => {
-  const { theme, setTheme } = useTheme();
-  const { t, i18n } = useTranslation(['pricing', 'common']);
-  const currentLang = (i18n.language || 'zh').startsWith('zh') ? 'zh' : 'en';
-
-  const cycleTheme = () => {
-    if (theme === 'dark') {
-      setTheme('light');
-    } else if (theme === 'light') {
-      setTheme('system');
-    } else {
-      setTheme('dark');
-    }
-  };
-
-  const toggleLanguage = () => {
-    const nextLang = currentLang === 'zh' ? 'en' : 'zh';
-    i18n.changeLanguage(nextLang);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('focusflow_locale', nextLang);
-    }
-  };
+  const { t } = useTranslation(['pricing', 'common', 'auth']);
+  const { isAuthenticated, user } = useAuthStore();
 
   const handleBack = () => {
     if (onBackToWorkbench) {
@@ -44,37 +27,41 @@ export const LandingTopBar: React.FC<LandingTopBarProps> = ({
     }
   };
 
+  const handleSignIn = () => {
+    const currentPath = window.location.pathname + window.location.search;
+    const redirect = `/login?redirect=${encodeURIComponent(currentPath)}`;
+    window.history.pushState(null, '', redirect);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
+  const handleScrollToSection = (sectionId: string) => {
+    const isPricingPage = window.location.pathname === '/pricing';
+    if (isPricingPage) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        window.history.replaceState(null, '', `/pricing#${sectionId}`);
+      }
+    } else {
+      window.location.href = `/pricing#${sectionId}`;
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border transition-colors duration-150">
       <div className="max-w-[1240px] mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Left: Brand Logo & Title */}
-        <div className="flex items-center gap-6">
+        {/* Left: Clean Brand Logo (Logo acts as home/canvas link) */}
+        <div className="flex items-center">
           <button
             onClick={handleBack}
-            className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
+            className="flex items-center group cursor-pointer focus:outline-none"
+            title="FocusFlow · 返回画布"
           >
             <BrandLogo size="md" />
-            <div className="flex flex-col">
-              <span className="font-bold text-foreground text-sm tracking-tight group-hover:text-primary transition-colors">
-                FocusFlow
-              </span>
-              <span className="text-[10px] text-muted-foreground font-mono">
-                Studio Edition
-              </span>
-            </div>
-          </button>
-
-          {/* Quick Back to Editor Button */}
-          <button
-            onClick={handleBack}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted border border-border/60 transition-all cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{t('pricing:backToWorkbench')}</span>
           </button>
         </div>
 
-        {/* Center: Navigation Links */}
+        {/* Center: Navigation Links (Pricing -> Features -> FAQ -> Billing) */}
         <nav className="hidden md:flex items-center gap-8">
           <a
             href="/pricing"
@@ -91,6 +78,29 @@ export const LandingTopBar: React.FC<LandingTopBarProps> = ({
           >
             {t('pricing:navPricing')}
           </a>
+
+          <a
+            href="/pricing#matrix"
+            onClick={(e) => {
+              e.preventDefault();
+              handleScrollToSection('matrix');
+            }}
+            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          >
+            {t('pricing:navMatrix')}
+          </a>
+
+          <a
+            href="/pricing#faq"
+            onClick={(e) => {
+              e.preventDefault();
+              handleScrollToSection('faq');
+            }}
+            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          >
+            {t('pricing:navFaq')}
+          </a>
+
           <a
             href="/billing"
             onClick={(e) => {
@@ -106,46 +116,31 @@ export const LandingTopBar: React.FC<LandingTopBarProps> = ({
           >
             {t('pricing:navBilling')}
           </a>
-          <a
-            href="#matrix"
-            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {t('pricing:navMatrix')}
-          </a>
-          <a
-            href="#faq"
-            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {t('pricing:navFaq')}
-          </a>
         </nav>
 
-        {/* Right: Actions, Theme Toggle, Language */}
-        <div className="flex items-center gap-3">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={toggleLanguage}
-            title={currentLang === 'zh' ? 'Switch to English' : '切换到中文'}
-            className="w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground"
-          >
-            <Languages className="w-4 h-4" />
-          </Button>
-
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={cycleTheme}
-            title={`主题: ${theme || 'system'}`}
-            className="w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground"
-          >
-            {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </Button>
+        {/* Right: State-Aware Account / Guest Controls */}
+        <div className="flex items-center gap-2.5">
+          {isAuthenticated && user ? (
+            <UserAccountMenu />
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleSignIn}
+                className="h-8 px-2.5 text-xs text-foreground hover:bg-muted/70 font-medium gap-1"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{t('auth:guestSignIn', '登录')}</span>
+              </Button>
+              <GuestMenu />
+            </div>
+          )}
 
           <Button
             variant="cta"
             onClick={handleBack}
-            className="hidden sm:inline-flex h-9 px-4 text-xs font-semibold"
+            className="hidden sm:inline-flex h-8 px-3.5 text-xs font-semibold"
           >
             {t('pricing:enterWorkbench')}
           </Button>

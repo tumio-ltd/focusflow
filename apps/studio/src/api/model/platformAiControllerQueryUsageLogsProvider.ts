@@ -16,4 +16,5 @@ export const PlatformAiControllerQueryUsageLogsProvider = {
   DEEPSEEK: 'DEEPSEEK',
   ELEVENLABS: 'ELEVENLABS',
   VOLCENGINE: 'VOLCENGINE',
+  GEMINI: 'GEMINI',
 } as const;

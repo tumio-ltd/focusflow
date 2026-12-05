@@ -24,6 +24,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "test": "node --test test/*.spec.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

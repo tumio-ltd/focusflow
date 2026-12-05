@@ -1,8 +1,11 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { ElementImage } from '@focusflow/dsl';
-import { Image as ImageIcon, Upload, Check, X } from 'lucide-react';
+import { Image as ImageIcon, Upload, Check, X, Loader2 } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
+import { uploadBlobToCloud, isUserAuthenticated } from '@/services/storage';
+import { getActiveWorkspaceId } from '@/api/custom-instance';
+import { RequestPresignedUploadDtoType } from '@/api/model/requestPresignedUploadDtoType';
 
 export interface ImageDrawingOverlayProps {
   contentWidth: number;
@@ -23,6 +26,7 @@ export function ImageDrawingOverlay({
   const [imgWidth, setImgWidth] = useState(1200);
   const [imgHeight, setImgHeight] = useState(800);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getCanvasCoords = useCallback(
@@ -52,26 +56,57 @@ export function ImageDrawingOverlay({
     setIsModalOpen(true);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (loadEvent) => {
-      const result = loadEvent.target?.result as string;
-      if (result) {
-        setImageUrl(result);
-        const img = new Image();
-        img.onload = () => {
-          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            setImgWidth(img.naturalWidth);
-            setImgHeight(img.naturalHeight);
-          }
-        };
-        img.src = result;
+    let finalUrl = '';
+    const workspaceId = getActiveWorkspaceId();
+    if (isUserAuthenticated() && workspaceId) {
+      try {
+        setIsUploading(true);
+        finalUrl = await uploadBlobToCloud(
+          file,
+          file.name || 'overlay.png',
+          RequestPresignedUploadDtoType.OVERLAY_IMAGE,
+          workspaceId,
+        );
+      } catch (err) {
+        console.warn('[ImageDrawingOverlay] Cloud upload failed, fallback to local dataURL:', err);
+      } finally {
+        setIsUploading(false);
+      }
+    }
+
+    if (!finalUrl) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const result = loadEvent.target?.result as string;
+        if (result) {
+          setImageUrl(result);
+          const img = new Image();
+          img.onload = () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              setImgWidth(img.naturalWidth);
+              setImgHeight(img.naturalHeight);
+            }
+          };
+          img.src = result;
+        }
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    setImageUrl(finalUrl);
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        setImgWidth(img.naturalWidth);
+        setImgHeight(img.naturalHeight);
       }
     };
-    reader.readAsDataURL(file);
+    img.src = finalUrl;
   };
 
   const handleConfirm = () => {
@@ -139,11 +174,16 @@ export function ImageDrawingOverlay({
                     type="button"
                     size="sm"
                     variant="outline"
+                    disabled={isUploading}
                     onClick={() => fileInputRef.current?.click()}
                     className="gap-1.5 shrink-0"
                   >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>本地</span>
+                    {isUploading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isUploading ? '上传中...' : '本地'}</span>
                   </Button>
                   <input
                     ref={fileInputRef}

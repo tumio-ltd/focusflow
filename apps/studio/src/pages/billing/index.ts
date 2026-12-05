@@ -1,1 +1,3 @@
-export * from './BillingPage';
+export function BillingPage() {
+  return null;
+}

@@ -11,6 +11,8 @@ import type {
   AudioMarker,
   AudioTrackRole,
   SceneVoiceoverAudio,
+  WatermarkMode,
+  CustomBrandingBadge,
 } from '@focusflow/dsl';
 import type { ImageMeta } from '@/utils/imageDecoder';
 import { stopWebSpeech, clearAudioDecodeCache, removeSceneAudioBlob } from '@/services/audio';
@@ -31,44 +33,8 @@ const defaultInitialDSL: FocusFlowDSL = JSON.parse(JSON.stringify(microservicesT
  * 1. 自动剔除 elements.paths 中端点 box 不存在的悬空孤儿路径
  * 2. 自动清理各 scene.activeElements 中引用已被删除的图元 ID
  */
-export function sanitizeDSL(dsl: FocusFlowDSL): FocusFlowDSL {
-  if (!dsl || !dsl.elements) return dsl;
-  const boxIds = new Set((dsl.elements.boxes || []).map((b) => b.id));
-  const validPaths = (dsl.elements.paths || []).filter((p) => {
-    const fromBox = p.from?.split('.')[0];
-    const toBox = p.to?.split('.')[0];
-    if (fromBox && !boxIds.has(fromBox)) return false;
-    if (toBox && !boxIds.has(toBox)) return false;
-    return true;
-  });
-
-  const validPathIds = new Set(validPaths.map((p) => p.id));
-  const dotIds = new Set((dsl.elements.dots || []).map((d) => d.id));
-  const imgIds = new Set((dsl.elements.images || []).map((i) => i.id));
-
-  const scenes = (dsl.scenes || []).map((s) => {
-    if (!s.activeElements) return s;
-    return {
-      ...s,
-      activeElements: {
-        ...s.activeElements,
-        boxes: (s.activeElements.boxes || []).filter((id) => boxIds.has(id)),
-        paths: (s.activeElements.paths || []).filter((id) => validPathIds.has(id)),
-        dots: (s.activeElements.dots || []).filter((id) => dotIds.has(id)),
-        images: (s.activeElements.images || []).filter((id) => imgIds.has(id)),
-      },
-    };
-  });
-
-  return {
-    ...dsl,
-    elements: {
-      ...dsl.elements,
-      paths: validPaths,
-    },
-    scenes,
-  };
-}
+import { sanitizeDSL } from '../utils/dslSanitizer';
+export { sanitizeDSL };
 
 export interface ProjectState {
   dsl: FocusFlowDSL;
@@ -78,11 +44,12 @@ export interface ProjectState {
   future: FocusFlowDSL[];
 
   // Actions
-  loadProjectDSL: (projectId: string, dsl: FocusFlowDSL) => void;
+  loadProjectDSL: (projectId: string | null, dsl: FocusFlowDSL) => void;
   resetHistory: () => void;
   setDSL: (dsl: FocusFlowDSL) => void;
   ingestNewAsset: (meta: ImageMeta, newProjectId?: string) => void;
   updateMetaTitle: (title: string) => void;
+  setWatermarkMode: (mode: WatermarkMode, custom?: CustomBrandingBadge) => void;
   updateSceneCamera: (sceneIndex: number, camera: Partial<SceneStep['camera']>) => void;
   updateSceneTitle: (sceneIndex: number, title: string) => void;
   addScene: (initialCamera?: SceneStep['camera']) => void;
@@ -129,7 +96,10 @@ export interface ProjectState {
       borderRadius?: number;
       boxShadow?: boolean | string;
       border?: string;
-      animation?: 'fade' | 'zoom-fade' | 'slide-up';
+      animation?: 'fade' | 'zoom-fade' | 'slide-up' | 'cross-fade';
+      zIndex?: number;
+      delay?: number;
+      duration?: number;
       opacity?: number;
     },
   ) => void;
@@ -287,6 +257,21 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         meta: {
           ...state.dsl.meta,
           title,
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
+  setWatermarkMode: (mode, custom) =>
+    set((state) => {
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          branding: {
+            mode,
+            custom: custom || state.dsl.meta?.branding?.custom,
+          },
         },
       };
       return pushHistory(state, nextDSL);
@@ -744,18 +729,26 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
           ...s,
           activeElements: {
             ...s.activeElements,
-            callouts: s.activeElements.callouts.map((c) =>
-              c.id === calloutId
-                ? {
-                    ...c,
-                    ...updates,
-                    position: updates.position
-                      ? { ...c.position, ...updates.position }
-                      : c.position,
-                    style: updates.style ? { ...(c.style || {}), ...updates.style } : c.style,
-                  }
-                : c,
-            ),
+            callouts: s.activeElements.callouts.map((c) => {
+              if (c.id !== calloutId) return c;
+              const nextStyle = updates.style ? { ...(c.style || {}), ...updates.style } : c.style;
+              if (
+                nextStyle &&
+                updates.style &&
+                'transformOrigin' in updates.style &&
+                !updates.style.transformOrigin
+              ) {
+                delete nextStyle.transformOrigin;
+              }
+              return {
+                ...c,
+                ...updates,
+                position: updates.position
+                  ? { ...c.position, ...updates.position }
+                  : c.position,
+                style: nextStyle,
+              };
+            }),
           },
         };
       });

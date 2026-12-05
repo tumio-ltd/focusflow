@@ -1,12 +1,22 @@
 import { test, expect, Page } from '@playwright/test';
 
+async function openDrawerItem(page: Page, testId: string): Promise<void> {
+  const mappedTestId = testId.startsWith('open-') ? `guest-${testId}` : testId;
+  const item = page.locator(`[data-testid="${mappedTestId}"]`);
+  if (!(await item.isVisible())) {
+    const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+    await expect(capsule).toBeVisible();
+    await capsule.click();
+  }
+  await expect(item).toBeVisible();
+  await item.click();
+}
+
 /**
  * 1. 验证底图导入弹窗打开与 Tab 交互
  */
 async function verifyImageUploadModalInteraction(page: Page): Promise<void> {
-  const openImportBtn = page.locator('[data-testid="open-import-btn"]');
-  await expect(openImportBtn).toBeVisible();
-  await openImportBtn.click();
+  await openDrawerItem(page, 'open-import-btn');
 
   const modal = page.locator('[data-testid="image-upload-modal"]');
   await expect(modal).toBeVisible();
@@ -29,9 +39,7 @@ async function verifyImageUploadModalInteraction(page: Page): Promise<void> {
  * 2. 验证模板中心工业级模板浏览、分类过滤与一键应用
  */
 async function verifyTemplatesModalAndApplication(page: Page): Promise<void> {
-  const openTemplatesBtn = page.locator('[data-testid="open-templates-btn"]');
-  await expect(openTemplatesBtn).toBeVisible();
-  await openTemplatesBtn.click();
+  await openDrawerItem(page, 'open-templates-btn');
 
   const modal = page.locator('[data-testid="templates-modal"]');
   await expect(modal).toBeVisible();
@@ -58,9 +66,7 @@ async function verifyTemplatesModalAndApplication(page: Page): Promise<void> {
  * 3. 验证本地工程管理器列表呈现与搜索过滤
  */
 async function verifyProjectManagerModalOperations(page: Page): Promise<void> {
-  const openProjectsBtn = page.locator('[data-testid="open-projects-btn"]');
-  await expect(openProjectsBtn).toBeVisible();
-  await openProjectsBtn.click();
+  await openDrawerItem(page, 'open-projects-btn');
 
   const modal = page.locator('[data-testid="project-manager-modal"]');
   await expect(modal).toBeVisible();
@@ -94,6 +100,39 @@ async function verifyAutoSaveAndDraftPersistence(page: Page): Promise<void> {
   }
 }
 
+/**
+ * 5. 验证 Dual-track 存储适配器 (StorageAdapter) 访客模式离线回退与进度条
+ */
+async function verifyDualTrackStorageAdapterAndFallback(page: Page): Promise<void> {
+  await openDrawerItem(page, 'open-import-btn');
+
+  const modal = page.locator('[data-testid="image-upload-modal"]');
+  await expect(modal).toBeVisible();
+
+  // Create a synthetic PNG file buffer in memory and upload via file input
+  const fileInput = modal.locator('input[type="file"]');
+  await fileInput.setInputFiles({
+    name: 'test-arch-architecture.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+
+  // Verify it successfully processes and presents preview
+  await expect(modal.getByText('test-arch-architecture')).toBeVisible({ timeout: 5000 });
+  await expect(modal.getByText(/成功解析底图|导入成功|Import Success|R2 云端就绪/)).toBeVisible();
+
+  // Verify confirm button becomes enabled
+  const confirmBtn = modal.getByRole('button', { name: /创建并导入新工程|确认导入|Confirm/ });
+  await expect(confirmBtn).toBeEnabled();
+
+  // Close modal
+  await modal.locator('button').first().click();
+  await expect(modal).not.toBeVisible();
+}
+
 // 主测试套件：it() / test() 块调用抽离的 async helper 函数
 test.describe('FocusFlow Studio Stage 2 E2E Ingestion & Storage Test Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -114,5 +153,9 @@ test.describe('FocusFlow Studio Stage 2 E2E Ingestion & Storage Test Suite', () 
 
   test('TC204: 验证项目标题修改与防抖保存持久化', async ({ page }) => {
     await verifyAutoSaveAndDraftPersistence(page);
+  });
+
+  test('TC205: 验证 Dual-track 存储适配器 (StorageAdapter) 访客模式离线回退与进度条', async ({ page }) => {
+    await verifyDualTrackStorageAdapterAndFallback(page);
   });
 });

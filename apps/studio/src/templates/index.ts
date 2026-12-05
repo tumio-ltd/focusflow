@@ -7,6 +7,10 @@ import { realtimeLakehouseTemplate } from './tpl-realtime-lakehouse';
 import { aiRagPipelineTemplate } from './tpl-ai-rag-pipeline';
 import { focusflowArchitectureTemplate } from './tpl-focusflow-architecture';
 import { focusflowWorkflowTemplate } from './tpl-focusflow-workflow';
+import { sobelEdgeSnapperZhTemplate } from './tpl-sobel-edge-snapper-zh';
+import { sobelEdgeSnapperEnTemplate } from './tpl-sobel-edge-snapper-en';
+
+export { sobelEdgeSnapperZhTemplate, sobelEdgeSnapperEnTemplate };
 
 export interface ArchitectureTemplate {
   id: string;
@@ -80,6 +84,66 @@ export function getCalloutDesc(callout: CalloutItem, lang: string = 'en'): strin
 }
 
 export const ARCHITECTURE_TEMPLATES: ArchitectureTemplate[] = [
+  {
+    id: 'tpl-sobel-edge-snapper-zh',
+    title: 'FocusFlow SOBEL 智能边缘吸附与几何拟合引擎架构 (中文版)',
+    titleI18n: {
+      zh: 'FocusFlow SOBEL 智能边缘吸附与几何拟合引擎架构 (中文版)',
+      en: 'FocusFlow SOBEL Edge Snapper & CV Pipeline (Chinese Edition)',
+    },
+    category: 'devtools',
+    categoryLabel: '算法工程 & 计算机视觉',
+    categoryLabelI18n: {
+      zh: '算法工程 & 计算机视觉',
+      en: 'Algorithms & Computer Vision',
+    },
+    desc: '零拷贝 TypedArray 内存池 + 可分离 Sobel 卷积 + 64x64 平坦区快速跳过 + 0.1px 亚像素追踪 + 原生中文解说配音',
+    descI18n: {
+      zh: '零拷贝 TypedArray 内存池 + 可分离 Sobel 卷积 + 64x64 平坦区快速跳过 + 0.1px 亚像素追踪 + 原生中文解说配音',
+      en: 'Zero-Copy TypedArray Pool + Separable Sobel + 64x64 Fast-Path Bypass + 0.1px Subpixel Fit + Synchronized Chinese Voiceover',
+    },
+    sceneCount: 9,
+    estimatedDuration: 433,
+    accentColor: '#06b6d4',
+    coverImage: '/templates/sobel-edge-snapper-architecture.svg',
+    coverImageI18n: {
+      zh: '/templates/sobel-edge-snapper-architecture.svg',
+      en: '/templates/sobel-edge-snapper-architecture.svg',
+    },
+    featured: true,
+    supportedLangs: ['zh', 'en'],
+    dsl: sobelEdgeSnapperZhTemplate,
+  },
+  {
+    id: 'tpl-sobel-edge-snapper-en',
+    title: 'Sobel Edge Snapper Computer Vision Architecture (English Edition)',
+    titleI18n: {
+      zh: 'Sobel 智能边缘吸附与计算机视觉流水线 (全英版)',
+      en: 'Sobel Edge Snapper Computer Vision Architecture (English Edition)',
+    },
+    category: 'devtools',
+    categoryLabel: '算法工程 & 计算机视觉',
+    categoryLabelI18n: {
+      zh: '算法工程 & 计算机视觉',
+      en: 'Algorithms & Computer Vision',
+    },
+    desc: 'Zero-Copy TypedArray Allocation + Separable Dual-Kernel + 64x64 Tile Bypass + 0.1px Subpixel Tracing + Synchronized Studio Voiceover',
+    descI18n: {
+      zh: '零拷贝 TypedArray 内存池 + 可分离双核卷积 + 64x64 平坦区快速跳过 + 0.1px 亚像素追踪 + 全英原生配音',
+      en: 'Zero-Copy TypedArray Allocation + Separable Dual-Kernel + 64x64 Tile Bypass + 0.1px Subpixel Tracing + Synchronized Studio Voiceover',
+    },
+    sceneCount: 9,
+    estimatedDuration: 351,
+    accentColor: '#38bdf8',
+    coverImage: '/templates/sobel-edge-snapper-architecture-en.svg',
+    coverImageI18n: {
+      zh: '/templates/sobel-edge-snapper-architecture-en.svg',
+      en: '/templates/sobel-edge-snapper-architecture-en.svg',
+    },
+    featured: true,
+    supportedLangs: ['en', 'zh'],
+    dsl: sobelEdgeSnapperEnTemplate,
+  },
   {
     id: 'tpl-microservices',
     title: '微服务高可用电商中台演进架构',

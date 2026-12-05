@@ -404,7 +404,10 @@ async function verifyRecordingPiPIsolation(page: Page): Promise<void> {
  */
 async function verifyScene2CalloutIsolation(page: Page): Promise<void> {
   // (1) 呼出架构模板中心并应用「微服务高可用电商中台演进架构」
-  const templatesBtn = page.locator('[data-testid="open-templates-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible({ timeout: 5000 });
+  await capsule.click();
+  const templatesBtn = page.locator('[data-testid="guest-open-templates-btn"]');
   await expect(templatesBtn).toBeVisible({ timeout: 5000 });
   await templatesBtn.click();
 
@@ -511,7 +514,10 @@ test.describe('FocusFlow Studio Stage 5 E2E Export & Packaging Suite', () => {
  */
 async function verifyMicroservicesExportAndMobileView(page: Page): Promise<void> {
   // (1) 呼出架构模板中心并应用「微服务高可用电商中台演进架构」
-  const templatesBtn = page.locator('[data-testid="open-templates-btn"]');
+  const capsule = page.locator('[data-testid="topbar-guest-capsule"]');
+  await expect(capsule).toBeVisible({ timeout: 5000 });
+  await capsule.click();
+  const templatesBtn = page.locator('[data-testid="guest-open-templates-btn"]');
   await expect(templatesBtn).toBeVisible({ timeout: 5000 });
   await templatesBtn.click();
 

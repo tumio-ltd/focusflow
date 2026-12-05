@@ -16,7 +16,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AddonSkuResponseDto,
   PlanResponseDto,
+  PlatformPlansControllerGetPlan0Params,
+  PlatformPlansControllerGetPlan1Params,
+  PlatformPlansControllerListAddons0Params,
+  PlatformPlansControllerListAddons1Params,
   PlatformPlansControllerListPlans0Params,
   PlatformPlansControllerListPlans1Params
 } from '../../model';
@@ -29,7 +34,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * Returns all active plans for the current application scope (defaulting to focusflow). Publicly available without requiring user authentication.
+ * Returns all active plans for the current application scope (defaulting to focusflow). Publicly available without requiring user authentication. Prices are geotargeted based on incoming verified IP/GeoIP header.
  * @summary List active subscription plans and pricing specifications
  */
 export const platformPlansControllerListPlans0 = (
@@ -96,7 +101,7 @@ export const usePlatformPlansControllerListPlans0 = <TError = unknown,
       return useMutation(getPlatformPlansControllerListPlans0MutationOptions(options), queryClient);
     }
     /**
- * Returns all active plans for the current application scope (defaulting to focusflow). Publicly available without requiring user authentication.
+ * Returns all active plans for the current application scope (defaulting to focusflow). Publicly available without requiring user authentication. Prices are geotargeted based on incoming verified IP/GeoIP header.
  * @summary List active subscription plans and pricing specifications
  */
 export const platformPlansControllerListPlans1 = (
@@ -163,17 +168,153 @@ export const usePlatformPlansControllerListPlans1 = <TError = unknown,
       return useMutation(getPlatformPlansControllerListPlans1MutationOptions(options), queryClient);
     }
     /**
- * Retrieves full plan details and pricing specification for a specific plan by its unique code (e.g. PLAN_PRO_MONTHLY) or ID.
+ * Returns all active add-on packs (4K render, TTS, storage, AI credits) and passes (Sprint Pass, watermark pass) deterministically geotargeted by visitor IP/region.
+ * @summary List active add-on compute packs and passes specification catalog
+ */
+export const platformPlansControllerListAddons0 = (
+    params?: PlatformPlansControllerListAddons0Params,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddonSkuResponseDto[]>(
+      {url: `/plans/addons`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformPlansControllerListAddons0MutationKey = () => ['platformPlansControllerListAddons0'] as const;
+
+export const getPlatformPlansControllerListAddons0MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons0>>, TError,PlatformPlansControllerListAddons0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons0>>, TError,PlatformPlansControllerListAddons0MutationVariables, TContext> => {
+
+const mutationKey = getPlatformPlansControllerListAddons0MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformPlansControllerListAddons0>>, PlatformPlansControllerListAddons0MutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  platformPlansControllerListAddons0(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformPlansControllerListAddons0MutationResult = NonNullable<Awaited<ReturnType<typeof platformPlansControllerListAddons0>>>
+
+    export type PlatformPlansControllerListAddons0MutationError = unknown
+    export type PlatformPlansControllerListAddons0MutationVariables = {params?: PlatformPlansControllerListAddons0Params}
+
+    /**
+ * @summary List active add-on compute packs and passes specification catalog
+ */
+export const usePlatformPlansControllerListAddons0 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons0>>, TError,PlatformPlansControllerListAddons0MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformPlansControllerListAddons0>>,
+        TError,
+        PlatformPlansControllerListAddons0MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformPlansControllerListAddons0MutationOptions(options), queryClient);
+    }
+    /**
+ * Returns all active add-on packs (4K render, TTS, storage, AI credits) and passes (Sprint Pass, watermark pass) deterministically geotargeted by visitor IP/region.
+ * @summary List active add-on compute packs and passes specification catalog
+ */
+export const platformPlansControllerListAddons1 = (
+    params?: PlatformPlansControllerListAddons1Params,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AddonSkuResponseDto[]>(
+      {url: `/platform/plans/addons`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPlatformPlansControllerListAddons1MutationKey = () => ['platformPlansControllerListAddons1'] as const;
+
+export const getPlatformPlansControllerListAddons1MutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons1>>, TError,PlatformPlansControllerListAddons1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons1>>, TError,PlatformPlansControllerListAddons1MutationVariables, TContext> => {
+
+const mutationKey = getPlatformPlansControllerListAddons1MutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformPlansControllerListAddons1>>, PlatformPlansControllerListAddons1MutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  platformPlansControllerListAddons1(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformPlansControllerListAddons1MutationResult = NonNullable<Awaited<ReturnType<typeof platformPlansControllerListAddons1>>>
+
+    export type PlatformPlansControllerListAddons1MutationError = unknown
+    export type PlatformPlansControllerListAddons1MutationVariables = {params?: PlatformPlansControllerListAddons1Params}
+
+    /**
+ * @summary List active add-on compute packs and passes specification catalog
+ */
+export const usePlatformPlansControllerListAddons1 = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlansControllerListAddons1>>, TError,PlatformPlansControllerListAddons1MutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformPlansControllerListAddons1>>,
+        TError,
+        PlatformPlansControllerListAddons1MutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformPlansControllerListAddons1MutationOptions(options), queryClient);
+    }
+    /**
+ * Retrieves full plan details and pricing specification for a specific plan by its unique code (e.g. PLAN_PRO_MONTHLY) or ID. Geotargeted based on incoming verified IP/GeoIP header.
  * @summary Get active plan details by plan code or TypeID
  */
 export const platformPlansControllerGetPlan0 = (
     codeOrId: string,
+    params?: PlatformPlansControllerGetPlan0Params,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
 
       return customInstance<PlanResponseDto>(
-      {url: `/plans/${codeOrId}`, method: 'GET', signal
+      {url: `/plans/${codeOrId}`, method: 'GET',
+        params, signal
     },
       options);
     }
@@ -198,9 +339,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformPlansControllerGetPlan0>>, PlatformPlansControllerGetPlan0MutationVariables> = (props) => {
-          const {codeOrId} = props ?? {};
+          const {codeOrId,params} = props ?? {};
 
-          return  platformPlansControllerGetPlan0(codeOrId,requestOptions)
+          return  platformPlansControllerGetPlan0(codeOrId,params,requestOptions)
         }
 
 
@@ -213,7 +354,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PlatformPlansControllerGetPlan0MutationResult = NonNullable<Awaited<ReturnType<typeof platformPlansControllerGetPlan0>>>
 
     export type PlatformPlansControllerGetPlan0MutationError = void
-    export type PlatformPlansControllerGetPlan0MutationVariables = {codeOrId: string}
+    export type PlatformPlansControllerGetPlan0MutationVariables = {codeOrId: string;params?: PlatformPlansControllerGetPlan0Params}
 
     /**
  * @summary Get active plan details by plan code or TypeID
@@ -229,17 +370,19 @@ export const usePlatformPlansControllerGetPlan0 = <TError = void,
       return useMutation(getPlatformPlansControllerGetPlan0MutationOptions(options), queryClient);
     }
     /**
- * Retrieves full plan details and pricing specification for a specific plan by its unique code (e.g. PLAN_PRO_MONTHLY) or ID.
+ * Retrieves full plan details and pricing specification for a specific plan by its unique code (e.g. PLAN_PRO_MONTHLY) or ID. Geotargeted based on incoming verified IP/GeoIP header.
  * @summary Get active plan details by plan code or TypeID
  */
 export const platformPlansControllerGetPlan1 = (
     codeOrId: string,
+    params?: PlatformPlansControllerGetPlan1Params,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
 
       return customInstance<PlanResponseDto>(
-      {url: `/platform/plans/${codeOrId}`, method: 'GET', signal
+      {url: `/platform/plans/${codeOrId}`, method: 'GET',
+        params, signal
     },
       options);
     }
@@ -264,9 +407,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformPlansControllerGetPlan1>>, PlatformPlansControllerGetPlan1MutationVariables> = (props) => {
-          const {codeOrId} = props ?? {};
+          const {codeOrId,params} = props ?? {};
 
-          return  platformPlansControllerGetPlan1(codeOrId,requestOptions)
+          return  platformPlansControllerGetPlan1(codeOrId,params,requestOptions)
         }
 
 
@@ -279,7 +422,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PlatformPlansControllerGetPlan1MutationResult = NonNullable<Awaited<ReturnType<typeof platformPlansControllerGetPlan1>>>
 
     export type PlatformPlansControllerGetPlan1MutationError = void
-    export type PlatformPlansControllerGetPlan1MutationVariables = {codeOrId: string}
+    export type PlatformPlansControllerGetPlan1MutationVariables = {codeOrId: string;params?: PlatformPlansControllerGetPlan1Params}
 
     /**
  * @summary Get active plan details by plan code or TypeID

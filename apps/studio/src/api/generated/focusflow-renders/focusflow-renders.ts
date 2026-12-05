@@ -25,7 +25,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CancelRenderJobResponseDto,
   CreateRenderJobDto,
+  DispatchModalRenderDto,
+  FocusflowRendersControllerGetDownloadTicketParams,
+  ModalRenderJobResponseDto,
+  RenderDownloadTicketResponseDto,
   RenderJobListResponseDto,
   RenderJobResponseDto
 } from '../../model';
@@ -283,3 +288,263 @@ export const useFocusflowRendersControllerGetRenderJob = <TError = void,
       > => {
       return useMutation(getFocusflowRendersControllerGetRenderJobMutationOptions(options), queryClient);
     }
+    /**
+ * @summary Cancel in-flight or queued video render job with tiered quota refund
+ */
+export const focusflowRendersControllerCancelRenderJob = (
+    jobId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<CancelRenderJobResponseDto>(
+      {url: `/focusflow/renders/${jobId}/cancel`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowRendersControllerCancelRenderJobQueryKey = (jobId: string,) => {
+    return [
+    'POST', `/focusflow/renders/${jobId}/cancel`
+    ] as const;
+    }
+
+
+export const getFocusflowRendersControllerCancelRenderJobQueryOptions = <TData = Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError = void>(jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowRendersControllerCancelRenderJobQueryKey(jobId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>> = ({ signal }) => focusflowRendersControllerCancelRenderJob(jobId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: jobId !== null && jobId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowRendersControllerCancelRenderJobQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>>
+export type FocusflowRendersControllerCancelRenderJobQueryError = void
+
+
+export function useFocusflowRendersControllerCancelRenderJob<TData = Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError = void>(
+ jobId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowRendersControllerCancelRenderJob<TData = Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError = void>(
+ jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowRendersControllerCancelRenderJob<TData = Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError = void>(
+ jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Cancel in-flight or queued video render job with tiered quota refund
+ */
+
+export function useFocusflowRendersControllerCancelRenderJob<TData = Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError = void>(
+ jobId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerCancelRenderJob>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowRendersControllerCancelRenderJobQueryOptions(jobId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Generate secure time-limited Presigned GET download ticket for commercial render artifact
+ */
+export const focusflowRendersControllerGetDownloadTicket = (
+    jobId: string,
+    params?: FocusflowRendersControllerGetDownloadTicketParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<RenderDownloadTicketResponseDto>(
+      {url: `/focusflow/renders/${jobId}/download-ticket`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowRendersControllerGetDownloadTicketMutationKey = () => ['focusflowRendersControllerGetDownloadTicket'] as const;
+
+export const getFocusflowRendersControllerGetDownloadTicketMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>, TError,FocusflowRendersControllerGetDownloadTicketMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>, TError,FocusflowRendersControllerGetDownloadTicketMutationVariables, TContext> => {
+
+const mutationKey = getFocusflowRendersControllerGetDownloadTicketMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>, FocusflowRendersControllerGetDownloadTicketMutationVariables> = (props) => {
+          const {jobId,params} = props ?? {};
+
+          return  focusflowRendersControllerGetDownloadTicket(jobId,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FocusflowRendersControllerGetDownloadTicketMutationResult = NonNullable<Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>>
+
+    export type FocusflowRendersControllerGetDownloadTicketMutationError = void
+    export type FocusflowRendersControllerGetDownloadTicketMutationVariables = {jobId: string;params?: FocusflowRendersControllerGetDownloadTicketParams}
+
+    /**
+ * @summary Generate secure time-limited Presigned GET download ticket for commercial render artifact
+ */
+export const useFocusflowRendersControllerGetDownloadTicket = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>, TError,FocusflowRendersControllerGetDownloadTicketMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof focusflowRendersControllerGetDownloadTicket>>,
+        TError,
+        FocusflowRendersControllerGetDownloadTicketMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFocusflowRendersControllerGetDownloadTicketMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Dispatch queued render job directly to Modal Serverless GPU cluster
+ */
+export const focusflowRendersControllerDispatchRenderJobToModal = (
+    jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<ModalRenderJobResponseDto>(
+      {url: `/focusflow/renders/${jobId}/dispatch-modal`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: dispatchModalRenderDto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFocusflowRendersControllerDispatchRenderJobToModalQueryKey = (jobId: string,
+    dispatchModalRenderDto?: DispatchModalRenderDto,) => {
+    return [
+    'POST', `/focusflow/renders/${jobId}/dispatch-modal`, dispatchModalRenderDto
+    ] as const;
+    }
+
+
+export const getFocusflowRendersControllerDispatchRenderJobToModalQueryOptions = <TData = Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError = void>(jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFocusflowRendersControllerDispatchRenderJobToModalQueryKey(jobId,dispatchModalRenderDto);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>> = ({ signal }) => focusflowRendersControllerDispatchRenderJobToModal(jobId,dispatchModalRenderDto, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: jobId !== null && jobId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FocusflowRendersControllerDispatchRenderJobToModalQueryResult = NonNullable<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>>
+export type FocusflowRendersControllerDispatchRenderJobToModalQueryError = void
+
+
+export function useFocusflowRendersControllerDispatchRenderJobToModal<TData = Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError = void>(
+ jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowRendersControllerDispatchRenderJobToModal<TData = Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError = void>(
+ jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>,
+          TError,
+          Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFocusflowRendersControllerDispatchRenderJobToModal<TData = Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError = void>(
+ jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Dispatch queued render job directly to Modal Serverless GPU cluster
+ */
+
+export function useFocusflowRendersControllerDispatchRenderJobToModal<TData = Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError = void>(
+ jobId: string,
+    dispatchModalRenderDto: DispatchModalRenderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof focusflowRendersControllerDispatchRenderJobToModal>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFocusflowRendersControllerDispatchRenderJobToModalQueryOptions(jobId,dispatchModalRenderDto,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

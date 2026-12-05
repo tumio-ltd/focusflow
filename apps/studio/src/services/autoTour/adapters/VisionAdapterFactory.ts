@@ -3,7 +3,6 @@
  * Instantiates the appropriate IVisionLLMProvider based on active credentials
  */
 
-import { type AIProviderId } from '@/services/ai/aiProviderVault';
 import {
   getEffectiveVisionCredentials,
   type EffectiveVisionCredentials,
@@ -13,11 +12,18 @@ import { GeminiVisionAdapter } from './GeminiVisionAdapter';
 import { OpenAIVisionAdapter } from './OpenAIVisionAdapter';
 import { SiliconFlowVisionAdapter } from './SiliconFlowVisionAdapter';
 import { CustomVisionAdapter } from './CustomVisionAdapter';
+import { PlatformManagedVisionAdapter } from './PlatformManagedVisionAdapter';
 
 export function createVisionAdapter(
   override?: Partial<EffectiveVisionCredentials>
 ): IVisionLLMProvider {
   const creds = { ...getEffectiveVisionCredentials(), ...override };
+
+  if (creds.isManaged) {
+    return new PlatformManagedVisionAdapter({
+      model: creds.model,
+    });
+  }
 
   switch (creds.provider) {
     case 'gemini':

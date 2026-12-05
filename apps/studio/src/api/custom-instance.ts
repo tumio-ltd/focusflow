@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 
 // Storage keys for authentication tokens and workspace context
 const ACCESS_TOKEN_KEY = 'focusflow_access_token';
@@ -43,11 +43,73 @@ export function setActiveWorkspaceId(workspaceId: string): void {
   localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
 }
 
+export function clearActiveWorkspaceId(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(ACTIVE_WORKSPACE_KEY);
+}
+
+/**
+ * Resolves the backend API base URL based on environment variables and client hostname.
+ *
+ * Precedence:
+ * 1. Explicit VITE_API_URL injected at build time or process.env
+ * 2. Local development environments (localhost, 127.0.0.1) -> '' (relative path for Vite proxy)
+ * 3. Staging environments (stage.focusflow.io, stage-*.tumio.site, *stage*.pages.dev) -> https://stage-api.tumio.site
+ * 4. Production environments (focusflow.tumio.site, focusflow.io, app.focusflow.io, *.pages.dev) -> https://api.tumio.site
+ * 5. Fallback for SSR / unknown hosts -> https://api.tumio.site
+ */
+export function resolveApiBaseUrl(hostname?: string, envUrl?: string): string {
+  // 1. Explicit environment variable override
+  const cleanEnv = envUrl?.trim();
+  if (cleanEnv) {
+    return cleanEnv.replace(/\/+$/, '');
+  }
+
+  // 2. Local development / loopback -> empty string for Vite proxy
+  if (!hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0') {
+    return '';
+  }
+
+  const lowerHost = hostname.toLowerCase();
+
+  // 3. Staging domain signatures
+  if (
+    lowerHost.startsWith('stage.') ||
+    lowerHost.startsWith('stage-') ||
+    lowerHost.includes('.stage.') ||
+    lowerHost.includes('-stage.') ||
+    lowerHost === 'stage-api.tumio.site'
+  ) {
+    return 'https://stage-api.tumio.site';
+  }
+
+  // 4. Production domain signatures (prevent accidental fallback to staging on tumio.site)
+  if (
+    lowerHost === 'focusflow.tumio.site' ||
+    lowerHost === 'focusflow.io' ||
+    lowerHost === 'www.focusflow.io' ||
+    lowerHost === 'app.focusflow.io' ||
+    lowerHost.endsWith('.pages.dev')
+  ) {
+    return 'https://api.tumio.site';
+  }
+
+  // 5. Default fallback to production API
+  return 'https://api.tumio.site';
+}
+
+const getBaseUrl = (): string => {
+  const envUrl =
+    (typeof process !== 'undefined' && process.env?.VITE_API_URL) ||
+    (import.meta as any).env?.VITE_API_URL;
+
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : undefined;
+  return resolveApiBaseUrl(hostname, envUrl);
+};
+
 // Axios instance
 export const AXIOS_INSTANCE = axios.create({
-  baseURL: (typeof process !== 'undefined' && process.env?.VITE_API_URL) ||
-           (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
-           'http://localhost:4000',
+  baseURL: getBaseUrl(),
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
@@ -87,6 +149,16 @@ AXIOS_INSTANCE.interceptors.request.use(
     const workspaceId = getActiveWorkspaceId();
     if (workspaceId && !config.headers['X-Workspace-Id']) {
       config.headers['X-Workspace-Id'] = workspaceId;
+    }
+
+    // Ensure all endpoint paths are prefixed with /api to match NestJS global prefix
+    if (
+      config.url &&
+      !config.url.startsWith('/api') &&
+      !config.url.startsWith('http://') &&
+      !config.url.startsWith('https://')
+    ) {
+      config.url = `/api${config.url.startsWith('/') ? config.url : `/${config.url}`}`;
     }
 
     return config;

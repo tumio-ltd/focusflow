@@ -16,12 +16,19 @@ import {
   ShieldCheck,
   Settings,
   Copy,
+  Volume2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Badge } from '@/components/ui';
 import { useProjectStore } from '@/stores/useProjectStore';
+import { useStorageStore } from '@/stores/useStorageStore';
 import { VisionLLMSettingsModal } from '@/components/modals/VisionLLMSettingsModal';
 import { getEffectiveVisionCredentials } from '@/services/autoTour/visionLLMConfigStore';
+import { isUserAuthenticated } from '@/services/storage';
+import { InSituAddonPicker } from '@/components/billing';
+import { getActiveWorkspaceId } from '@/api/custom-instance';
+import { synthesizeAllScenesVoiceover } from '@/services/audio/tts/aiTtsSynthesizer';
+import { getStoredTTSConfig } from '@/services/audio/tts/ttsConfigStore';
 
 export interface AutoTourModalProps {
   isOpen: boolean;
@@ -31,8 +38,10 @@ export interface AutoTourModalProps {
 
 export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: AutoTourModalProps) {
   const { t, i18n } = useTranslation('common');
+  const isEn = i18n.language?.startsWith('en');
   const dsl = useProjectStore((s) => s.dsl);
   const applyVisionAutoTour = useProjectStore((s) => s.applyVisionAutoTour);
+  const isAuthenticated = isUserAuthenticated();
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingMode, setGeneratingMode] = useState<'heuristic' | 'vision' | null>(null);
@@ -41,6 +50,8 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
   const [showConfirmOverwrite, setShowConfirmOverwrite] = useState(false);
   const [isVisionSettingsOpen, setIsVisionSettingsOpen] = useState(false);
   const [visionCreds, setVisionCreds] = useState(getEffectiveVisionCredentials());
+  const [showInSituTopup, setShowInSituTopup] = useState(false);
+  const [chainVoiceover, setChainVoiceover] = useState(isAuthenticated);
 
   useEffect(() => {
     if (isOpen) {
@@ -49,6 +60,8 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
       setIsGenerating(false);
       setGeneratingMode(null);
       setVisionStepText('');
+      setShowInSituTopup(false);
+      setChainVoiceover(isUserAuthenticated());
     }
   }, [isOpen]);
 
@@ -81,13 +94,69 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
         locale,
         onProgressStep: (step) => setVisionStepText(step),
       });
+
+      // If user enabled chained voiceover synthesis, immediately batch-synthesize voiceovers
+      if (chainVoiceover) {
+        setVisionStepText(
+          locale === 'en'
+            ? 'Synthesizing AI voiceover narration for all scenes...'
+            : '正在为全分幕合成专属真人语音旁白并挂载时间轴...'
+        );
+        const updatedScenes = useProjectStore.getState().dsl.scenes;
+        const ttsCfg = getStoredTTSConfig();
+        const defaultInterval = useProjectStore.getState().dsl.meta.controls?.interval || 3800;
+        const currentLang = (i18n.language || 'zh').startsWith('en') ? 'en' : 'zh';
+
+        const batchRes = await synthesizeAllScenesVoiceover(
+          updatedScenes,
+          undefined,
+          undefined,
+          ttsCfg.speed,
+          defaultInterval,
+          currentLang
+        );
+
+        const store = useProjectStore.getState();
+        store.batchSetScenes(batchRes.updatedScenes);
+        store.setAudioTrack(batchRes.track);
+
+        const storageState = useStorageStore.getState();
+        if (storageState.currentProjectId) {
+          await storageState
+            .saveProject(storageState.currentProjectId, {
+              ...store.dsl,
+              scenes: batchRes.updatedScenes,
+              audio: {
+                ...store.dsl.audio,
+                tracks: [batchRes.track],
+              },
+            })
+            .catch((err) => console.warn('[AutoTour] Failed to save chained voiceover:', err));
+        }
+      }
+
       toast.success(
-        t('autoTourVisionSuccess', '✨ 视觉大模型成功生成 4 幕电影级演播导览与高精度图元！')
+        chainVoiceover
+          ? t('autoTourVisionChainedSuccess', '✨ 视觉大模型导演与全分幕真人语音配音已一键就绪！')
+          : t('autoTourVisionSuccess', '✨ 视觉大模型成功生成 4 幕电影级演播导览与高精度图元！')
       );
       setShowConfirmOverwrite(false);
       onClose();
     } catch (err: any) {
       console.error('Failed to generate vision auto tour:', err);
+      const isQuotaExhausted =
+        err?.code === 'CREDITS_QUOTA_EXHAUSTED' ||
+        err?.statusCode === 402 ||
+        err?.response?.status === 402 ||
+        err?.message?.includes('云端 AI 算力点已耗尽') ||
+        err?.message?.includes('Insufficient AI Compute Credits');
+
+      if (isQuotaExhausted) {
+        setShowInSituTopup(true);
+        toast.error('AI 智能导演算力点已耗尽，请在下方原位加购算力加油包');
+        return;
+      }
+
       const msg = err?.message || String(err);
       toast.error(`${t('autoTourVisionError', '视觉大模型生成失败')}`, {
         id: 'focusflow-vision-tour-error',
@@ -339,7 +408,14 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
                   }`}
                 />
                 <span className="text-muted-foreground">
-                  {visionCreds.isKeyReady ? (
+                  {visionCreds.isManaged ? (
+                    <span className="text-foreground font-medium flex items-center gap-1">
+                      <span>{t('statusReadyPrefix', '已就绪')}</span>
+                      <span className="text-primary font-semibold">
+                        (⭐ {t('managedVisionTitle', isEn ? 'Cloud Managed' : '云端托管智能导演')} · {visionCreds.model} · {isEn ? '10 pts/run' : '每次 10 算力点'})
+                      </span>
+                    </span>
+                  ) : visionCreds.isKeyReady ? (
                     <span className="text-foreground font-medium">
                       {t('statusReadyPrefix', '已就绪')} (
                       {visionCreds.isInherited
@@ -355,11 +431,38 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
                 </span>
               </div>
               {visionCreds.isKeyReady && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono">
-                  Ready
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono font-medium">
+                  {visionCreds.isManaged ? (isEn ? 'Ready · No Key' : 'Ready · 免 Key') : 'Ready'}
                 </span>
               )}
             </div>
+
+            {/* 原位扫码收银台抽屉 (额度耗尽时自动展开) */}
+            {showInSituTopup && (
+              <div className="p-4 rounded-xl border border-border bg-card shadow-inner space-y-3 animate-in fade-in zoom-in-98 duration-150">
+                <div className="flex items-center justify-between pb-2 border-b border-border/60">
+                  <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-primary" />
+                    <span>{t('topupVisionAddon', isEn ? 'Add AI Vision Compute Add-on' : '加购 AI 智能导演算力加油包')}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowInSituTopup(false)}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    {t('collapse', isEn ? 'Collapse' : '收起')}
+                  </button>
+                </div>
+                <InSituAddonPicker
+                  workspaceId={getActiveWorkspaceId() || 'tumio-dev'}
+                  quotaType="COMPUTE_CREDITS"
+                  onSuccess={() => {
+                    setShowInSituTopup(false);
+                    toast.success(isEn ? '🎉 Credits added successfully! You can now proceed.' : '🎉 算力点已到账，可直接点击下方按钮继续生成！');
+                  }}
+                />
+              </div>
+            )}
 
             {/* 特性要点 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-muted-foreground pt-1">
@@ -394,16 +497,58 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
             >
               <div className="flex items-center gap-1.5 font-semibold text-foreground/90">
                 <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                <span>{t('consNoticeLabel', '局限性与短板 (Cons)：')}</span>
+                <span>{t('consNoticeLabel', '使用说明与提示 (Notes)：')}</span>
               </div>
               <ul className="list-disc list-inside text-[11px] text-muted-foreground dark:text-muted-foreground/90 space-y-0.5 pl-5">
-                <li>{t('autoTourMode2Cons1', '需自备 OpenAI / Claude / Gemini 多模态 API Key')}</li>
-                <li>{t('autoTourMode2Cons2', '需外发图片进行云端推理，耗时约 2 ~ 4 秒')}</li>
+                {visionCreds.isManaged ? (
+                  <>
+                    <li>
+                      {isEn
+                        ? 'Featured Gemini 3.8 Flash multimodal reasoning engine (latency ~2-4s)'
+                        : '官方精选 Gemini 3.8 Flash 视觉推理引擎，耗时约 2 ~ 4 秒'}
+                    </li>
+                    <li>
+                      {isEn
+                        ? 'Costs 10 compute credits per run, with in-situ addon topup support'
+                        : '每次生成消耗 10 算力点，支持原位快速加购算力加油包'}
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>{t('autoTourMode2Cons1', '需自备 OpenAI / Claude / Gemini 多模态 API Key')}</li>
+                    <li>{t('autoTourMode2Cons2', '需外发图片进行云端推理，耗时约 2 ~ 4 秒')}</li>
+                  </>
+                )}
                 <li>{t('autoTourMode2Cons3', '涉密内部架构图需注意企业数据合规安全')}</li>
               </ul>
             </div>
 
-            {/* 操作触发按钮：未配置 Key 时展示禁用态并引导配置；就绪后激活生成 */}
+            {/* 产品流一键串联选项：同时生成语音旁白 */}
+            <div className="p-3 rounded-xl bg-purple-500/5 border border-purple-500/20 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-purple-500 shrink-0" />
+                <div>
+                  <div className="text-xs font-medium text-foreground">
+                    {t('chainVoiceoverToggle', '初始化完成后同时生成 AI 真人语音旁白 (Auto-synthesize)')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t('chainVoiceoverNotice', '一键完成视觉导览编排与多幕配音，并自动对齐时间轴时长')}
+                  </div>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={chainVoiceover}
+                  onChange={(e) => setChainVoiceover(e.target.checked)}
+                  className="sr-only peer"
+                  data-testid="chain-voiceover-checkbox"
+                />
+                <div className="w-9 h-5 bg-muted-foreground/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+              </label>
+            </div>
+
+            {/* 操作触发按钮：未配置 Key 且非托管时展示禁用态并引导配置；就绪后激活生成 */}
             <div className="flex justify-end pt-1">
               {!visionCreds.isKeyReady ? (
                 <Button
@@ -432,7 +577,11 @@ export function AutoTourModal({ isOpen, onClose, onGenerateHeuristicTour }: Auto
                   ) : (
                     <>
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>{t('autoTourMode2Submit', '一键视觉大模型生成')}</span>
+                      <span>
+                        {visionCreds.isManaged
+                          ? (isEn ? '✨ Generate with Vision AI (No Key)' : '✨ 一键视觉大模型生成 (免 Key)')
+                          : t('autoTourMode2Submit', '一键视觉大模型生成')}
+                      </span>
                     </>
                   )}
                 </Button>
