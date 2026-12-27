@@ -2,3 +2,11 @@ packages:
   - 'packages/*'
   - 'apps/*'
   - 'tooling/*'
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  argon2: true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: true
+  workerd: true

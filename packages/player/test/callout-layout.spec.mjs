@@ -9,6 +9,15 @@ import {
   computeSmartDockingUpdate,
   pickBestDockingAnchor,
   resolveScaledCalloutAnchorPoint,
+  clampCameraState,
+  projectCanvasRectToViewport,
+  viewportPointToCanvas,
+  computeRectIntersection,
+  computeViewportClipping,
+  resolveCalloutScreenRect,
+  identifyContainerBoxIds,
+  findSafeCalloutPositions,
+  pickNonOverlappingDockingAnchor,
   MotionAnimator,
   FocusFlowPlayer,
 } from '../src/index.js';
@@ -317,6 +326,101 @@ describe('callout-layout shared geometry & docking engine', () => {
       player.destroy();
     } finally {
       cleanup();
+    }
+  });
+
+  it('projects canvas rectangles accurately with center-origin camera and inverse-projects round-trip', () => {
+    const cam = { zoom: 2.0, x: -24.5, y: -20.1 };
+    const q1Rect = { x: 32, y: 108, width: 916, height: 430 };
+    const vpRect = projectCanvasRectToViewport(q1Rect, cam, 1920, 1080);
+
+    // 960 + 2 * (32 - 960 + 470.4) = 44.8
+    assert.ok(Math.abs(vpRect.left - 44.8) < 0.01);
+    assert.ok(Math.abs(vpRect.width - 1832) < 0.01);
+    assert.ok(Math.abs(vpRect.height - 860) < 0.01);
+
+    const roundTrip = viewportPointToCanvas(vpRect.left, vpRect.top, cam, 1920, 1080);
+    assert.ok(Math.abs(roundTrip.x - 32) < 0.01);
+    assert.ok(Math.abs(roundTrip.y - 108) < 0.01);
+
+    // Also verifies camera clamping at zoom=1.0 and 2560x1560 non-1080p baseline
+    assert.deepEqual(clampCameraState({ zoom: 1.0, x: 25, y: -25 }), { zoom: 1.0, x: 0, y: 0 });
+    const wideVp = projectCanvasRectToViewport({ x: 48, y: 36, width: 2464, height: 108 }, { zoom: 1.7, x: 36.3, y: 37.2 }, 2560, 1560);
+    assert.ok(wideVp.width > 2464);
+  });
+
+  it('computes screen bounding rect with anti-scale, intersection padding, and viewport clipping', () => {
+    const cam = { zoom: 2.0, x: -24.5, y: -20.1 };
+    const callout = {
+      id: 'c-abs',
+      position: { left: '6.5%', top: '44.8%' },
+      title: 'Test',
+      desc: 'Body',
+    };
+    const playbackRect = resolveCalloutScreenRect(callout, [], cam, { width: 420, height: 120 }, 1920, 1080, 1.0);
+    // scaleFactor = 0.5 -> canvas width = 210 -> projected width at zoom=2 is 420
+    assert.ok(Math.abs(playbackRect.width - 420) < 0.01);
+    assert.ok(Math.abs(playbackRect.height - 120) < 0.01);
+
+    const renderRect = resolveCalloutScreenRect(callout, [], cam, { width: 420, height: 120 }, 1920, 1080, 1.35);
+    assert.ok(Math.abs(renderRect.width - 420 * 1.35) < 0.01);
+
+    const hit = computeRectIntersection(
+      { left: 100, top: 100, width: 200, height: 100 },
+      { left: 295, top: 150, width: 100, height: 100 },
+      8,
+    );
+    assert.equal(hit.intersects, true);
+    assert.equal(hit.rawIntersects, true);
+    assert.equal(hit.rawArea, 5 * 50);
+
+    const clip = computeViewportClipping({ left: -10, top: 20, width: 200, height: 100 }, 1920, 1080, 0);
+    assert.equal(clip.clipped, true);
+    assert.equal(clip.left, 10);
+
+    // Weighted CJK vs ASCII callout size estimation + fallback absolute position check
+    const enDims = estimateCalloutDimensions({
+      title: 'Kernel Decoupling',
+      desc: 'Ops cut from 377 to 42 (-89%), 1.8ms zero GC overhead.',
+      style: { fontSize: 17, titleFontSize: 15, maxWidth: 420 },
+    });
+    assert.ok(enDims.width <= 420 && enDims.height >= 90 && enDims.height <= 150);
+    const absPos = resolveCalloutPosition({ position: { left: '50%', top: '25%' } }, [], enDims, 1920, 1080);
+    assert.equal(absPos.x, 960);
+    assert.equal(absPos.y, 270);
+  });
+
+  it('identifies container boxes, recommends collision-free safe callout positions, and docks without overlapping siblings', () => {
+    const boxes = [
+      { id: 'box-q1', x: 32, y: 108, width: 916, height: 430 }, // container enclosing children
+      { id: 'box-target', x: 500, y: 300, width: 220, height: 100 },
+      { id: 'box-above-blocker', x: 480, y: 160, width: 260, height: 110 },
+    ];
+    const containers = identifyContainerBoxIds(boxes, 1920, 1080);
+    assert.equal(containers.has('box-q1'), true);
+    assert.equal(containers.has('box-target'), false);
+
+    // Top anchor is blocked by box-above-blocker -> should avoid top and pick right
+    const anchor = pickNonOverlappingDockingAnchor(boxes[1], boxes, { width: 260, height: 100 }, 1920, 1080);
+    assert.equal(anchor, 'right');
+
+    // Find safe callout positions avoiding occupied center band
+    const occupied = [
+      { left: 400, top: 300, width: 600, height: 300 },
+    ];
+    const safeCandidates = findSafeCalloutPositions(
+      { left: 16, top: 16, right: 1904, bottom: 1064 },
+      occupied,
+      { width: 320, height: 120 },
+      { left: 500, top: 350 },
+      { baseWidth: 1920, baseHeight: 1080, padding: 8, limit: 3 },
+    );
+    assert.ok(safeCandidates.length > 0);
+    for (const cand of safeCandidates) {
+      const hit = computeRectIntersection(cand.screenRect, occupied[0], 0);
+      assert.equal(hit.intersects, false);
+      assert.ok(cand.canvasPos.left.endsWith('%'));
+      assert.ok(cand.canvasPos.top.endsWith('%'));
     }
   });
 });

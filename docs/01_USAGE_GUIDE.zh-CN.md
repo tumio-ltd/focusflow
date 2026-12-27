@@ -8,8 +8,8 @@
 
 | 元数据项         | 说明                                                               |
 | :--------------- | :----------------------------------------------------------------- |
-| **文档版本**     | `v2.0.0` (Studio 模式 A 纯前端离线自治完整版)                      |
-| **更新日期**     | `2026-08-31`                                                       |
+| **文档版本**     | `v2.1.0` (Studio 模式 A + Phase 4 空间动效与协同演播完整版)        |
+| **更新日期**     | `2026-12-14`                                                       |
 | **适用对象**     | 架构师、技术布道师、产品经理、研发 Leader、技术方案演示者          |
 | **系统定位**     | 新一代 0 依赖、纯前端、工业级架构演进动态可视化演播系统            |
 | **MVP 历史指南** | 参见历史备份手册 [`docs-internal/06_MVP_USAGE_GUIDE.md`](../docs-internal/06_MVP_USAGE_GUIDE.md) |
@@ -32,6 +32,7 @@
   - [3.4 8 向锚点捕捉与平滑三次贝塞尔流光连线](#34-8-向锚点捕捉与平滑三次贝塞尔流光连线)
   - [3.5 接口脉冲圆点与阶梯毛玻璃解说气泡](#35-接口脉冲圆点与阶梯毛玻璃解说气泡)
   - [3.6 右侧属性检查器 (RightInspector) 实时联动](#36-右侧属性检查器-rightinspector-实时联动)
+  - [3.7 Phase 4 高级空间动效与演播交互指南](#37-phase-4-高级空间动效与演播交互指南)
 - [4. 多场景编排、图层矩阵与时间旅行 (Step 3)](#4-多场景编排图层矩阵与时间旅行-step-3)
   - [4.1 底部时间轴场景卡片流与原生 HTML5 拖拽重排](#41-底部时间轴场景卡片流与原生-html5-拖拽重排)
   - [4.2 场景双击内联重命名与复制/删除操作](#42-场景双击内联重命名与复制删除操作)
@@ -174,6 +175,29 @@ FocusFlow Studio 采用工业级五栏式工作台布局，所有操作区域各
 - **运镜动力学**：精准微调放大倍率（Zoom）、运镜过渡时长（Duration，默认 1.2s）与缓动曲线；
 - **图层可见性开关**：展开“当前场景图元”列表，支持对当前场景内的每一个选框、连线、圆点和气泡进行一键显隐勾选；
 - **图元删除**：在检查器中点击垃圾桶图标即可一键清除无效图元。
+
+---
+
+### 3.7 Phase 4 高级空间动效与演播交互指南
+
+在 Studio 工作台的右侧检查器与画布缩放胶囊中，已全面集成 Phase 4 空间动效与协同演播能力：
+
+1. **演播室底框与环境氛围光 (Studio Backdrop)**：
+   - 在检查器 **Studio Backdrop** 选择器中切换四种舞台质感：`Original` (`none`)、`Obsidian` (`obsidian`，黑曜石暗角 + 自动主题边缘光，新建工程默认)、`Frosted` (`frosted`，16px 圆角悬浮磨砂亚克力板) 与 `Blueprint` (`blueprint-dark`，32px 科技蓝网格 + 白底架构图一键反色)；
+   - 播放态也可通过 `player.setBackdropPreset(preset)` 实时切换。
+2. **空间运镜档位与 2.5D 云台控制 (Camera Kinematics)**：
+   - 在检查器 **Camera Kinematics** 切换全局动效档位：
+     - **`Classic 2D` (`classic`)**：纯 2D 直线缓动运镜，兼容历史老工程；
+     - **`Smooth Arc` (`smooth`)**：自动启用 **Parabolic W-Curve 防眩晕抛物线运镜**（跨距 `> 0.35` 时先拉远升空、高空横扫、再俯冲聚焦，并伴随 15% 中段暗角聚焦）；
+     - **`Cinematic 3D` (`cinematic`)**：在 `Smooth Arc` 基础上激活 **2.5D/3D 云台微倾角**（含下钻节点目标偏移 Pitch/Yaw）、**Z 轴三层视差**（Backdrop `-80px` / 核心图层 `0` / Callout `+60px`）、**动态拉焦景深 (DoF ≤ 2.8px)** 与 **虚拟点光源高光**；启用后可在下方滑块调节 **Gimbal Tilt Limit (`1.5° ~ 4.5°`)** 与 **Z-Parallax Strength (`0% ~ 150%`)**。
+3. **光标驱动自适应运镜 (Cursor-Driven Auto-Zoom)**：
+   - 点击画布右下角缩放胶囊中的 **Cursor Auto-Zoom** 开关按钮即可开启实时跟踪：鼠标悬停驻留超过 `400ms` 自动平滑放大（命中 Box 时 `1.45x`，空白区 `1.35x`），左键点击触发 `1.5x` 聚焦，高速扫过画布（`>= 900px/s`）或离开画布时自动退回 `1.0x` 全景；
+   - 录制演练完成后，点击画布顶部 HUD 胶囊中的 **Extract Scenes**，即可将光标轨迹自动抽稀合并为标准的离散分幕 `DslScene[]`。
+4. **双态/多情景动态推演视图 (Dual-State Simulation View)**：
+   - 在检查器 **Dual-State Simulation** 区域可一键注入三大内置推演预设：**`+ Failover Drill`**（故障宕机 `DOWN` + 链路熔断 `×` + 旁路切流 `FAILOVER`）、**`+ Before/After`**（瓶颈拥堵 vs 优化提速）与 **`+ Peak Load`**（10x 峰值压测与限流）；
+   - 支持在 `Baseline` 与各推演变体之间一键切换对比，也可点击 **Bind State to Current Scene** 将特定状态绑定到当前分幕，在播放与导出时自动切换。
+5. **液态多焦点协同视口 (Liquid MultiFocus)**：
+   - 在 DSL `scene.multiFocus` 中声明主/次双焦点（支持右下角磨砂画中画 `pip-corner` 与 50/50 竖向分屏 `split-vertical`），次视口采用 `12px` 亚克力磨砂隔离并与主视口 3D 倾角/DoF 解耦，可通过 `bridgePathIds` 在双视口间绘制实时脉冲引导线。
 
 ---
 
@@ -435,21 +459,29 @@ FocusFlow Studio 采用工业级五栏式工作台布局，所有操作区域各
 
 ## 附录：FocusFlow 核心动效体系与物理模型说明
 
-FocusFlow 播放引擎内置 6 大工业级物理动效体系，所有动效均在 60FPS 硬件加速轨道上运行：
+FocusFlow 播放引擎内置以下核心硬件加速动效与空间演播体系，所有动效均在 60FPS 合成轨道上运行（并由纯函数时间轴确保离线 4K 视频导出一致性）：
 
-1. **Cinema Camera Kinematics（电影级运镜动力学）**：
-   采用标准三次贝塞尔缓动 `cubic-bezier(0.4, 0.0, 0.2, 1.0)` 进行 Scale & Pan 视口映射与重心平滑推移。
-2. **Neon Glow Pulse（霓虹辉光与边缘呼吸）**：
-   SVG 高斯模糊滤镜 (`#ff-glow`) + 动态 `drop-shadow` 呈现高端科技感边缘辉光。
-3. **Stream Data Flow（三次贝塞尔流光数据流）**：
-   利用 8 向法线向量推导控制点，结合 `stroke-dasharray` 与 `stroke-dashoffset` 实现连贯的高速流光动画。
-4. **Endpoint Pulse Rings（端点脉冲光环）**：
+1. **Cinema Camera Kinematics（电影级直线与 W-Curve 抛物线运镜）**：
+   默认采用 `cubic-bezier(0.4, 0.0, 0.2, 1.0)` 平滑推移；在 `smooth` / `cinematic` 档位或显式 `transitionCurve: 'parabolic'` 下，大跨度切换自动切换为对数缩放 **Parabolic W-Curve**（升空拉远 ➔ 高空横扫 ➔ 俯冲着陆），配合自适应时长（`0.6s ~ 2.0s`）与中段 15% 动态暗角彻底消除眩晕。
+2. **2.5D/3D Gimbal Tilt, Z-Parallax & Pull-Focus DoF（受控云台倾角、Z 轴视差与动态拉焦）**：
+   `cinematic` 档位激活 `perspective: 1400px` 空间合成：底图与矢量 SVG 严守 `Z = 0` 对齐，Backdrop（`Z = -80px`）与 Callout（`Z = +60px`）形成三层视差；伴随临界阻尼归零的微倾角（Pitch/Yaw/Roll）、飞越拉焦模糊（DoF ≤ 2.8px）与点光源扫光，着陆静止时 100% 归零。
+3. **Studio Backdrop Layer（演播室氛围底框与工程蓝图反色）**：
+   提供 `obsidian`（主题自适应边缘氛围光 + 暗角）、`frosted`（16px 圆角悬浮磨砂亚克力板）与 `blueprint-dark`（网格底板 + 白底架构图智能反色）预设。
+4. **Neon Glow Pulse（霓虹辉光与边缘呼吸）**：
+   SVG 高斯模糊滤镜 (`#ff-glow`) + 动态 `drop-shadow` 呈现高端科技感边缘辉光，支持 Box 周长生长与高 DPI 闭合补偿。
+5. **Stream Data Flow（三次贝塞尔流光数据流）**：
+   利用 8 向法线向量推导控制点，结合 `stroke-dasharray` 与 `stroke-dashoffset` 实现 `draw`（生长）、`stream`（流光）与 `pulse`（呼吸）动画。
+6. **Endpoint Pulse Rings（端点脉冲光环）**：
    双层同心圆结构，外环进行 1.8s 无限循环的扩散涟漪，强化接口交互存在感。
-5. **Staggered Frosted Glass Callouts（阶梯弹入毛玻璃气泡）**：
-   CSS `backdrop-filter: blur(12px)` 结合 0.15s 阶梯出场延时与回弹曲线，呈现层次分明的文字解读。
-6. **PiP Inset Drill-down（画中画实景下钻动画）**：
-   支持在宏观拓扑图上方以 `zoom-fade` 动效弹入局部微观实景截图，展示深层次代码或链路详情。
+7. **Staggered Frosted Glass Callouts（阶梯弹入毛玻璃气泡）**：
+   CSS `backdrop-filter: blur(12px)` 结合 Camera-First 阶梯出场延时与边缘锚定反缩放补偿，呈现层次分明的文字解读。
+8. **Dynamic Image Overlays（动态贴图与转场）**：
+   支持 `fade`、`zoom-fade`、`slide-up`、`cross-fade`、`radial-reveal`、`wipe-right`、`wipe-down`、`shrink-fade`、`grow-fade` 等局部实景下钻与跨幕叠化动效。
+9. **Cursor-Driven Auto-Zoom（光标驱动自适应缩放与轨迹成幕）**：
+   通过二阶临界阻尼弹簧模型实时追踪指针驻留（`> 400ms`）与点击热点（`1.0x ~ 1.5x`），支持一键抽稀固化为离散 `DslScene[]` 关键帧。
+10. **Liquid MultiFocus & Dual-State Simulation（液态多焦点协同视口与双态动态推演）**：
+    支持 `pip-corner` / `split-vertical` 毛玻璃正交双视口与跨区流光桥接线；支持同一工程内无损切换 `Baseline` 与 `Variant`（节点脉冲/告警/徽章 + 链路 `boost` / `stalled` / `cut` 熔断符号）。
 
 ---
 
-_FocusFlow Architecture & Developer Relations Group · 2026.08_
+_FocusFlow Architecture & Developer Relations Group · 2026.12_

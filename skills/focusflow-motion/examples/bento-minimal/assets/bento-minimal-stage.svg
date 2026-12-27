@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" fill="none">
+  <defs>
+    <radialGradient id="stageBg" cx="50%" cy="0%" r="110%">
+      <stop offset="0%" stop-color="#f8f9fb"/>
+      <stop offset="62%" stop-color="#f1f3f6"/>
+      <stop offset="100%" stop-color="#e8ecf1"/>
+    </radialGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.05"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.04"/>
+    </filter>
+    <filter id="pillShadow" x="-15%" y="-20%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <linearGradient id="areaBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", "Menlo", monospace; }
+    </style>
+  </defs>
+
+  <!-- Soft Neutral Canvas -->
+  <rect width="1920" height="1080" fill="url(#stageBg)"/>
+
+  <!-- Subtle Hairline Grid (Low Contrast) -->
+  <g stroke="#0f172a" stroke-opacity="0.03" stroke-width="1">
+    <line x1="160" y1="0" x2="160" y2="1080"/>
+    <line x1="1760" y1="0" x2="1760" y2="1080"/>
+    <line x1="0" y1="140" x2="1920" y2="140"/>
+    <line x1="0" y1="980" x2="1920" y2="980"/>
+  </g>
+
+  <!-- Top Minimal Chrome Bar -->
+  <g transform="translate(160, 58)">
+    <circle cx="14" cy="24" r="6" fill="#0f172a"/>
+    <circle cx="34" cy="24" r="6" fill="#cbd5e1"/>
+    <text x="58" y="31" class="sans" font-size="22" font-weight="600" fill="#0f172a" letter-spacing="-0.4">FocusFlow Studio</text>
+    <text x="250" y="30" class="sans" font-size="16" font-weight="500" fill="#64748b">Motion System</text>
+
+    <!-- Center Segmented Navigation Pill -->
+    <g transform="translate(590, 0)">
+      <rect width="420" height="48" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+      <rect x="6" y="6" width="118" height="36" rx="18" fill="#18181b" filter="url(#pillShadow)"/>
+      <text x="65" y="30" text-anchor="middle" class="sans" font-size="15" font-weight="600" fill="#ffffff">Overview</text>
+      <text x="190" y="30" text-anchor="middle" class="sans" font-size="15" font-weight="500" fill="#475569">Physics</text>
+      <text x="285" y="30" text-anchor="middle" class="sans" font-size="15" font-weight="500" fill="#475569">Queue</text>
+      <text x="370" y="30" text-anchor="middle" class="sans" font-size="15" font-weight="500" fill="#475569">Export</text>
+    </g>
+
+    <!-- Right Status Pill -->
+    <g transform="translate(1418, 6)">
+      <rect width="182" height="36" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+      <circle cx="20" cy="18" r="4.5" fill="#10b981"/>
+      <text x="35" y="23" class="mono" font-size="13" font-weight="600" fill="#0f172a">60 FPS · READY</text>
+    </g>
+  </g>
+
+  <!-- Card A: Top-Left (Response Time / Latency) -->
+  <g id="card-latency" transform="translate(160, 152)">
+    <rect width="520" height="376" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="36" y="54" class="sans" font-size="15" font-weight="600" fill="#64748b">SETTLE LATENCY</text>
+    <rect x="386" y="32" width="98" height="30" rx="15" fill="#eff6ff"/>
+    <text x="435" y="52" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#2563eb">zeta = 1.0</text>
+
+    <text x="36" y="128" class="sans" font-size="56" font-weight="700" fill="#0f172a" letter-spacing="-1.6">14.2</text>
+    <text x="164" y="128" class="sans" font-size="24" font-weight="500" fill="#64748b">ms</text>
+    <text x="36" y="162" class="sans" font-size="16" font-weight="400" fill="#64748b">Critically damped settle with zero overshoot</text>
+
+    <!-- Restrained Vector Curve Area -->
+    <path d="M 36 312 C 110 310, 148 228, 224 228 C 288 228, 326 246, 392 246 L 484 246 L 484 328 L 36 328 Z" fill="url(#areaBlue)"/>
+    <path d="M 36 312 C 110 310, 148 228, 224 228 C 288 228, 326 246, 392 246 L 484 246" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+    <line x1="36" y1="246" x2="484" y2="246" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 6"/>
+    <circle cx="224" cy="228" r="6" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+    <circle cx="392" cy="246" r="5" fill="#18181b"/>
+    <text x="36" y="348" class="mono" font-size="12" fill="#94a3b8">0 ms</text>
+    <text x="206" y="348" class="mono" font-size="12" fill="#64748b">peak</text>
+    <text x="442" y="348" class="mono" font-size="12" fill="#94a3b8">520 ms</text>
+  </g>
+
+  <!-- Card B: Top-Center (Active Camera / W-Curve Trajectory) -->
+  <g id="card-camera" transform="translate(716, 152)">
+    <rect width="632" height="376" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="36" y="54" class="sans" font-size="15" font-weight="600" fill="#64748b">CAMERA TRAJECTORY</text>
+    <rect x="462" y="32" width="134" height="30" rx="15" fill="#18181b"/>
+    <text x="529" y="52" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#ffffff">Parabolic W-Curve</text>
+
+    <text x="36" y="106" class="sans" font-size="28" font-weight="600" fill="#0f172a" letter-spacing="-0.6">Lift, glide, then settle precisely</text>
+    <text x="36" y="138" class="sans" font-size="16" fill="#64748b">Pulls back slightly on long pans so context never gets lost.</text>
+
+    <!-- Spatial Map Mini-Diagram -->
+    <rect x="36" y="170" width="560" height="170" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <g transform="translate(72, 204)">
+      <rect width="128" height="84" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="18" y="20" width="52" height="8" rx="4" fill="#cbd5e1"/>
+      <rect x="18" y="38" width="84" height="8" rx="4" fill="#e2e8f0"/>
+      <text x="18" y="68" class="mono" font-size="12" font-weight="600" fill="#64748b">VIEW A</text>
+    </g>
+    <g transform="translate(428, 204)">
+      <rect width="128" height="84" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+      <rect x="18" y="20" width="58" height="8" rx="4" fill="#2563eb"/>
+      <rect x="18" y="38" width="86" height="8" rx="4" fill="#bfdbfe"/>
+      <text x="18" y="68" class="mono" font-size="12" font-weight="600" fill="#2563eb">VIEW B</text>
+    </g>
+    <path d="M 200 246 C 266 184, 362 184, 428 246" stroke="#18181b" stroke-width="2.5" stroke-dasharray="6 6"/>
+    <circle cx="200" cy="246" r="5" fill="#18181b"/>
+    <circle cx="428" cy="246" r="6" fill="#2563eb"/>
+    <rect x="272" y="182" width="84" height="26" rx="13" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+    <text x="314" y="199" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#b45309">1.15x apex</text>
+    <text x="58" y="324" class="mono" font-size="12" fill="#94a3b8">smooth transition · cubic-bezier(.22,.8,.2,1)</text>
+  </g>
+
+  <!-- Card C: Bottom-Left (Render Queue) -->
+  <g id="card-queue" transform="translate(160, 564)">
+    <rect width="588" height="396" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="36" y="54" class="sans" font-size="15" font-weight="600" fill="#64748b">MOTION TIMING BASELINE</text>
+    <text x="552" y="54" text-anchor="end" class="mono" font-size="13" fill="#94a3b8">MS</text>
+
+    <!-- Row 1 -->
+    <g transform="translate(36, 94)">
+      <text x="0" y="22" class="sans" font-size="17" font-weight="600" fill="#0f172a">Press Response</text>
+      <text x="516" y="22" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#0f172a">90 - 150</text>
+      <rect x="0" y="38" width="516" height="10" rx="5" fill="#f1f5f9"/>
+      <rect x="0" y="38" width="112" height="10" rx="5" fill="#18181b"/>
+    </g>
+
+    <!-- Row 2 -->
+    <g transform="translate(36, 174)">
+      <text x="0" y="22" class="sans" font-size="17" font-weight="600" fill="#0f172a">Hover Highlight</text>
+      <text x="516" y="22" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#2563eb">200 - 320</text>
+      <rect x="0" y="38" width="516" height="10" rx="5" fill="#f1f5f9"/>
+      <rect x="0" y="38" width="224" height="10" rx="5" fill="#2563eb"/>
+    </g>
+
+    <!-- Row 3 -->
+    <g transform="translate(36, 254)">
+      <text x="0" y="22" class="sans" font-size="17" font-weight="600" fill="#0f172a">Panel Transition</text>
+      <text x="516" y="22" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#b45309">350 - 550</text>
+      <rect x="0" y="38" width="516" height="10" rx="5" fill="#f1f5f9"/>
+      <rect x="0" y="38" width="356" height="10" rx="5" fill="#d97706"/>
+    </g>
+
+    <line x1="36" y1="336" x2="552" y2="336" stroke="#f1f5f9" stroke-width="1.5"/>
+    <text x="36" y="366" class="sans" font-size="14" fill="#64748b">Trim idle dead time before speeding playback globally.</text>
+  </g>
+
+  <!-- Card D: Bottom-Center (Deterministic Seek Parity) -->
+  <g id="card-parity" transform="translate(784, 564)">
+    <rect width="564" height="396" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="36" y="54" class="sans" font-size="15" font-weight="600" fill="#64748b">DETERMINISTIC SEEK</text>
+    <rect x="424" y="32" width="104" height="30" rx="15" fill="#ecfdf5"/>
+    <text x="476" y="52" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#059669">PIXEL EXACT</text>
+
+    <text x="36" y="106" class="sans" font-size="28" font-weight="600" fill="#0f172a" letter-spacing="-0.6">Out-of-order frame parity</text>
+    <text x="36" y="138" class="sans" font-size="16" fill="#64748b">Repeated seeks land on identical pixels every run.</text>
+
+    <!-- Three Frame Thumbnails -->
+    <g transform="translate(36, 178)">
+      <rect width="144" height="114" rx="14" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+      <rect x="16" y="18" width="52" height="32" rx="6" fill="#dbeafe"/>
+      <rect x="78" y="18" width="50" height="32" rx="6" fill="#e2e8f0"/>
+      <rect x="16" y="60" width="112" height="16" rx="5" fill="#e2e8f0"/>
+      <text x="72" y="99" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#2563eb">f = 301</text>
+    </g>
+
+    <text x="195" y="241" text-anchor="middle" class="sans" font-size="22" font-weight="600" fill="#94a3b8">→</text>
+
+    <g transform="translate(210, 178)">
+      <rect width="144" height="114" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="16" y="18" width="52" height="32" rx="6" fill="#e2e8f0"/>
+      <rect x="78" y="18" width="50" height="32" rx="6" fill="#fef3c7"/>
+      <rect x="16" y="60" width="112" height="16" rx="5" fill="#e2e8f0"/>
+      <text x="72" y="99" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#475569">f = 1080</text>
+    </g>
+
+    <text x="369" y="241" text-anchor="middle" class="sans" font-size="22" font-weight="600" fill="#94a3b8">→</text>
+
+    <g transform="translate(384, 178)">
+      <rect width="144" height="114" rx="14" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+      <rect x="16" y="18" width="52" height="32" rx="6" fill="#dbeafe"/>
+      <rect x="78" y="18" width="50" height="32" rx="6" fill="#e2e8f0"/>
+      <rect x="16" y="60" width="112" height="16" rx="5" fill="#e2e8f0"/>
+      <text x="72" y="99" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="#2563eb">f = 301</text>
+    </g>
+
+    <rect x="36" y="322" width="492" height="44" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="56" y="350" class="mono" font-size="14" fill="#0f172a">Buffer.compare(frame301_a, frame301_b) === 0</text>
+  </g>
+
+  <!-- Card E: Right Tall Column (Export Output) -->
+  <g id="card-export" transform="translate(1384, 152)">
+    <rect width="376" height="808" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <text x="32" y="54" class="sans" font-size="15" font-weight="600" fill="#64748b">VECTOR OUTPUT</text>
+
+    <text x="32" y="114" class="sans" font-size="40" font-weight="700" fill="#0f172a" letter-spacing="-1.2">1920 × 1080</text>
+    <text x="32" y="148" class="sans" font-size="16" fill="#64748b">Drawn at target resolution. Crisp hairlines at any zoom.</text>
+
+    <line x1="32" y1="184" x2="344" y2="184" stroke="#f1f5f9" stroke-width="1.5"/>
+
+    <!-- Format List -->
+    <g transform="translate(32, 212)">
+      <rect width="312" height="84" rx="16" fill="#f8fafc" stroke="#18181b" stroke-width="1.5"/>
+      <text x="20" y="36" class="sans" font-size="17" font-weight="600" fill="#0f172a">H.264 MP4</text>
+      <text x="20" y="60" class="mono" font-size="13" fill="#64748b">60 fps · crisp text</text>
+      <rect x="228" y="27" width="64" height="30" rx="15" fill="#18181b"/>
+      <text x="260" y="47" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#ffffff">ACTIVE</text>
+    </g>
+
+    <g transform="translate(32, 314)">
+      <rect width="312" height="84" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+      <text x="20" y="36" class="sans" font-size="17" font-weight="600" fill="#0f172a">Standalone HTML</text>
+      <text x="20" y="60" class="mono" font-size="13" fill="#64748b">offline · zero deps</text>
+      <rect x="236" y="27" width="56" height="30" rx="15" fill="#f1f5f9"/>
+      <text x="264" y="47" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#475569">SVG</text>
+    </g>
+
+    <g transform="translate(32, 416)">
+      <rect width="312" height="84" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+      <text x="20" y="36" class="sans" font-size="17" font-weight="600" fill="#0f172a">Open Skill Pack</text>
+      <text x="20" y="60" class="mono" font-size="13" fill="#64748b">no email · no gate</text>
+      <rect x="234" y="27" width="58" height="30" rx="15" fill="#eff6ff"/>
+      <text x="263" y="47" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#2563eb">MIT</text>
+    </g>
+
+    <!-- Restrained Summary Stats -->
+    <g transform="translate(32, 540)">
+      <rect width="148" height="112" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="20" y="36" class="sans" font-size="13" font-weight="600" fill="#64748b">OVERSHOOT</text>
+      <text x="20" y="80" class="sans" font-size="34" font-weight="700" fill="#0f172a">0%</text>
+    </g>
+    <g transform="translate(196, 540)">
+      <rect width="148" height="112" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="20" y="36" class="sans" font-size="13" font-weight="600" fill="#64748b">READ HOLD</text>
+      <text x="20" y="80" class="sans" font-size="34" font-weight="700" fill="#0f172a">1.4s</text>
+    </g>
+
+    <!-- Charcoal Action Pill -->
+    <g transform="translate(32, 696)">
+      <rect width="312" height="60" rx="30" fill="#18181b" filter="url(#pillShadow)"/>
+      <text x="156" y="37" text-anchor="middle" class="sans" font-size="17" font-weight="600" fill="#ffffff">Export Presentation</text>
+    </g>
+  </g>
+</svg>

@@ -4,8 +4,8 @@
 
 # FocusFlow 架构全景与 DSL 数据契约包深度指南 (FocusFlow Architecture & DSL Guide)
 
-> **文档版本**: 1.0.0  
-> **更新日期**: 2026-09-24  
+> **文档版本**: 1.1.0  
+> **更新日期**: 2026-12-14  
 > **归档路径**: `docs/02_ARCHITECTURE_AND_DSL_GUIDE.zh-CN.md`  
 > **所属模块**: `@focusflow/dsl`, `@focusflow/player`, `apps/studio`, `apps/api`, `apps/render-worker`  
 > **核心源码**: `packages/dsl/src/schema.ts`, `packages/dsl/src/validator.ts`, `packages/dsl/src/json-schema.ts`, `packages/dsl/src/migrations/`, `packages/dsl/src/jobs.ts`
@@ -186,3 +186,38 @@ export class RenderVideoConsumer extends WorkerHost {
 | **数据流向** | 作为基础包，被应用单向引用 (`apps/* -> @focusflow/dsl`) | ❌ 严禁反向引用上层应用（如在 dsl 中引用 studio 的 store） |
 | **语法树演进**| 扩展字段必须向后兼容，并在 `migrations/` 中注册升维步进 | ❌ 严禁直接破坏已有字段含义或移除必填字段 |
 | **状态持有** | 纯工具函数库，无全局共享可变状态 (Stateless) | ❌ 严禁在模块内维护任何全局缓存变量或单例状态 |
+
+---
+
+## 5. Phase 4 空间动效、演播室底框与协同演播 DSL 契约
+
+在保持历史工程 100% 向后兼容的前提下（缺失新字段时自动降级为 `classic` 纯 2D 直线运镜与 `none` 纯黑舞台），[`schema.ts`](../packages/dsl/src/schema.ts) 与 [`validator.ts`](../packages/dsl/src/validator.ts) 新增了以下声明式动效契约字段：
+
+### 5.1 全局元数据扩展 (`DslMeta`)
+
+| 字段 | 类型 / 可选值 | 默认值 / 兜底 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **`motionProfile`** | `'classic' \| 'smooth' \| 'cinematic'` | 缺省兜底 `'classic'`；Studio 新建工程默认 `'smooth'` | 全局运镜档位：`classic` 纯 2D；`smooth` 启用 W-Curve 与 `obsidian` 底框；`cinematic` 叠加 2.5D 云台倾角、Z 轴视差与 DoF |
+| **`backdrop`** | `'none' \| 'obsidian' \| 'frosted' \| 'blueprint-dark'` | `smooth`/`cinematic` 默认 `'obsidian'`，否则 `'none'` | Layer -1 演播室底框预设（`blueprint-dark` 自动对底图应用工程蓝图反色） |
+| **`cinematic3D`** | `boolean \| DslCinematic3DConfig` | `motionProfile === 'cinematic'` 时自动开启 | 2.5D 云台与视差配置：`maxTiltAngle` (`0~6`, 默认 `4.5`)、`parallaxStrength` (`0~1.5`, 默认 `1.0`)、`enableDoF`、`enableSpecularSheen` |
+| **`variants`** | `StateVariant[]` | `undefined`（基准态） | 双态/多情景推演变体列表，每项含 `id`、`name`、`preset?`（`'failover-drill' \| 'before-after' \| 'peak-load' \| 'custom'`）、`elementOverrides` 与 `pathOverrides` |
+| **`activeVariantId`** | `string` (1~64 chars) | `undefined`（基准态） | 工程级默认激活的推演态 ID |
+
+### 5.2 分幕与摄像机扩展 (`DslScene` & `DslCamera`)
+
+| 字段 | 类型 / 可选值 | 校验约束 / 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **`camera.transitionCurve`** | `'parabolic' \| 'linear'` | 可选；大跨距（`dist > 0.35`）在 `smooth`/`cinematic` 下自动走 `'parabolic'` | 单幕运镜曲线覆写：`parabolic` 启用 W-Curve 拱形变焦（`dist > 0.05`）；`linear` 强制线性缓动 |
+| **`scene.cinematic3D`** | `boolean \| DslCinematic3DConfig` | 可选，优先于 `meta.cinematic3D` | 按分幕粒度开关或覆写 2.5D 云台、DoF 与点光源高光 |
+| **`scene.maxTiltAngle`** | `number` | `0 ~ 6`（默认 `4.5`） | 分幕级云台最大倾斜角封顶（deg） |
+| **`scene.parallaxStrength`** | `number` | `0 ~ 1.5`（默认 `1.0`） | 分幕级 Z 轴三层视差强度倍率 |
+| **`scene.multiFocus`** | `MultiFocusViewport` | 可选，`layout` 默认 `'pip-corner'`，模糊度默认 `12px` (`0~32`) | 液态多焦点双视口配置：`enabled`、`layout` (`'pip-corner' \| 'split-vertical'`)、`primaryFocus`、`secondaryFocus`、`bridgePathIds` |
+| **`scene.variantId`** | `string` (1~64 chars) | 可选，优先于 `meta.activeVariantId` | 为当前分幕绑定特定推演状态变体 |
+
+### 5.3 推演覆盖项与播放器运行时 API
+
+- **元素状态覆盖 (`SimulationElementOverride`)**：`elementId`、`tone?` (`'neutral' | 'positive' | 'warning' | 'danger' | 'accent' | 'muted'`)、`effect?` (`'none' | 'pulse' | 'alert-flash' | 'dim'`)、`badge?`（最长 48 字符，在 SVG Z=0 层渲染角标）。
+- **路径流态覆盖 (`SimulationPathOverride`)**：`pathId`、`flowMode` (`'stream' | 'boost' | 'cut' | 'stalled'`)、`tone?`（`cut` 模式自动在贝塞尔曲线中点渲染红色熔断 `×` 符号）。
+- **`FocusFlowPlayer` 运行时控制方法**：
+  - `player.setBackdropPreset(preset)`：运行时动态切换演播室底框预设；
+  - `player.setActiveVariant(variantId | null)` / `getActiveVariant()` / `getVariants()`：在基准态与推演态之间实时切换并触发 `'variantChange'` 事件。

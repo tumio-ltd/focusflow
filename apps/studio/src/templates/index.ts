@@ -73,15 +73,21 @@ export function getSceneVoiceoverScript(scene: SceneStep, lang: string = 'zh'): 
   return scene.titleI18n?.[normLang] || scene.title || '';
 }
 
+import {
+  resolveCalloutTitleByLang,
+  resolveCalloutDescByLang,
+  localizeTemplateDsl,
+} from '@/utils/localizeDsl';
+
 export function getCalloutTitle(callout: CalloutItem, lang: string = 'en'): string {
-  const normLang = lang.startsWith('zh') ? 'zh' : (lang.startsWith('en') ? 'en' : lang.toLowerCase());
-  return callout.titleI18n?.[normLang] || callout.titleI18n?.en || callout.title;
+  return resolveCalloutTitleByLang(callout, lang);
 }
 
 export function getCalloutDesc(callout: CalloutItem, lang: string = 'en'): string {
-  const normLang = lang.startsWith('zh') ? 'zh' : (lang.startsWith('en') ? 'en' : lang.toLowerCase());
-  return callout.descI18n?.[normLang] || callout.descI18n?.en || callout.desc;
+  return resolveCalloutDescByLang(callout, lang);
 }
+
+export { localizeTemplateDsl };
 
 export const ARCHITECTURE_TEMPLATES: ArchitectureTemplate[] = [
   {

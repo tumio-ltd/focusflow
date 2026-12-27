@@ -1,9 +1,13 @@
-import React, { ReactNode, useEffect, createContext, useContext } from 'react';
-import { Hand, Compass } from 'lucide-react';
+import React, { ReactNode, useEffect, useRef, createContext, useContext } from 'react';
+import { Hand, Compass, MousePointerClick, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { useCanvasGesture } from '@/hooks/useCanvasGesture';
 import { ZoomControls } from './ZoomControls';
 import { LaserCrosshairOverlay } from './LaserCrosshairOverlay';
 import { cameraToFrustumRect, parseAspectRatio, type CameraConfig } from '@/utils/cameraMath';
+import { CursorTrackingManager } from '@/utils/cursorTrackingManager';
+import { resolveBackdropAccent, resolveBackdropPreset } from '@focusflow/player';
 import { useEditorStore, useProjectStore } from '@/stores';
 
 export interface CanvasContextValue {
@@ -77,7 +81,27 @@ export function InfiniteCanvas({
     return () => ro.disconnect();
   }, []);
 
+  const { t } = useTranslation();
   const focusCameraVersion = useEditorStore((s) => s.focusCameraVersion);
+  const isCursorAutoZoomActive = useEditorStore((s) => s.isCursorAutoZoomActive);
+  const cursorLiveCamera = useEditorStore((s) => s.cursorLiveCamera);
+  const setCursorAutoZoomActive = useEditorStore((s) => s.setCursorAutoZoomActive);
+  const setCursorLiveCamera = useEditorStore((s) => s.setCursorLiveCamera);
+  const setActiveSceneIndex = useEditorStore((s) => s.setActiveSceneIndex);
+
+  const cursorTrackerRef = useRef<CursorTrackingManager | null>(null);
+  const [cursorClickCount, setCursorClickCount] = React.useState(0);
+  const transformRef = useRef(transform);
+  transformRef.current = transform;
+  const flyToCameraRef = useRef(flyToCamera);
+  flyToCameraRef.current = flyToCamera;
+
+  // Switching to manual scene playback cleanly disables Cursor Auto-Zoom
+  useEffect(() => {
+    if (isPlaying && isCursorAutoZoomActive) {
+      setCursorAutoZoomActive(false);
+    }
+  }, [isPlaying, isCursorAutoZoomActive, setCursorAutoZoomActive]);
 
   // 当处于播放态时，随着场景切换自动协同平滑运镜飞向当前场景摄像机
   useEffect(() => {
@@ -94,7 +118,157 @@ export function InfiniteCanvas({
   }, [focusCameraVersion, camera, flyToCamera]);
 
   const dsl = useProjectStore((s) => s.dsl);
+  const batchSetScenes = useProjectStore((s) => s.batchSetScenes);
+
+  // Cursor-Driven Auto-Zoom live capture & spring LookAt loop (ISSUE-16 Pillar 6)
+  useEffect(() => {
+    if (!isCursorAutoZoomActive || isPlaying) {
+      cursorTrackerRef.current?.stop();
+      return;
+    }
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    const tracker = cursorTrackerRef.current || new CursorTrackingManager();
+    cursorTrackerRef.current = tracker;
+    tracker.start(contentWidth, contentHeight, dsl.elements?.boxes || []);
+    setCursorClickCount(0);
+
+    let lastClientX = -1;
+    let lastClientY = -1;
+
+    const toCanvasPoint = (clientX: number, clientY: number) => {
+      const rect = container.getBoundingClientRect();
+      const curT = transformRef.current;
+      const safeScale = curT.scale > 0 ? curT.scale : 1;
+      const canvasX = (clientX - rect.left - curT.x) / safeScale;
+      const canvasY = (clientY - rect.top - curT.y) / safeScale;
+      const isOutside =
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom;
+      return { canvasX, canvasY, isOutside };
+    };
+
+    const handleMove = (e: PointerEvent) => {
+      if ((e.target as HTMLElement)?.closest?.('[data-testid="cursor-auto-zoom-hud"], [data-testid="zoom-controls-capsule"]')) {
+        return;
+      }
+      // Block transform-induced coordinate drift feedback loop when pointer is stationary on screen
+      if (lastClientX >= 0 && Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY) < 2) {
+        return;
+      }
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      const pt = toCanvasPoint(e.clientX, e.clientY);
+      tracker.recordPointerMove(pt.canvasX, pt.canvasY, performance.now(), pt.isOutside);
+    };
+
+    const handleDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      if ((e.target as HTMLElement)?.closest?.('[data-testid="cursor-auto-zoom-hud"], [data-testid="zoom-controls-capsule"]')) {
+        return;
+      }
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      const pt = toCanvasPoint(e.clientX, e.clientY);
+      if (!pt.isOutside) {
+        tracker.recordPointerDown(pt.canvasX, pt.canvasY, performance.now());
+        setCursorClickCount(tracker.getCapturedSceneCount());
+      }
+    };
+
+    const handleLeave = () => {
+      tracker.recordPointerMove(-1, -1, performance.now(), true);
+    };
+
+    container.addEventListener('pointermove', handleMove);
+    container.addEventListener('pointerdown', handleDown);
+    container.addEventListener('pointerleave', handleLeave);
+
+    let rafId: number | null = null;
+    let lastTime = performance.now();
+    let lastUiSync = 0;
+    let wasOffRest = false;
+
+    const tick = (now: number) => {
+      const dtSec = Math.max(0.001, Math.min(0.05, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const springCam = tracker.stepSpring(dtSec, now);
+      const isOffRest =
+        Math.abs(springCam.zoom - 1.0) > 0.002 ||
+        Math.abs(springCam.x) > 0.05 ||
+        Math.abs(springCam.y) > 0.05;
+      if (isOffRest) {
+        wasOffRest = true;
+        flyToCameraRef.current({ zoom: springCam.zoom, x: springCam.x, y: springCam.y });
+      } else if (wasOffRest) {
+        wasOffRest = false;
+        flyToCameraRef.current({ zoom: 1.0, x: 0, y: 0 });
+      }
+      if (now - lastUiSync >= 90) {
+        lastUiSync = now;
+        setCursorLiveCamera({ zoom: springCam.zoom, x: springCam.x, y: springCam.y });
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      container.removeEventListener('pointermove', handleMove);
+      container.removeEventListener('pointerdown', handleDown);
+      container.removeEventListener('pointerleave', handleLeave);
+      tracker.stop();
+    };
+  }, [isCursorAutoZoomActive, isPlaying, contentWidth, contentHeight, dsl.elements?.boxes, setCursorLiveCamera]);
+
+  const handleExtractCursorScenes = React.useCallback(() => {
+    const tracker = cursorTrackerRef.current;
+    const condensed = tracker
+      ? tracker.condenseToScenes()
+      : new CursorTrackingManager().condenseToScenes();
+    batchSetScenes(condensed);
+    setActiveSceneIndex(0);
+    setCursorAutoZoomActive(false);
+    fitToScreen();
+    toast.success(
+      t('cursorAutoZoomExtractedToast', {
+        count: condensed.length,
+        defaultValue: `Extracted ${condensed.length} scenes from cursor trajectory`,
+      }),
+    );
+  }, [batchSetScenes, setActiveSceneIndex, setCursorAutoZoomActive, fitToScreen, t]);
   const targetAspect = parseAspectRatio(dsl.meta?.viewport?.aspectRatio);
+  const backdropPreset = resolveBackdropPreset(dsl.meta);
+  const backdropAccent = resolveBackdropAccent(dsl);
+
+  const stageSurfaceStyle: React.CSSProperties =
+    backdropPreset === 'obsidian'
+      ? {
+          background:
+            'radial-gradient(120% 100% at 50% 45%, #0f172a 0%, #050811 72%, #020307 100%)',
+        }
+      : backdropPreset === 'frosted'
+        ? {
+            background:
+              'radial-gradient(120% 105% at 50% 0%, #1e293b 0%, #0b1120 64%, #04070f 100%)',
+          }
+        : backdropPreset === 'blueprint-dark'
+          ? {
+              background:
+                'radial-gradient(circle at 50% 45%, #0c1f38 0%, #071324 72%, #030914 100%)',
+            }
+          : backdropPreset === 'light-studio'
+            ? {
+                background:
+                  'radial-gradient(125% 110% at 50% 0%, #f8fafc 0%, #eef1f5 62%, #e5e9f0 100%)',
+              }
+            : {};
 
   // 视口边缘吸附雷达几何运算：检测取景框是否脱离当前屏幕视口窗口
   const radarInfo = React.useMemo(() => {
@@ -174,29 +348,73 @@ export function InfiniteCanvas({
       <div
         ref={containerRef}
         data-testid="infinite-canvas-container"
-        className={`relative w-full h-full overflow-hidden select-none bg-canvas touch-none ${
+        data-backdrop={backdropPreset}
+        style={stageSurfaceStyle}
+        className={`relative w-full h-full overflow-hidden select-none bg-canvas touch-none transition-colors duration-300 ${
           isPanning || isSpacePressed ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
         } ${className}`}
         {...pointerHandlers}
       >
+        {/* 0. Layer -1: Studio Backdrop Ambient Glow & Vignette (Behind Z=0 Canvas) */}
+        {backdropPreset !== 'none' && (
+          <div
+            data-testid="studio-backdrop-layer"
+            data-backdrop={backdropPreset}
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                backdropPreset === 'obsidian'
+                  ? `radial-gradient(ellipse 68% 58% at 50% 50%, color-mix(in srgb, ${backdropAccent} 16%, transparent), transparent 72%)`
+                  : backdropPreset === 'frosted'
+                    ? `radial-gradient(ellipse 62% 54% at 50% 46%, color-mix(in srgb, ${backdropAccent} 14%, transparent), transparent 70%)`
+                    : backdropPreset === 'light-studio'
+                      ? 'radial-gradient(ellipse 72% 62% at 50% 42%, rgba(255, 255, 255, 0.72), transparent 72%)'
+                      : 'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(56, 189, 248, 0.12), transparent 72%)',
+            }}
+          />
+        )}
+
         {/* 1. 科技点阵背景网格 (Grid Matrix) */}
         <div
           className="absolute inset-0 pointer-events-none opacity-25"
           style={{
-            backgroundImage: 'radial-gradient(var(--primary) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-            backgroundPosition: `${((transform.x % 24) + 24) % 24}px ${((transform.y % 24) + 24) % 24}px`,
+            backgroundImage:
+              backdropPreset === 'blueprint-dark'
+                ? 'linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px)'
+                : 'radial-gradient(var(--primary) 1px, transparent 1px)',
+            backgroundSize: backdropPreset === 'blueprint-dark' ? '32px 32px' : '24px 24px',
+            backgroundPosition:
+              backdropPreset === 'blueprint-dark'
+                ? `${((transform.x % 32) + 32) % 32}px ${((transform.y % 32) + 32) % 32}px`
+                : `${((transform.x % 24) + 24) % 24}px ${((transform.y % 24) + 24) % 24}px`,
           }}
         />
 
         {/* 2. 核心 GPU 几何变换视口层 (Transform Content Layer - 亚像素高精浮点变换，杜绝整数化量化阶跃抖动) */}
         <div
           data-testid="canvas-content-layer"
-          className="absolute origin-top-left ring-1 ring-border/40"
+          className={`absolute origin-top-left ring-1 ${
+            backdropPreset === 'frosted'
+              ? 'rounded-2xl ring-white/15'
+              : backdropPreset === 'light-studio'
+                ? 'rounded-2xl ring-slate-900/5'
+                : 'ring-border/40'
+          }`}
           style={{
             width: `${contentWidth}px`,
             height: `${contentHeight}px`,
             transform: `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.scale})`,
+            boxShadow:
+              backdropPreset === 'obsidian'
+                ? `0 0 64px color-mix(in srgb, ${backdropAccent} 20%, transparent), 0 24px 60px rgba(0, 0, 0, 0.68)`
+                : backdropPreset === 'frosted'
+                  ? `0 24px 64px rgba(2, 6, 23, 0.7), 0 0 36px color-mix(in srgb, ${backdropAccent} 14%, transparent)`
+                  : backdropPreset === 'blueprint-dark'
+                    ? '0 0 48px rgba(56, 189, 248, 0.16), 0 20px 54px rgba(2, 6, 23, 0.68)'
+                    : backdropPreset === 'light-studio'
+                      ? '0 20px 56px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.05)'
+                      : undefined,
             transition: isPlaying
               ? `transform ${camera?.duration !== undefined ? camera.duration : 1.2}s cubic-bezier(0.4, 0.0, 0.2, 1.0)`
               : 'none',
@@ -214,7 +432,15 @@ export function InfiniteCanvas({
 
         {/* 2.1 屏幕坐标系绝对画布外轮廓 (Screen-Space Canvas Border - 恒定 1px 屏幕绝对像素，彻底杜绝缩放闪烁) */}
         <div
-          className="absolute pointer-events-none border border-border/60 shadow-lg z-10"
+          className={`absolute pointer-events-none border shadow-lg z-10 ${
+            backdropPreset === 'frosted'
+              ? 'rounded-2xl border-white/15'
+              : backdropPreset === 'light-studio'
+                ? 'rounded-2xl border-slate-900/10'
+                : backdropPreset === 'blueprint-dark'
+                  ? 'border-sky-400/30'
+                  : 'border-border/60'
+          }`}
           style={{
             left: `${transform.x}px`,
             top: `${transform.y}px`,
@@ -261,12 +487,42 @@ export function InfiniteCanvas({
           </button>
         )}
 
+        {/* 4.5 光标轨迹驱动自适应运镜 HUD 控制胶囊 (ISS-16 Pillar 6) */}
+        {isCursorAutoZoomActive && (
+          <div
+            data-testid="cursor-auto-zoom-hud"
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 bg-panel/95 border border-primary/40 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xl"
+          >
+            <MousePointerClick className="w-3.5 h-3.5 text-primary animate-pulse" />
+            <span className="text-xs font-medium text-foreground whitespace-nowrap">
+              {t('cursorAutoZoomLabel', 'Cursor Auto-Zoom Active')}
+            </span>
+            <span className="text-[11px] font-mono text-primary font-semibold px-1.5 py-0.5 rounded bg-primary/10">
+              {(cursorLiveCamera?.zoom ?? 1.0).toFixed(2)}x
+            </span>
+            <button
+              type="button"
+              data-testid="cursor-auto-zoom-extract-btn"
+              onClick={handleExtractCursorScenes}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>
+                {t('cursorAutoZoomExtractBtn', 'Extract Scenes')}
+                {cursorClickCount > 0 ? ` (${cursorClickCount})` : ''}
+              </span>
+            </button>
+          </div>
+        )}
+
         {/* 5. 独立可拖拽移动的快捷缩放与视口控制浮动胶囊 */}
         <ZoomControls
           scale={transform.scale}
           onZoomTo={zoomTo}
           onFitToScreen={fitToScreen}
           onResetZoom100={resetZoom100}
+          isCursorAutoZoomActive={isCursorAutoZoomActive}
+          onToggleCursorAutoZoom={() => setCursorAutoZoomActive(!isCursorAutoZoomActive)}
         />
       </div>
     </CanvasContext.Provider>

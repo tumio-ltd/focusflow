@@ -4,7 +4,8 @@ import {
   ZoomOut, 
   Maximize2, 
   RotateCcw, 
-  GripVertical 
+  GripVertical,
+  MousePointerClick,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button, Tooltip } from '@/components/ui';
@@ -14,6 +15,8 @@ export interface ZoomControlsProps {
   onZoomTo: (targetScale: number) => void;
   onFitToScreen: () => void;
   onResetZoom100: () => void;
+  isCursorAutoZoomActive?: boolean;
+  onToggleCursorAutoZoom?: () => void;
   className?: string;
 }
 
@@ -22,6 +25,8 @@ export function ZoomControls({
   onZoomTo,
   onFitToScreen,
   onResetZoom100,
+  isCursorAutoZoomActive = false,
+  onToggleCursorAutoZoom,
   className = '',
 }: ZoomControlsProps) {
   const { t } = useTranslation();
@@ -183,6 +188,31 @@ export function ZoomControls({
           <RotateCcw className="w-3.5 h-3.5" />
         </Button>
       </Tooltip>
+
+      {/* 光标轨迹驱动自适应运镜开关 (ISS-16 Pillar 6) */}
+      {onToggleCursorAutoZoom && (
+        <>
+          <div className="h-3.5 w-px bg-border mx-0.5" />
+          <Tooltip
+            content={t('cursorAutoZoomTip', 'Toggle Cursor-Driven Auto-Zoom (Dwell & Click Capture)')}
+            position="top"
+          >
+            <Button
+              size="icon"
+              variant={isCursorAutoZoomActive ? 'primary' : 'ghost'}
+              data-testid="cursor-auto-zoom-toggle-btn"
+              onClick={() => onToggleCursorAutoZoom()}
+              className={`h-7 w-7 ${
+                isCursorAutoZoomActive
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-primary'
+              }`}
+            >
+              <MousePointerClick className="w-3.5 h-3.5" />
+            </Button>
+          </Tooltip>
+        </>
+      )}
     </div>
   );
 }

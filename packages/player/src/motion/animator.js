@@ -227,7 +227,7 @@ export class MotionAnimator {
       }
 
       el.style.transition = 'none';
-      el.classList.remove('active', 'ff-stream', 'ff-path-pulse');
+      el.classList.remove('active', 'ff-stream', 'ff-path-pulse', 'ff-bridge-pulse');
 
       if (meta.type === 'box') {
         el.style.strokeDasharray = `${meta.perimeter}`;

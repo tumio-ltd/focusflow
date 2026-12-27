@@ -50,6 +50,8 @@ import { coordinateBus } from '@/utils/coordinateBus';
 import { calculateAdaptiveCalloutStyle } from '@/utils/calloutTypography';
 import { PATH_FLOW_MODES } from '@/utils/pathModes';
 import { useEditorStore, useProjectStore } from '@/stores';
+import { resolveBackdropPreset, resolveMotionProfile, resolveCinematic3DConfig, resolveActiveStateVariant } from '@focusflow/player';
+import type { DslBackdropPreset, DslMotionProfile } from '@focusflow/dsl';
 
 function LiveCoordinatesHUD({
   viewportWidth,
@@ -208,6 +210,19 @@ function RightInspectorComponent({
   const updateImage = useProjectStore((s) => s.updateImage);
   const dsl = useProjectStore((s) => s.dsl);
   const setAspectRatio = useProjectStore((s) => s.setAspectRatio);
+  const setBackdropPreset = useProjectStore((s) => s.setBackdropPreset);
+  const setMotionProfile = useProjectStore((s) => s.setMotionProfile);
+  const updateCinematic3DConfig = useProjectStore((s) => s.updateCinematic3DConfig);
+  const setActiveVariantId = useProjectStore((s) => s.setActiveVariantId);
+  const setSceneVariantId = useProjectStore((s) => s.setSceneVariantId);
+  const applySimulationPresetVariant = useProjectStore((s) => s.applySimulationPresetVariant);
+  const activeSceneIndex = useEditorStore((s) => s.activeSceneIndex);
+  const activeSceneObj = dsl.scenes?.[activeSceneIndex];
+  const activeBackdrop = resolveBackdropPreset(dsl.meta);
+  const activeMotionProfile = resolveMotionProfile(dsl.meta);
+  const activeCinematicCfg = resolveCinematic3DConfig(dsl.meta);
+  const activeSimulationVariant = resolveActiveStateVariant(dsl.meta, activeSceneObj, dsl.meta.activeVariantId ?? null);
+  const projectVariants = Array.isArray(dsl.meta.variants) ? dsl.meta.variants : [];
 
   const [isAspectLocked, setIsAspectLocked] = useState(true);
   const imageFileInputRef = useRef<HTMLInputElement>(null);
@@ -548,6 +563,230 @@ function RightInspectorComponent({
                         );
                       })}
                     </div>
+                  </div>
+
+                  {/* 演播室底框与环境氛围光预设 (Studio Backdrop - ISSUE-16 Pillar 2) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-muted-foreground text-[10px] font-medium">
+                        {t('studioBackdrop', 'Studio Backdrop')}
+                      </label>
+                      <span className="text-[10px] font-mono text-primary font-semibold">
+                        {activeBackdrop}
+                      </span>
+                    </div>
+                    <div
+                      className="grid grid-cols-3 gap-1 p-0.5 bg-background rounded-lg border border-border"
+                      data-testid="backdrop-preset-selector"
+                      title={t(
+                        'backdropHint',
+                        'Add ambient glow, frosted acrylic frame, light gallery frame, or dark blueprint inversion for diagrams',
+                      )}
+                    >
+                      {(
+                        [
+                          { id: 'none', label: t('backdropNone', 'Original') },
+                          { id: 'obsidian', label: t('backdropObsidian', 'Obsidian') },
+                          { id: 'frosted', label: t('backdropFrosted', 'Frosted') },
+                          { id: 'blueprint-dark', label: t('backdropBlueprintDark', 'Blueprint') },
+                          { id: 'light-studio', label: t('backdropLightStudio', 'Light Studio') },
+                        ] as { id: DslBackdropPreset; label: string }[]
+                      ).map((preset) => {
+                        const isActive = activeBackdrop === preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            data-testid={`backdrop-preset-btn-${preset.id}`}
+                            onClick={() => setBackdropPreset(preset.id)}
+                            className={`py-1.5 px-1 rounded text-[10px] font-medium transition-all truncate cursor-pointer ${
+                              isActive
+                                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 空间运镜与 2.5D/3D 电影质感档位开关 (ISSUE-15 模块三/四 + ISS-PH4-DEC) */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-muted-foreground text-[10px] font-medium">
+                        {t('motionProfileLabel', 'Camera Kinematics')}
+                      </label>
+                      <span className="text-[10px] font-mono text-primary font-semibold">
+                        {activeMotionProfile}
+                      </span>
+                    </div>
+                    <div
+                      className="grid grid-cols-3 gap-1 p-0.5 bg-background rounded-lg border border-border"
+                      data-testid="motion-profile-selector"
+                      title={t(
+                        'motionProfileHint',
+                        'Classic keeps 2D linear motion; Smooth enables W-Curve; Cinematic adds 2.5D gimbal tilt, Z-parallax & DoF',
+                      )}
+                    >
+                      {(
+                        [
+                          { id: 'classic', label: t('motionClassic', 'Classic 2D') },
+                          { id: 'smooth', label: t('motionSmooth', 'Smooth Arc') },
+                          { id: 'cinematic', label: t('motionCinematic', 'Cinematic 3D') },
+                        ] as { id: DslMotionProfile; label: string }[]
+                      ).map((mode) => {
+                        const isActive = activeMotionProfile === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            data-testid={`motion-profile-btn-${mode.id}`}
+                            onClick={() => setMotionProfile(mode.id)}
+                            className={`py-1.5 px-1 rounded text-[10px] font-medium transition-all truncate cursor-pointer ${
+                              isActive
+                                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                            }`}
+                          >
+                            {mode.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {activeCinematicCfg.enabled && (
+                      <div
+                        data-testid="cinematic-3d-controls"
+                        className="space-y-2 pt-1.5 px-2 pb-2 rounded-lg bg-background/70 border border-primary/25"
+                      >
+                        <Slider
+                          label={t('cinematicTiltLimit', 'Gimbal Tilt Limit')}
+                          valueDisplay={`${activeCinematicCfg.maxTiltAngle.toFixed(1)}°`}
+                          min="1.5"
+                          max="4.5"
+                          step="0.5"
+                          value={activeCinematicCfg.maxTiltAngle}
+                          onChange={(e) =>
+                            updateCinematic3DConfig({ maxTiltAngle: parseFloat(e.target.value) })
+                          }
+                        />
+                        <Slider
+                          label={t('cinematicParallaxStrength', 'Z-Parallax Strength')}
+                          valueDisplay={`${Math.round(activeCinematicCfg.parallaxStrength * 100)}%`}
+                          min="0"
+                          max="1.5"
+                          step="0.1"
+                          value={activeCinematicCfg.parallaxStrength}
+                          onChange={(e) =>
+                            updateCinematic3DConfig({ parallaxStrength: parseFloat(e.target.value) })
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 双态推演视图切换器 (Dual-State Simulation View - ISSUE-16 Pillar 5) */}
+                  <div className="space-y-1.5" data-testid="dual-state-simulation-section">
+                    <div className="flex items-center justify-between">
+                      <label className="text-muted-foreground text-[10px] font-medium">
+                        {t('simulationTitle', 'Dual-State Simulation')}
+                      </label>
+                      <span
+                        data-testid="simulation-active-label"
+                        className="text-[10px] font-mono text-primary font-semibold truncate max-w-[120px]"
+                      >
+                        {activeSimulationVariant
+                          ? activeSimulationVariant.name
+                          : t('simulationBaseline', 'Baseline')}
+                      </span>
+                    </div>
+
+                    {/* 一键切态条：Baseline vs Variants */}
+                    <div
+                      className="flex flex-wrap gap-1 p-0.5 bg-background rounded-lg border border-border"
+                      data-testid="simulation-mode-selector"
+                    >
+                      <button
+                        type="button"
+                        data-testid="simulation-btn-baseline"
+                        onClick={() => setActiveVariantId('baseline')}
+                        className={`flex-1 min-w-[68px] py-1.5 px-1.5 rounded text-[10px] font-medium transition-all truncate cursor-pointer ${
+                          !activeSimulationVariant
+                            ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                        }`}
+                      >
+                        {t('simulationBaseline', 'Baseline')}
+                      </button>
+                      {projectVariants.map((variant) => {
+                        const isActive = activeSimulationVariant?.id === variant.id;
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            data-testid={`simulation-btn-${variant.id}`}
+                            onClick={() => setActiveVariantId(variant.id)}
+                            className={`flex-1 min-w-[68px] py-1.5 px-1.5 rounded text-[10px] font-medium transition-all truncate cursor-pointer ${
+                              isActive
+                                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                            }`}
+                          >
+                            {variant.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 推演预设模板快速注入 */}
+                    <div
+                      className="grid grid-cols-3 gap-1"
+                      data-testid="simulation-preset-selector"
+                    >
+                      {(
+                        [
+                          { id: 'failover-drill', label: t('simulationPresetFailover', 'Failover Drill') },
+                          { id: 'before-after', label: t('simulationPresetBeforeAfter', 'Before/After') },
+                          { id: 'peak-load', label: t('simulationPresetPeakLoad', 'Peak Load') },
+                        ] as const
+                      ).map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          data-testid={`simulation-preset-${preset.id}`}
+                          onClick={() => applySimulationPresetVariant(preset.id, activeSceneIndex)}
+                          className="py-1 px-1.5 rounded border border-border/70 bg-muted/30 hover:bg-muted/70 text-[10px] text-muted-foreground hover:text-foreground transition-colors truncate cursor-pointer"
+                        >
+                          + {preset.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {activeSimulationVariant && (
+                      <button
+                        type="button"
+                        data-testid="scene-variant-bind-btn"
+                        onClick={() =>
+                          setSceneVariantId(
+                            activeSceneIndex,
+                            activeSceneObj?.variantId === activeSimulationVariant.id
+                              ? 'baseline'
+                              : activeSimulationVariant.id,
+                          )
+                        }
+                        className={`w-full py-1 px-2 rounded border text-[10px] font-medium transition-colors cursor-pointer ${
+                          activeSceneObj?.variantId === activeSimulationVariant.id
+                            ? 'border-primary/60 bg-primary/15 text-primary'
+                            : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {activeSceneObj?.variantId === activeSimulationVariant.id
+                          ? t('simulationSceneBound', 'Bound to Current Scene')
+                          : t('simulationBindToScene', 'Bind State to Current Scene')}
+                      </button>
+                    )}
                   </div>
 
                   {/* 分幕驻留时长 (毫秒) */}

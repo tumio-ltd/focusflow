@@ -15,6 +15,7 @@
 | [**`00_PNPM_SCRIPTS.md`**](./00_PNPM_SCRIPTS.md) | Monorepo task orchestration reference, dev servers, build targets, and CI scripts. |
 | [**`01_USAGE_GUIDE.md`**](./01_USAGE_GUIDE.md) | Core Studio workbench walkthrough: timeline controls, scene directing, and presentations. |
 | [**`02_ARCHITECTURE_AND_DSL_GUIDE.md`**](./02_ARCHITECTURE_AND_DSL_GUIDE.md) | FocusFlow DSL schema, scene topology, camera kinematics model, and JSON schema guide. |
+| [**`03_AI_AGENT_AND_MCP_GUIDE.md`**](./03_AI_AGENT_AND_MCP_GUIDE.md) | Unified AI Agent directing guide, Phase 4 MCP V2 10 tools (`npx`), and headless CLI workflow. |
 
 ---
 

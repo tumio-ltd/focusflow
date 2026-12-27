@@ -182,6 +182,12 @@ export default {
   loginRequiredForRender: 'Please sign in before starting cloud 4K video rendering',
   loginRequiredForUpgrade: 'Please sign in or register to complete your plan subscription',
   loginRequiredForAddon: 'Please sign in or register to purchase quota add-ons',
+  cursorAutoZoomLabel: 'Cursor Auto-Zoom Active',
+  cursorAutoZoomTip: 'Toggle Cursor-Driven Auto-Zoom (Dwell & Click Capture)',
+  cursorAutoZoomExtractBtn: 'Extract Scenes',
+  cursorAutoZoomExtractedToast: 'Extracted {{count}} scenes from cursor trajectory',
+  frustumDragAdjust: 'Drag',
+  frustumDragAdjustTip: 'Drag border to adjust camera frustum',
 } as const;
 
 

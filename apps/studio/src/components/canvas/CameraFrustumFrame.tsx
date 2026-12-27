@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Camera, Move } from 'lucide-react';
 import {
   cameraToFrustumRect,
@@ -29,6 +30,7 @@ export function CameraFrustumFrame({
   canvasScale,
   onCameraChange,
 }: CameraFrustumFrameProps) {
+  const { t } = useTranslation('common');
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState<string | null>(null);
   const [isSelected, setIsSelected] = useState(false);
@@ -345,7 +347,7 @@ export function CameraFrustumFrame({
             {isInteractive && (
               <span className="flex items-center gap-0.5 text-[9px] text-cyan-400/80 border-l border-cyan-500/40 pl-1.5 ml-0.5 whitespace-nowrap">
                 <Move className="w-2.5 h-2.5" />
-                <span>拖拽微调</span>
+                <span>{t('frustumDragAdjust', 'Drag')}</span>
               </span>
             )}
           </div>
@@ -364,7 +366,7 @@ export function CameraFrustumFrame({
                 right: `${14 * invScale}px`,
               }}
               className="pointer-events-auto cursor-grab active:cursor-grabbing"
-              title="按住边框拖拽微调镜头"
+              title={t('frustumDragAdjustTip', 'Drag border to adjust camera frustum')}
             />
             <div
               onPointerDown={handlePointerDownMove}
@@ -376,7 +378,7 @@ export function CameraFrustumFrame({
                 right: `${14 * invScale}px`,
               }}
               className="pointer-events-auto cursor-grab active:cursor-grabbing"
-              title="按住边框拖拽微调镜头"
+              title={t('frustumDragAdjustTip', 'Drag border to adjust camera frustum')}
             />
             <div
               onPointerDown={handlePointerDownMove}
@@ -388,7 +390,7 @@ export function CameraFrustumFrame({
                 bottom: `${14 * invScale}px`,
               }}
               className="pointer-events-auto cursor-grab active:cursor-grabbing"
-              title="按住边框拖拽微调镜头"
+              title={t('frustumDragAdjustTip', 'Drag border to adjust camera frustum')}
             />
             <div
               onPointerDown={handlePointerDownMove}
@@ -400,7 +402,7 @@ export function CameraFrustumFrame({
                 bottom: `${14 * invScale}px`,
               }}
               className="pointer-events-auto cursor-grab active:cursor-grabbing"
-              title="按住边框拖拽微调镜头"
+              title={t('frustumDragAdjustTip', 'Drag border to adjust camera frustum')}
             />
           </>
         )}

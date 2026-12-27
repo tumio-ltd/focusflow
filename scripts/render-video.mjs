@@ -14,6 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn, spawnSync, execSync } from 'child_process';
 import { createRequire } from 'module';
+import {
+  computeRenderScaleFactors,
+  buildHeadlessRenderParityCss,
+} from '../packages/player/src/core/headless-stepper.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -57,8 +61,12 @@ function detectOptimalWorkers() {
   return Math.max(1, Math.min(8, Math.floor(count / 2)));
 }
 
+const isDirectCli =
+  Boolean(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fs.realpathSync(__filename);
+
 // Parse Command Line Arguments
-const rawArgs = process.argv.slice(2);
+const rawArgs = isDirectCli ? process.argv.slice(2) : [];
 const options = parseCliArgs(rawArgs);
 
 function parseCliArgs(args) {
@@ -70,6 +78,7 @@ function parseCliArgs(args) {
     mode: 'stepper', // 'stepper' | 'screencast'
     audio: '',
     hwaccel: 'auto', // 'auto' | 'videotoolbox' | 'nvenc' | 'vaapi' | 'cpu'
+    gop: undefined,
     workers: detectOptimalWorkers(),
     format: 'jpeg', // 'jpeg' | 'png'
     quality: 98, // 1-100 (for jpeg)
@@ -95,6 +104,9 @@ function parseCliArgs(args) {
       result.audio = path.resolve(process.cwd(), args[++i]);
     } else if (arg === '--hwaccel') {
       result.hwaccel = args[++i]?.toLowerCase() || 'auto';
+    } else if (arg === '--gop') {
+      const gopVal = parseInt(args[++i], 10);
+      result.gop = Number.isFinite(gopVal) && gopVal > 0 ? gopVal : undefined;
     } else if (arg === '-w' || arg === '--workers') {
       result.workers = Math.max(1, parseInt(args[++i], 10) || 1);
     } else if (arg === '--format') {
@@ -169,8 +181,8 @@ function formatDuration(sec) {
   return `${sec.toFixed(1)}s`;
 }
 
-// 1. Validate Input
-if (!options.input) {
+// 1. Validate Input (CLI mode only)
+if (isDirectCli && !options.input) {
   emitJsonOrLog({
     type: 'error',
     code: 'ERR_INVALID_DSL',
@@ -188,22 +200,27 @@ const RESOLUTION_MAP = {
 };
 const resConfig = RESOLUTION_MAP[options.resolution] || RESOLUTION_MAP['1080p'];
 
-// Compute Resolution-Aware Callout Scaling Factor (Scheme D Specification)
-// S_callout = (W_current / 1920) * K_boost (K_boost = 1.35)
-const defaultCalloutScale = Number(((resConfig.width / 1920) * 1.35).toFixed(3));
+// Compute Resolution-Aware Callout Scaling Factor (Scheme D Specification) and Controls Scale (Section 6.5)
+const {
+  calloutScale: defaultCalloutScale,
+  controlsScale: defaultControlsScale,
+} = computeRenderScaleFactors(resConfig.width);
 const calloutScaleFactor = typeof options.calloutScale === 'number' && !isNaN(options.calloutScale) && options.calloutScale > 0
   ? options.calloutScale
   : defaultCalloutScale;
-
-// Compute Playback Island / Controls Resolution Scaling Factor (Section 6.5 Specification)
-// S_island = W_current / 1920 (1080p: 1.0, 2K: 1.333, 4K: 2.0)
-const defaultControlsScale = Number((resConfig.width / 1920).toFixed(3));
 const controlsScaleFactor = typeof options.controlsScale === 'number' && !isNaN(options.controlsScale) && options.controlsScale > 0
   ? options.controlsScale
   : defaultControlsScale;
 
 // Detect Hardware Acceleration
 const detectedEncoder = detectEncoder(options.hwaccel);
+if (options.gop) {
+  if (detectedEncoder.codec === 'libx264') {
+    detectedEncoder.extraArgs.push('-g', String(options.gop), '-keyint_min', String(options.gop), '-sc_threshold', '0');
+  } else {
+    detectedEncoder.extraArgs.push('-g', String(options.gop));
+  }
+}
 
 function detectEncoder(pref) {
   if (pref !== 'auto') {
@@ -249,6 +266,7 @@ let tempHtmlCreated = false;
 let tempAudioPath = '';
 let dslObj = null;
 
+if (isDirectCli) {
 try {
   let stats = fs.statSync(options.input);
   if (stats.isDirectory()) {
@@ -302,6 +320,7 @@ try {
     suggestion: 'Provide a valid config.json, project folder, or standalone HTML file.',
   });
   process.exit(ERR_INVALID_DSL);
+}
 }
 
 function createTempStandaloneHtml(baseDir, configPath) {
@@ -392,7 +411,11 @@ function createTempStandaloneHtml(baseDir, configPath) {
   }
 
   const playerCss = fs.readFileSync(path.join(projectRoot, 'packages/player/src/styles/focusflow.css'), 'utf-8');
-  const playerJs = fs.readFileSync(path.join(projectRoot, 'packages/player/dist/focusflow.iife.js'), 'utf-8');
+  const playerJsPath = path.join(projectRoot, 'packages/player/dist/focusflow.iife.js');
+  if (!fs.existsSync(playerJsPath)) {
+    throw new Error(`Missing @focusflow/player bundle at ${playerJsPath}. Run "pnpm --filter @focusflow/player build" first.`);
+  }
+  const playerJs = fs.readFileSync(playerJsPath, 'utf-8');
 
   const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -461,8 +484,8 @@ function createTempStandaloneHtml(baseDir, configPath) {
 <body>
   <div id="focusflow-root"></div>
 
-  <!-- FocusFlow Official Watermark Badge -->
-  <div class="ff-watermark-badge">
+  ${dslObj?.meta?.branding?.mode === 'CLEAN' ? '' : '<!-- FocusFlow Official Watermark Badge -->'}
+  ${dslObj?.meta?.branding?.mode === 'CLEAN' ? '' : `<div class="ff-watermark-badge">
     <div class="ff-watermark-logo-box">
       <svg viewBox="0 0 128 128" width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg" class="ff-watermark-icon">
         <defs>
@@ -490,7 +513,7 @@ function createTempStandaloneHtml(baseDir, configPath) {
       <span class="ff-watermark-prefix">Powered by</span>
       <span class="ff-watermark-brand">FocusFlow</span>
     </span>
-  </div>
+  </div>`}
 
   <script>${playerJs}</script>
   <script>
@@ -500,6 +523,7 @@ function createTempStandaloneHtml(baseDir, configPath) {
       dsl: window.FocusFlowDSL,
       autoplay: false,
       showControls: false,
+      showHUDButton: false,
       debug: false
     });
   </script>
@@ -804,505 +828,30 @@ async function run() {
 }
 
 async function preparePageForRender(page, calloutScale, controlsScale) {
-  // Scheme D & Section 6.5: Inject Resolution-Aware Compensation & Deterministic Pulse Patch
+  // Scheme D & Section 6.5: Inject shared resolution-aware compensation & deterministic pulse patch
   await page.addStyleTag({
-    content: `
-      :root {
-        --ff-callout-res-scale: ${calloutScale.toFixed(3)};
-        --ff-island-res-scale: ${controlsScale.toFixed(3)};
-      }
-      .ff-callout {
-        transform: translateY(12px) scale(calc(var(--ff-callout-res-scale, 1) * 0.96 / var(--ff-camera-zoom, 1))) !important;
-      }
-      .ff-callout.active {
-        transform: translateY(0) scale(calc(var(--ff-callout-res-scale, 1) / var(--ff-camera-zoom, 1))) !important;
-      }
-      .ff-island-full {
-        transform-origin: bottom center !important;
-        transform: translateX(-50%) scale(var(--ff-island-res-scale, 1)) !important;
-        bottom: calc(24px * var(--ff-island-res-scale, 1)) !important;
-      }
-      .ff-watermark-badge {
-        transform-origin: bottom right !important;
-        transform: scale(var(--ff-island-res-scale, 1)) !important;
-        bottom: calc(24px * var(--ff-island-res-scale, 1)) !important;
-        right: calc(24px * var(--ff-island-res-scale, 1)) !important;
-        opacity: 0.9 !important;
-      }
-      /* Disable asynchronous CSS keyframes so virtual clock stepper drives deterministic pulse & stream */
-      .ff-island-dot,
-      .ff-dot.active,
-      .ff-stream,
-      .ff-path.ff-path-pulse {
-        animation: none !important;
-      }
-    `,
+    content: buildHeadlessRenderParityCss(calloutScale, controlsScale),
   });
 
-  // Initialize deterministic frame stepper with continuous cubic-bezier camera interpolation
-  await page.evaluate(() => {
-    function createCubicBezierSolver(x1, y1, x2, y2) {
-      const cx = 3.0 * x1;
-      const bx = 3.0 * (x2 - x1) - cx;
-      const ax = 1.0 - cx - bx;
-      const cy = 3.0 * y1;
-      const by = 3.0 * (y2 - y1) - cy;
-      const ay = 1.0 - cy - by;
-
-      function sampleX(t) { return ((ax * t + bx) * t + cx) * t; }
-      function sampleY(t) { return ((ay * t + by) * t + cy) * t; }
-      function sampleDerivativeX(t) { return (3.0 * ax * t + 2.0 * bx) * t + cx; }
-
-      return function solve(x) {
-        if (x <= 0) return 0;
-        if (x >= 1) return 1;
-        let t = x;
-        for (let i = 0; i < 8; i++) {
-          const xEst = sampleX(t) - x;
-          if (Math.abs(xEst) < 1e-6) return sampleY(t);
-          const dX = sampleDerivativeX(t);
-          if (Math.abs(dX) < 1e-6) break;
-          t -= xEst / dX;
-        }
-        let t0 = 0.0, t1 = 1.0;
-        t = x;
-        while (t0 < t1) {
-          const xEst = sampleX(t);
-          if (Math.abs(xEst - x) < 1e-6) return sampleY(t);
-          if (x > xEst) t0 = t;
-          else t1 = t;
-          t = (t1 + t0) * 0.5;
-        }
-        return sampleY(t);
-      };
-    }
-
-    const ease = createCubicBezierSolver(0.4, 0.0, 0.2, 1.0);
-
-    function clampCamera(zoom, x, y) {
-      if (zoom <= 1.0) return { x: 0, y: 0 };
-      const maxOffset = ((zoom - 1.0) / (2.0 * zoom)) * 100;
-      const safeLimit = maxOffset * 1.15;
-      const clampedX = Math.max(-safeLimit, Math.min(safeLimit, x));
-      const clampedY = Math.max(-safeLimit, Math.min(safeLimit, y));
-      return {
-        x: Math.round(clampedX * 10) / 10,
-        y: Math.round(clampedY * 10) / 10,
-      };
-    }
-
+  // Install shared deterministic frame stepper from @focusflow/player (aligned with FocusFlowPlayer.seekTo())
+  const hasBuiltinStepper = await page.evaluate(() => {
     const player = window.FocusFlowInstance;
-    const scenes = player?.dsl?.scenes || [];
-    const elementsMap = player?.animator?.elementsMap || player?.elementsMap || new Map();
-    let accum = 0;
-    const timeline = scenes.map((s, idx) => {
-      const dur = typeof s.duration === 'number' && s.duration > 0 ? s.duration : 3800;
-      const startTime = accum;
-      accum += dur;
-      const rawCam = s.camera || { zoom: 1.0, x: 0, y: 0 };
-      const zoom = Math.max(1.0, Math.min(3.5, rawCam.zoom || 1.0));
-      const clamped = clampCamera(zoom, rawCam.x || 0, rawCam.y || 0);
-      const transDuration = (rawCam.duration !== undefined ? rawCam.duration : 1.2) * 1000;
-      return {
-        index: idx,
-        id: s.id,
-        startTime,
-        duration: dur,
-        endTime: accum,
-        targetCamera: { zoom, x: clamped.x, y: clamped.y },
-        transDuration,
-        activeElements: s.activeElements || {},
-      };
-    });
-
-    // Pre-build per-scene element drawing metadata for deterministic headless playback
-    const sceneMotionData = scenes.map((s, idx) => {
-      const isOverviewRecap = idx === scenes.length - 1 || s.id === 'scene-5';
-      const prevScene = idx > 0 ? scenes[idx - 1] : null;
-      const prevPathIds = new Set(prevScene?.activeElements?.paths || []);
-      const prevBoxIds = new Set(prevScene?.activeElements?.boxes || []);
-
-      const activePathIds = s.activeElements?.paths || [];
-      const newDrawPaths = [];
-      const persistedDrawPaths = [];
-      const activeStreamPaths = [];
-
-      activePathIds.forEach((id) => {
-        let meta = elementsMap.get(id);
-        if (!meta) {
-          const dom = document.getElementById(id);
-          if (dom) {
-            const length = typeof dom.getTotalLength === 'function' ? Math.ceil(dom.getTotalLength()) + 20 : 1000;
-            meta = { id, dom, length, data: { style: { mode: 'draw' } } };
-          }
-        }
-        if (!meta || !meta.dom) return;
-        const mode = meta.data?.style?.mode || 'draw';
-
-        if (mode === 'stream') {
-          const flowSpeed = typeof meta.data?.style?.flowSpeed === 'number' && meta.data.style.flowSpeed > 0
-            ? meta.data.style.flowSpeed
-            : 1.0;
-          const delay = typeof meta.data?.style?.delay === 'number' ? meta.data.style.delay * 1000 : 0;
-          const targetOpacity = typeof meta.data?.style?.opacity === 'number' ? meta.data.style.opacity : 0.95;
-
-          let dashArray = '14, 10';
-          let period = 24;
-          if (meta.data?.style?.dashArray) {
-            const da = meta.data.style.dashArray;
-            if (Array.isArray(da) && da.length >= 2) {
-              dashArray = `${da[0]}, ${da[1]}`;
-              period = Number(da[0]) + Number(da[1]);
-            } else if (typeof da === 'string') {
-              dashArray = da;
-              const parts = da.split(/[\s,]+/).map(Number);
-              if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-                period = parts[0] + parts[1];
-              }
-            }
-          }
-
-          activeStreamPaths.push({
-            id,
-            dom: meta.dom,
-            flowSpeed,
-            delayMs: delay,
-            targetOpacity,
-            dashArray,
-            period,
-          });
-          return;
-        }
-
-        if (mode !== 'draw') return;
-
-        if (isOverviewRecap || prevPathIds.has(id)) {
-          persistedDrawPaths.push(meta);
-        } else {
-          newDrawPaths.push(meta);
-        }
-      });
-
-      const activeBoxIds = s.activeElements?.boxes || [];
-      const newBoxes = [];
-      const persistedBoxes = [];
-
-      activeBoxIds.forEach((id) => {
-        let meta = elementsMap.get(id);
-        if (!meta) {
-          const dom = document.getElementById(id);
-          if (dom) {
-            meta = { id, dom, perimeter: 1000, data: {} };
-          }
-        }
-        if (!meta || !meta.dom) return;
-
-        if (isOverviewRecap || prevBoxIds.has(id)) {
-          persistedBoxes.push(meta);
-        } else {
-          newBoxes.push(meta);
-        }
-      });
-
-      const prevImageIds = new Set(prevScene?.activeElements?.images || []);
-      const activeImageIds = s.activeElements?.images || [];
-      const newImages = [];
-      const persistedImages = [];
-
-      activeImageIds.forEach((id) => {
-        const meta = elementsMap.get(id);
-        if (!meta || !meta.dom) return;
-        if (isOverviewRecap || prevImageIds.has(id)) {
-          persistedImages.push(meta);
-        } else {
-          newImages.push(meta);
-        }
-      });
-
-      return {
-        newDrawPaths,
-        persistedDrawPaths,
-        activeStreamPaths,
-        newBoxes,
-        persistedBoxes,
-        newImages,
-        persistedImages,
-      };
-    });
-
-    const wrapEl = document.getElementById('_ff_wrap') || player?.wrapEl;
-
-    window.__ffRenderStepper = {
-      timeline,
-      sceneMotionData,
-      totalDuration: accum,
-      lastSceneIdx: -1,
-      wrapEl,
-      ease,
-      clampCamera,
-    };
-
-    window.__stepFocusFlowFrame = function (targetTimeMs, deltaMs) {
-      const st = window.__ffRenderStepper;
-      const timeline = st.timeline;
-      if (!timeline || timeline.length === 0) return;
-
-      // 1. Locate current scene
-      let curSceneIdx = 0;
-      for (let i = 0; i < timeline.length; i++) {
-        if (targetTimeMs >= timeline[i].startTime) {
-          curSceneIdx = i;
-        } else {
-          break;
-        }
-      }
-
-      const curScene = timeline[curSceneIdx];
-
-      // 2. Dispatch scene change only when crossing scene boundaries
-      if (curSceneIdx !== st.lastSceneIdx) {
-        if (window.FocusFlowInstance?.goToStep) {
-          window.FocusFlowInstance.goToStep(curSceneIdx, false);
-        } else if (window.FocusFlowInstance?.goTo) {
-          window.FocusFlowInstance.goTo(curSceneIdx, false);
-        }
-        st.lastSceneIdx = curSceneIdx;
-      }
-
-      // 3. Compute continuous camera transformation
-      let curZoom = curScene.targetCamera.zoom;
-      let curX = curScene.targetCamera.x;
-      let curY = curScene.targetCamera.y;
-
-      if (curSceneIdx > 0) {
-        const prevScene = timeline[curSceneIdx - 1];
-        const elapsed = targetTimeMs - curScene.startTime;
-        const transDur = curScene.transDuration;
-
-        if (elapsed < transDur && transDur > 0) {
-          const u = Math.max(0, Math.min(1, elapsed / transDur));
-          const p = st.ease(u);
-          curZoom = prevScene.targetCamera.zoom + (curScene.targetCamera.zoom - prevScene.targetCamera.zoom) * p;
-          curX = prevScene.targetCamera.x + (curScene.targetCamera.x - prevScene.targetCamera.x) * p;
-          curY = prevScene.targetCamera.y + (curScene.targetCamera.y - prevScene.targetCamera.y) * p;
-        }
-      }
-
-      // 4. Apply camera directly to DOM without CSS transition lag
-      const clamped = st.clampCamera(curZoom, curX, curY);
-      if (st.wrapEl) {
-        st.wrapEl.style.transition = 'none';
-        st.wrapEl.style.transform = `scale(${curZoom.toFixed(4)}) translate(${-clamped.x}%, ${-clamped.y}%)`;
-        st.wrapEl.style.setProperty('--ff-camera-zoom', curScene.targetCamera.zoom.toFixed(3));
-      }
-
-      // 5. Update micro-progress
-      const localElapsed = targetTimeMs - curScene.startTime;
-      if (window.FocusFlowInstance?._updateMicroProgress) {
-        window.FocusFlowInstance._updateMicroProgress(localElapsed, curScene.duration);
-      }
-
-      // 6. Deterministic Sine Pulse Stepper
-      const pulsePeriodMs = 1800;
-      const pulseU = (Math.sin((targetTimeMs / pulsePeriodMs) * 2 * Math.PI - Math.PI / 2) + 1) / 2;
-      const dotScale = 0.85 + pulseU * (1.25 - 0.85);
-      const dotOpacity = 0.65 + pulseU * (1.0 - 0.65);
-
-      if (!st.pulseDots || st.pulseDots.length === 0 || curSceneIdx !== st.lastPulseSceneIdx) {
-        st.pulseDots = Array.from(document.querySelectorAll('.ff-island-dot, .ff-dot.active'));
-        st.lastPulseSceneIdx = curSceneIdx;
-      }
-      for (let i = 0; i < st.pulseDots.length; i++) {
-        st.pulseDots[i].style.transform = `scale(${dotScale.toFixed(3)})`;
-        st.pulseDots[i].style.opacity = dotOpacity.toFixed(3);
-      }
-
-      // 6.1 Deterministic Pulse Paths (.ff-path.ff-path-pulse)
-      if (!st.pulsePaths || curSceneIdx !== st.lastPulsePathSceneIdx) {
-        st.pulsePaths = Array.from(document.querySelectorAll('.ff-path.ff-path-pulse.active'));
-        st.lastPulsePathSceneIdx = curSceneIdx;
-      }
-      const pathPulseOpacity = 0.40 + pulseU * (1.0 - 0.40);
-      for (let i = 0; i < st.pulsePaths.length; i++) {
-        st.pulsePaths[i].style.transition = 'none';
-        st.pulsePaths[i].style.strokeDasharray = 'none';
-        st.pulsePaths[i].style.strokeDashoffset = '0';
-        st.pulsePaths[i].style.opacity = pathPulseOpacity.toFixed(3);
-      }
-
-      // 7. Deterministic SVG Path & Box Draw-in Stepper
-      const smd = st.sceneMotionData && st.sceneMotionData[curSceneIdx];
-      if (smd) {
-        // Persisted elements (already drawn or recap)
-        for (let i = 0; i < smd.persistedDrawPaths.length; i++) {
-          const p = smd.persistedDrawPaths[i];
-          const len = p.length || 1000;
-          p.dom.style.transition = 'none';
-          p.dom.style.strokeDasharray = `${len}`;
-          p.dom.style.strokeDashoffset = '0';
-          p.dom.style.opacity = '0.95';
-        }
-        for (let i = 0; i < smd.persistedBoxes.length; i++) {
-          const b = smd.persistedBoxes[i];
-          b.dom.style.transition = 'none';
-          b.dom.style.strokeDasharray = 'none';
-          b.dom.style.strokeDashoffset = '0';
-          b.dom.style.opacity = '0.95';
-        }
-
-        // Newly introduced draw-in paths
-        const pathStartDelay = 350;
-        const pathStagger = 150;
-        const pathDuration = 1200;
-
-        for (let i = 0; i < smd.newDrawPaths.length; i++) {
-          const p = smd.newDrawPaths[i];
-          const len = p.length || 1000;
-          const explicitDelayMs = typeof p.data?.style?.delay === 'number' ? p.data.style.delay * 1000 : null;
-          const delay = explicitDelayMs !== null ? explicitDelayMs : (pathStartDelay + i * pathStagger);
-          const u = Math.max(0, Math.min(1, (localElapsed - delay) / pathDuration));
-          const eased = st.ease(u);
-          p.dom.style.transition = 'none';
-          p.dom.style.strokeDasharray = `${len}`;
-          if (localElapsed < delay) {
-            p.dom.style.strokeDashoffset = `${len}`;
-            p.dom.style.opacity = '0';
-          } else {
-            p.dom.style.strokeDashoffset = `${(len * (1 - eased)).toFixed(2)}`;
-            p.dom.style.opacity = '0.95';
-          }
-        }
-
-        // 7.1 Deterministic SVG Stream Path Stepper (Scheme A)
-        if (smd.activeStreamPaths && smd.activeStreamPaths.length > 0) {
-          for (let i = 0; i < smd.activeStreamPaths.length; i++) {
-            const sp = smd.activeStreamPaths[i];
-            const v = (sp.period / 750) * sp.flowSpeed; // drift velocity: period px per 750ms
-            const offset = -((targetTimeMs * v) % sp.period);
-
-            sp.dom.style.transition = 'none';
-            sp.dom.style.strokeDasharray = sp.dashArray;
-            sp.dom.style.strokeDashoffset = `${offset.toFixed(2)}`;
-
-            if (localElapsed < sp.delayMs) {
-              sp.dom.style.opacity = '0';
-            } else {
-              sp.dom.style.opacity = `${sp.targetOpacity}`;
-            }
-          }
-        }
-
-        // Newly introduced draw-in boxes (Scheme A + Scheme B combination)
-        const boxStartDelay = 200;
-        const boxStagger = 120;
-        const boxDuration = 1100;
-        const nominalWidth = player?.dsl?.meta?.viewport?.width || 1920;
-        const resScale = (window.innerWidth || 1920) / nominalWidth;
-
-        for (let i = 0; i < smd.newBoxes.length; i++) {
-          const b = smd.newBoxes[i];
-          const perim = b.perimeter || 1000;
-          const explicitDelayMs = typeof b.data?.style?.delay === 'number' ? b.data.style.delay * 1000 : null;
-          const delay = explicitDelayMs !== null ? explicitDelayMs : (boxStartDelay + i * boxStagger);
-          const effectivePerim = Math.ceil(perim * resScale * curZoom);
-
-          b.dom.style.transition = 'none';
-
-          if (localElapsed < delay) {
-            b.dom.style.strokeDasharray = `${effectivePerim}`;
-            b.dom.style.strokeDashoffset = `${effectivePerim}`;
-            b.dom.style.opacity = '0';
-          } else if (localElapsed >= delay + boxDuration) {
-            // Scheme A: Clean up dasharray to guarantee 100% solid closed border
-            b.dom.style.strokeDasharray = 'none';
-            b.dom.style.strokeDashoffset = '0';
-            b.dom.style.opacity = '0.95';
-          } else {
-            // Scheme B: In-flight adaptive physical perimeter scaling
-            const u = Math.max(0, Math.min(1, (localElapsed - delay) / boxDuration));
-            const eased = st.ease(u);
-            b.dom.style.strokeDasharray = `${effectivePerim}`;
-            b.dom.style.strokeDashoffset = `${(effectivePerim * (1 - eased)).toFixed(2)}`;
-            b.dom.style.opacity = '0.95';
-          }
-        }
-
-        // Persisted images (immediately visible at resolved state)
-        for (let i = 0; i < (smd.persistedImages || []).length; i++) {
-          const m = smd.persistedImages[i];
-          const el = m.dom;
-          el.style.transition = 'none';
-          el.style.opacity = `${m.data?.style?.opacity ?? 1}`;
-          el.style.transform = 'none';
-          el.style.clipPath = 'none';
-          el.classList.add('active');
-        }
-
-        // Newly introduced Layer 0.5 kinetic images
-        for (let i = 0; i < (smd.newImages || []).length; i++) {
-          const m = smd.newImages[i];
-          const el = m.dom;
-          const anim = m.data?.style?.animation || 'zoom-fade';
-          const origin = m.data?.style?.origin || '50% 50%';
-          const targetOpacity = m.data?.style?.opacity ?? 1;
-          const isCrossFade =
-            anim === 'cross-fade' ||
-            Boolean(player?.animator?._isCrossFadeMode?.(m, nominalWidth, player?.viewportHeight || 1080));
-          const defaultDelay = isCrossFade ? 0 : (250 + i * 150);
-          const defaultDuration = isCrossFade ? 320 : 500;
-          const delay = typeof m.data?.style?.delay === 'number' ? m.data.style.delay * 1000 : defaultDelay;
-          const duration = typeof m.data?.style?.duration === 'number' ? m.data.style.duration * 1000 : defaultDuration;
-          const isClipReveal = anim === 'radial-reveal' || anim === 'wipe-right' || anim === 'wipe-down';
-
-          el.style.transition = 'none';
-          if (localElapsed < delay) {
-            el.style.opacity = '0';
-            el.classList.remove('active');
-            el.style.clipPath = '';
-            el.style.transform = '';
-          } else {
-            const u = Math.max(0, Math.min(1, duration > 0 ? (localElapsed - delay) / duration : 1));
-            const eased = st.ease(u);
-            const opDur = isClipReveal ? Math.min(duration, 450) : duration;
-            const opU = opDur > 0 ? Math.min(1, (localElapsed - delay) / opDur) : 1;
-            el.classList.add('active');
-            el.style.opacity = `${(targetOpacity * st.ease(opU)).toFixed(3)}`;
-
-            if (anim === 'radial-reveal') {
-              el.style.transform = 'none';
-              el.style.clipPath = u >= 1 ? 'none' : `circle(${(eased * 150).toFixed(2)}% at ${origin})`;
-            } else if (anim === 'wipe-right') {
-              el.style.transform = 'none';
-              el.style.clipPath = u >= 1 ? 'none' : `inset(0 ${((1 - eased) * 100).toFixed(2)}% 0 0)`;
-            } else if (anim === 'wipe-down') {
-              el.style.transform = 'none';
-              el.style.clipPath = u >= 1 ? 'none' : `inset(0 0 ${((1 - eased) * 100).toFixed(2)}% 0)`;
-            } else if (anim === 'shrink-fade') {
-              el.style.clipPath = 'none';
-              el.style.transform = u >= 1 ? 'none' : `scale(${(1.12 - 0.12 * eased).toFixed(4)})`;
-            } else if (anim === 'grow-fade') {
-              el.style.clipPath = 'none';
-              el.style.transform = u >= 1 ? 'none' : `scale(${(0.86 + 0.14 * eased).toFixed(4)})`;
-            } else if (anim === 'zoom-fade') {
-              el.style.clipPath = 'none';
-              el.style.transform = u >= 1 ? 'none' : `scale(${(0.94 + 0.06 * eased).toFixed(4)})`;
-            } else if (anim === 'slide-up') {
-              el.style.clipPath = 'none';
-              el.style.transform = u >= 1 ? 'none' : `translateY(${((1 - eased) * 30).toFixed(2)}px) scale(${(0.96 + 0.04 * eased).toFixed(4)})`;
-            } else {
-              el.style.clipPath = 'none';
-              el.style.transform = 'none';
-            }
-          }
-        }
-      }
-
-      // 8. Step virtual clock for SVG stream paths and CSS animations
-      if (typeof window.__stepVirtualTime === 'function') {
-        window.__stepVirtualTime(deltaMs);
-      }
-    };
+    if (typeof window.FocusFlow?.installHeadlessRenderStepper === 'function' && player) {
+      window.FocusFlow.installHeadlessRenderStepper(player);
+      return true;
+    }
+    return false;
   });
+
+  if (!hasBuiltinStepper) {
+    // Fallback injection for older pre-built standalone bundles without bundled installHeadlessRenderStepper
+    const stepperSource = fs
+      .readFileSync(path.resolve(__dirname, '../packages/player/src/core/headless-stepper.js'), 'utf-8')
+      .replace(/^export\s+/gm, '');
+    await page.addScriptTag({
+      content: `(function() {\n${stepperSource}\nif (window.FocusFlowInstance) { installHeadlessRenderStepper(window.FocusFlowInstance); }\n})();`,
+    });
+  }
 }
 
 async function renderSlice({
@@ -1460,23 +1009,27 @@ function cleanupTemp() {
   }
 }
 
-process.on('SIGINT', () => {
-  cleanupTemp();
-  process.exit(130);
-});
+export { preparePageForRender, chromium };
 
-process.on('SIGTERM', () => {
-  cleanupTemp();
-  process.exit(143);
-});
-
-run().catch((err) => {
-  cleanupTemp();
-  emitJsonOrLog({
-    type: 'error',
-    code: 'ERR_FFMPEG_ENCODE',
-    message: err.message,
-    suggestion: 'Run with --hwaccel cpu or --debug to inspect FFmpeg error details.',
+if (isDirectCli) {
+  process.on('SIGINT', () => {
+    cleanupTemp();
+    process.exit(130);
   });
-  process.exit(ERR_FFMPEG_ENCODE);
-});
+
+  process.on('SIGTERM', () => {
+    cleanupTemp();
+    process.exit(143);
+  });
+
+  run().catch((err) => {
+    cleanupTemp();
+    emitJsonOrLog({
+      type: 'error',
+      code: 'ERR_FFMPEG_ENCODE',
+      message: err.message,
+      suggestion: 'Run with --hwaccel cpu or --debug to inspect FFmpeg error details.',
+    });
+    process.exit(ERR_FFMPEG_ENCODE);
+  });
+}

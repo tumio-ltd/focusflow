@@ -41,6 +41,8 @@ export interface EditorState {
   canvasScale: number;
   focusCameraVersion: number;
   isStageMatchActive: boolean;
+  isCursorAutoZoomActive: boolean;
+  cursorLiveCamera: { zoom: number; x: number; y: number } | null;
 
   // Actions
   setActiveTool: (tool: ToolType) => void;
@@ -59,6 +61,8 @@ export interface EditorState {
   setSmartSnapEnabled: (enabled: boolean) => void;
   toggleCrosshair: () => void;
   setCursorCoords: (coords: { x: number; y: number } | null) => void;
+  setCursorAutoZoomActive: (active: boolean) => void;
+  setCursorLiveCamera: (cam: { zoom: number; x: number; y: number } | null) => void;
 }
 
 export const useEditorStore = create<EditorState>((set) => ({
@@ -75,6 +79,8 @@ export const useEditorStore = create<EditorState>((set) => ({
   canvasScale: 1,
   focusCameraVersion: 0,
   isStageMatchActive: false,
+  isCursorAutoZoomActive: false,
+  cursorLiveCamera: null,
 
   setActiveTool: (activeTool) => set({ activeTool, isStageMatchActive: false }),
   setCanvasScale: (canvasScale) => set({ canvasScale }),
@@ -87,8 +93,19 @@ export const useEditorStore = create<EditorState>((set) => ({
   setSelectedElementId: (selectedElementId) => set({ selectedElementId }),
   setActiveDrawingColor: (activeDrawingColor) => set({ activeDrawingColor }),
   setActiveSceneIndex: (activeSceneIndex) => set({ activeSceneIndex }),
-  setIsPlaying: (isPlaying) => set({ isPlaying }),
-  togglePlay: () => set((state) => ({ isPlaying: !state.isPlaying })),
+  setIsPlaying: (isPlaying) =>
+    set(() => ({
+      isPlaying,
+      ...(isPlaying ? { isCursorAutoZoomActive: false, cursorLiveCamera: null } : {}),
+    })),
+  togglePlay: () =>
+    set((state) => {
+      const nextPlaying = !state.isPlaying;
+      return {
+        isPlaying: nextPlaying,
+        ...(nextPlaying ? { isCursorAutoZoomActive: false, cursorLiveCamera: null } : {}),
+      };
+    }),
   toggleHUD: () => set((state) => ({ isHUDVisible: !state.isHUDVisible })),
   setPlaybackHudMode: (mode: PlaybackHudMode) => {
     try {
@@ -131,4 +148,10 @@ export const useEditorStore = create<EditorState>((set) => ({
   },
   toggleCrosshair: () => set((state) => ({ isCrosshairEnabled: !state.isCrosshairEnabled })),
   setCursorCoords: (cursorCoords) => set({ cursorCoords }),
+  setCursorAutoZoomActive: (isCursorAutoZoomActive) =>
+    set({
+      isCursorAutoZoomActive,
+      ...(isCursorAutoZoomActive ? { isPlaying: false, isStageMatchActive: false } : { cursorLiveCamera: null }),
+    }),
+  setCursorLiveCamera: (cursorLiveCamera) => set({ cursorLiveCamera }),
 }));

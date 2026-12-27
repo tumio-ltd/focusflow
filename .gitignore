@@ -52,6 +52,7 @@ Thumbs.db
 # Build outputs
 dist/
 build/
+tmp/
 .cache/
 .turbo/
 
@@ -67,6 +68,7 @@ design/LOCAL_AGENT_ENV.md
 .local/
 # Certificates & Secrets
 certs/
+apps/render-worker/deploy/gcp-accounts.local.json
 deploy/nginx/ssl.key
 deploy/nginx/ssl.crt
 *.pem

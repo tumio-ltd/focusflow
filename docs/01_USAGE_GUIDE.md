@@ -7,8 +7,8 @@
 
 | Metadata | Description |
 | :--- | :--- |
-| **Specification Version** | `v2.0.0` (Studio Mode A - Pure Frontend Offline Autonomy) |
-| **Last Updated** | `2026-08-31` |
+| **Specification Version** | `v2.1.0` (Studio Mode A + Phase 4 Spatial Motion & Collaborative Playback) |
+| **Last Updated** | `2026-12-14` |
 | **Target Audience** | System Architects, Technical Evangelists, Product Managers, Engineering Leads |
 | **System Positioning** | Next-Generation Zero-Dependency Architecture Dynamics & Kinematic Presentation Suite |
 | **Historical Baseline** | Refer to legacy documentation in [`docs-internal/06_MVP_USAGE_GUIDE.md`](../docs-internal/06_MVP_USAGE_GUIDE.md) |
@@ -31,6 +31,7 @@
   - [3.4 8-Directional Normal Anchoring & Cubic Bezier Neon Flow](#34-8-directional-normal-anchoring--cubic-bezier-neon-flow)
   - [3.5 Interface Pulse Dots & Frosted Glass Callout Bubbles](#35-interface-pulse-dots--frosted-glass-callout-bubbles)
   - [3.6 RightInspector Real-Time Kinematic Synchronization](#36-rightinspector-real-time-kinematic-synchronization)
+  - [3.7 Phase 4 Spatial Motion & Collaborative Presentation Controls](#37-phase-4-spatial-motion--collaborative-presentation-controls)
 - [4. Multi-Scene Choreography, Layer Matrix & Time Travel (Step 3)](#4-multi-scene-choreography-layer-matrix--time-travel-step-3)
   - [4.1 Bottom Timeline Scene Cards Flow & Native HTML5 Drag Reordering](#41-bottom-timeline-scene-cards-flow--native-html5-drag-reordering)
   - [4.2 Inline Title Editing, Duplicate & Destruction](#42-inline-title-editing-duplicate--destruction)
@@ -146,6 +147,28 @@ If you do not have a diagram ready, select **"Templates"** to clone one of 6 bat
 ### 3.6 RightInspector Real-Time Kinematic Synchronization
 - Adjust camera zoom levels, transition durations (default 1.2s), and easing curves;
 - Manage layer visibility per scene to highlight or hide elements dynamically.
+
+---
+
+### 3.7 Phase 4 Spatial Motion & Collaborative Presentation Controls
+
+Studio's `RightInspector` and canvas `ZoomControls` capsule integrate the Phase 4 spatial motion and live simulation suite:
+
+1. **Studio Backdrop & Ambient Glow (`Studio Backdrop`)**:
+   - Switch between four stage presets in `RightInspector`: `Original` (`none`), `Obsidian` (`obsidian`, darkroom vignette + automatic accent edge glow, default for new projects), `Frosted` (`frosted`, 16px rounded floating acrylic plate), and `Blueprint` (`blueprint-dark`, 32px technical grid + smart dark blueprint inversion for white-background diagrams);
+   - Also switchable programmatically at runtime via `player.setBackdropPreset(preset)`.
+2. **Motion Profiles & 2.5D Gimbal Controls (`Camera Kinematics`)**:
+   - Select the global motion profile in `RightInspector`:
+     - **`Classic 2D` (`classic`)**: Pure 2D linear easing for full backward compatibility with legacy projects;
+     - **`Smooth Arc` (`smooth`)**: Enables **Parabolic W-Curve** anti-nausea camera arcs (automatically zooming out to a panoramic apex before gliding and diving back in when normalized displacement `dist > 0.35`, paired with up to 15% mid-flight dimming vignette);
+     - **`Cinematic 3D` (`cinematic`)**: Layers **2.5D/3D gimbal tilt** (including drill-down target-offset Pitch/Yaw), **Z-depth parallax** (Backdrop `-80px` / Core Z=0 / Callouts `+60px`), **Pull-Focus DoF blur (≤ 2.8px)**, and **virtual point-light specular sheen**; exposes **Gimbal Tilt Limit (`1.5° ~ 4.5°`)** and **Z-Parallax Strength (`0% ~ 150%`)** sliders.
+3. **Cursor-Driven Auto-Zoom**:
+   - Toggle **Cursor Auto-Zoom** from the bottom-right `ZoomControls` capsule: dwelling `> 400ms` smoothly zooms in (`1.45x` on hovered Box centers, `1.35x` on open canvas), left-clicking triggers a `1.5x` focus burst, and fast sweeps (`>= 900px/s`) or leaving the canvas return smoothly to `1.0x` overview;
+   - Click **Extract Scenes** in the top canvas HUD capsule to condense recorded pointer samples into discrete `DslScene[]` keyframes.
+4. **Dual-State Simulation View**:
+   - Under **Dual-State Simulation** in `RightInspector`, inject one-click presets (**`+ Failover Drill`**, **`+ Before/After`**, **`+ Peak Load`**), toggle cleanly between `Baseline` and generated variants, or click **Bind State to Current Scene** to bind a state variant to the active scene for deterministic playback and video export.
+5. **Liquid MultiFocus Dual-Viewport**:
+   - Configure `scene.multiFocus` in the DSL to present primary and secondary targets simultaneously (`pip-corner` frosted picture-in-picture by default, or `split-vertical` 50/50 split) with `12px` acrylic backdrop blur, orthogonal isolation from primary 3D tilt/DoF, and animated `bridgePathIds` connectors.
 
 ---
 
@@ -271,13 +294,18 @@ Click **"Present"** in the TopBar to launch the immersive audience view:
 
 ## Appendix: FocusFlow Physics Engine & Motion Design Principles
 
-FocusFlow runs on six hardware-accelerated motion systems:
-1. **Cinema Camera Kinematics**: Standard cubic Bezier transitions `cubic-bezier(0.4, 0.0, 0.2, 1.0)` for smooth pan and zoom framing;
-2. **Neon Glow Pulse**: SVG Gaussian filters (`#ff-glow`) with dynamic drop shadows;
-3. **Stream Data Flow**: Cubic Bezier normal vectors paired with animated `stroke-dashoffset` pulses;
-4. **Endpoint Pulse Rings**: Dual-layer concentric rings emitting radial ripples;
-5. **Staggered Frosted Glass Callouts**: `backdrop-filter: blur(12px)` panels with 0.15s staggered entry curves;
-6. **PiP Inset Drill-Down**: Microscopic code or UI zoom-fade overlays atop macro architecture diagrams.
+FocusFlow runs on hardware-accelerated compositing pipelines with deterministic time evaluation for pixel-identical 4K offline rendering:
+
+1. **Cinema Camera Kinematics (Linear & Parabolic W-Curve)**: Default cubic Bezier (`cubic-bezier(0.4, 0.0, 0.2, 1.0)`) framing, plus automatic log-zoom **Parabolic W-Curve** arcs (lift-off overview ➔ high-altitude glide ➔ touchdown) under `smooth`/`cinematic` profiles or `transitionCurve: 'parabolic'`, adaptive `[0.6s, 2.0s]` duration, and 15% mid-flight anchor vignette.
+2. **2.5D/3D Gimbal Tilt, Z-Parallax & Pull-Focus DoF**: Under `cinematic` mode (`perspective: 1400px`), base diagrams and vector SVGs remain locked at `Z = 0` while Backdrop (`Z = -80px`) and Callouts (`Z = +60px`) provide 3-layer depth parallax alongside critically-damped Pitch/Yaw/Roll tilt, Pull-Focus DoF blur (≤ 2.8px), and specular sheen that settle strictly to zero at rest.
+3. **Studio Backdrop Layer**: Stage presets (`obsidian`, `frosted`, `blueprint-dark`) with automatic accent glow extraction and blueprint color inversion.
+4. **Neon Glow Pulse**: SVG Gaussian filters (`#ff-glow`) with dynamic drop shadows and High-DPI perimeter draw compensation.
+5. **Stream Data Flow**: Cubic Bezier 8-way normal vectors paired with `stroke-dashoffset` animations (`draw`, `stream`, `pulse`).
+6. **Endpoint Pulse Rings**: Dual-layer concentric rings emitting 1.8s radial ripples.
+7. **Staggered Frosted Glass Callouts**: `backdrop-filter: blur(12px)` panels with Camera-First staggered entry curves and edge-anchored anti-scale compensation.
+8. **Dynamic Image Overlays**: Supports `fade`, `zoom-fade`, `slide-up`, `cross-fade`, `radial-reveal`, `wipe-right`, `wipe-down`, `shrink-fade`, and `grow-fade` transitions.
+9. **Cursor-Driven Auto-Zoom**: Critically damped second-order spring LookAt tracking (`1.0x ~ 1.5x`) with one-click trajectory condensation into discrete `DslScene[]` keyframes.
+10. **Liquid MultiFocus & Dual-State Simulation**: Frosted orthogonal secondary viewports (`pip-corner` / `split-vertical`) with cross-viewport Bezier bridge pulses, plus non-destructive Z=0 `Baseline` vs `Variant` simulation (`pulse`, `alert-flash`, `dim`, badges, and `boost`/`stalled`/`cut` circuit-breaker flows).
 
 ---
-*FocusFlow Architecture & Developer Relations Group · 2026.08*
+*FocusFlow Architecture & Developer Relations Group · 2026.12*

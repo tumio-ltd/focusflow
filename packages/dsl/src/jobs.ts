@@ -29,7 +29,12 @@ export const DEFAULT_RENDER_JOB_OPTIONS = {
   },
 };
 
-export type ComputeProviderType = 'modal' | 'runpod' | 'aws_batch' | 'local_worker';
+export type ComputeProviderType =
+  | 'modal'
+  | 'gcp_cloud_run'
+  | 'runpod'
+  | 'aws_batch'
+  | 'local_worker';
 
 export interface RenderDecisionSnapshot {
   source: 'SYSTEM_POLICY' | 'EXPLICIT_OVERRIDE';
@@ -38,12 +43,15 @@ export interface RenderDecisionSnapshot {
     | 'PRO_SHORT_VIDEO'
     | 'PRO_LONG_VIDEO'
     | 'FREE_SINGLE_GPU'
+    | 'STAGING_GCP_DEFAULT'
+    | 'GCP_CREDITS_SHORT_VIDEO'
     | 'MANUAL_OVERRIDE';
   workspaceTier: 'FREE' | 'PRO' | 'ENTERPRISE';
   hasPriorityBoost: boolean;
   inputDurationSeconds: number;
   inputTotalFrames: number;
   targetProvider: ComputeProviderType;
+  providerAccountId?: string;
   reason: string;
   calculatedAt: string; // ISO 8601
 }
@@ -60,6 +68,9 @@ export type ModalRenderOptions = UniversalRenderOptions;
 
 export interface UnifiedExecutionMetrics {
   provider: ComputeProviderType;
+  providerAccountId?: string;
+  fallbackFromProvider?: ComputeProviderType;
+  fallbackReason?: string;
   executionMode: 'single_gpu_direct' | 'fanout_2_gpu' | 'fanout_4_gpu' | 'fanout_8_gpu';
   gpuType?: string;
   workerCount: number;

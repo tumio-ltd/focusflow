@@ -36,6 +36,15 @@ export interface FocusFlowDSL {
         websiteUrl?: string;
       };
     };
+    motionProfile?: 'classic' | 'smooth' | 'cinematic';
+    backdrop?: 'none' | 'obsidian' | 'frosted' | 'blueprint-dark' | 'light-studio';
+    cinematic3D?: boolean | {
+      enabled?: boolean;
+      maxTiltAngle?: number;
+      parallaxStrength?: number;
+      enableDoF?: boolean;
+      enableSpecularSheen?: boolean;
+    };
   };
   asset: {
     url: string; // 图像相对路径、绝对路径或 Base64
@@ -155,7 +164,17 @@ export interface SceneStep {
     x: number; // 水平偏移百分比 (-50 ~ 50)
     y: number; // 垂直偏移百分比 (-50 ~ 50)
     duration?: number; // 运镜过渡时长 (秒，默认 1.2s)
+    transitionCurve?: 'parabolic' | 'linear';
   };
+  cinematic3D?: boolean | {
+    enabled?: boolean;
+    maxTiltAngle?: number;
+    parallaxStrength?: number;
+    enableDoF?: boolean;
+    enableSpecularSheen?: boolean;
+  };
+  maxTiltAngle?: number;
+  parallaxStrength?: number;
   activeElements: {
     boxes?: string[];
     paths?: string[];

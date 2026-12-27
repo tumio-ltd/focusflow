@@ -1,8 +1,21 @@
 {
   "name": "@focusflow/player",
   "version": "1.0.2",
+  "description": "Zero-dependency 60fps spatial camera player runtime for FocusFlow interactive stories",
   "license": "MIT",
   "author": "Tumio Soft Technology Co., Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tumio-ltd/focusflow.git",
+    "directory": "packages/player"
+  },
+  "keywords": ["focusflow", "player", "spatial-canvas", "storyboard", "presentation"],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/focusflow.es.js",
   "module": "./dist/focusflow.es.js",
@@ -24,11 +37,12 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "prepublishOnly": "npm run build",
     "test": "node --test test/*.spec.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@focusflow/dsl": "workspace:*"
+    "@focusflow/dsl": "workspace:^"
   },
   "devDependencies": {
     "@focusflow/config-typescript": "workspace:*",

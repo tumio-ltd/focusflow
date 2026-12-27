@@ -15,6 +15,7 @@
 | [**`00_PNPM_SCRIPTS.zh-CN.md`**](./00_PNPM_SCRIPTS.zh-CN.md) | Turborepo 单体多包任务编排指令速查、本地开发服务器启动与 CI 构建脚本。 |
 | [**`01_USAGE_GUIDE.zh-CN.md`**](./01_USAGE_GUIDE.zh-CN.md) | Studio 创作工作台实战指南：时间轴时钟控制、镜头视锥调控与分幕演示全流程。 |
 | [**`02_ARCHITECTURE_AND_DSL_GUIDE.zh-CN.md`**](./02_ARCHITECTURE_AND_DSL_GUIDE.zh-CN.md) | FocusFlow DSL 核心数据结构、分幕拓扑、相机运动学模型与 JSON Schema 校验。 |
+| [**`03_AI_AGENT_AND_MCP_GUIDE.zh-CN.md`**](./03_AI_AGENT_AND_MCP_GUIDE.zh-CN.md) | AI Agent 导演心智模型、Phase 4 MCP V2（10 工具 / `npx` 接入）与无头 CLI 实战指南。 |
 
 ---
 

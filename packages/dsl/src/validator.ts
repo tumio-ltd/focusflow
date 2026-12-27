@@ -64,6 +64,47 @@ export const zProjectBrandingMeta = z
   })
   .optional();
 
+export const zDslMotionProfile = z.enum(['classic', 'smooth', 'cinematic']);
+
+export const zDslBackdropPreset = z.enum(['none', 'obsidian', 'frosted', 'blueprint-dark', 'light-studio']);
+
+export const zDslCinematic3DConfig = z.union([
+  z.boolean(),
+  z.object({
+    enabled: z.boolean().optional(),
+    maxTiltAngle: z.number().min(0).max(6).optional(),
+    parallaxStrength: z.number().min(0).max(1.5).optional(),
+    enableDoF: z.boolean().optional(),
+    enableSpecularSheen: z.boolean().optional(),
+  }),
+]);
+
+export const zSimulationTone = z.enum(['neutral', 'positive', 'warning', 'danger', 'accent', 'muted']);
+export const zSimulationElementEffect = z.enum(['none', 'pulse', 'alert-flash', 'dim']);
+export const zSimulationFlowMode = z.enum(['stream', 'boost', 'cut', 'stalled']);
+export const zSimulationPreset = z.enum(['failover-drill', 'before-after', 'peak-load', 'custom']);
+
+export const zSimulationElementOverride = z.object({
+  elementId: z.string().min(1).max(64),
+  tone: zSimulationTone.optional(),
+  effect: zSimulationElementEffect.optional(),
+  badge: z.string().max(48).optional(),
+});
+
+export const zSimulationPathOverride = z.object({
+  pathId: z.string().min(1).max(64),
+  flowMode: zSimulationFlowMode,
+  tone: zSimulationTone.optional(),
+});
+
+export const zStateVariant = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().min(1).max(64),
+  preset: zSimulationPreset.optional(),
+  elementOverrides: z.array(zSimulationElementOverride),
+  pathOverrides: z.array(zSimulationPathOverride),
+});
+
 /**
  * 全局元数据运行时校验器
  */
@@ -73,6 +114,11 @@ export const zDslMeta = z.object({
   theme: zDslTheme,
   controls: zDslControls,
   branding: zProjectBrandingMeta,
+  motionProfile: zDslMotionProfile.optional(),
+  backdrop: zDslBackdropPreset.optional(),
+  cinematic3D: zDslCinematic3DConfig.optional(),
+  variants: z.array(zStateVariant).optional(),
+  activeVariantId: z.string().min(1).max(64).optional(),
 });
 export const zDSLMeta = zDslMeta;
 
@@ -236,6 +282,8 @@ export const zDslAnnotation = z.object({
 export const zCalloutItem = zDslAnnotation;
 export const zDslCallout = zDslAnnotation;
 
+export const zDslCameraTransitionCurve = z.enum(['parabolic', 'linear']);
+
 /**
  * 运镜摄像机配置运行时校验器
  */
@@ -244,6 +292,7 @@ export const zDslCamera = z.object({
   x: z.number().min(-50, 'x 水平平移百分比不能小于 -50').max(50, 'x 水平平移百分比不能大于 50'),
   y: z.number().min(-50, 'y 垂直平移百分比不能小于 -50').max(50, 'y 垂直平移百分比不能大于 50'),
   duration: z.number().nonnegative().optional(),
+  transitionCurve: zDslCameraTransitionCurve.optional(),
 });
 
 /**
@@ -260,6 +309,33 @@ export const zSceneVoiceoverAudio = z
   })
   .optional();
 
+export const zMultiFocusLayout = z.enum(['split-vertical', 'pip-corner']);
+
+export const zMultiFocusRect = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number().positive('rect.width 必须大于 0'),
+  height: z.number().positive('rect.height 必须大于 0'),
+});
+
+export const zMultiFocusTarget = z.object({
+  boxId: z.string().min(1).max(64).optional(),
+  rect: zMultiFocusRect.optional(),
+  label: z.string().max(64).optional(),
+});
+
+export const zMultiFocusSecondaryTarget = zMultiFocusTarget.extend({
+  glassBackdropBlurPx: z.number().min(0).max(32).optional(),
+});
+
+export const zMultiFocusViewport = z.object({
+  enabled: z.boolean(),
+  layout: zMultiFocusLayout.optional(),
+  primaryFocus: zMultiFocusTarget.optional(),
+  secondaryFocus: zMultiFocusSecondaryTarget.optional(),
+  bridgePathIds: z.array(z.string().min(1).max(64)).optional(),
+});
+
 /**
  * 动态分幕步进序列单元运行时校验器 (DslScene / SceneStep)
  */
@@ -272,6 +348,11 @@ export const zDslScene = z.object({
   voiceoverScriptI18n: z.record(z.string(), z.string()).optional(),
   voiceoverAudio: zSceneVoiceoverAudio,
   camera: zDslCamera,
+  cinematic3D: zDslCinematic3DConfig.optional(),
+  maxTiltAngle: z.number().min(0).max(6).optional(),
+  parallaxStrength: z.number().min(0).max(1.5).optional(),
+  multiFocus: zMultiFocusViewport.optional(),
+  variantId: z.string().min(1).max(64).optional(),
   activeElements: z.object({
     boxes: z.array(z.string()).optional(),
     paths: z.array(z.string()).optional(),

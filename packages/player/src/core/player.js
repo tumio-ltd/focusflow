@@ -12,6 +12,14 @@ import { MotionAnimator } from '../motion/animator.js';
 import { HUDManager } from '../hud/hud-manager.js';
 import { PlaybackIsland } from '../ui/playback-island.js';
 import { resolveCalloutPosition, resolveCalloutTransformOrigin } from '../motion/callout-layout.js';
+import {
+  resolveBackdropPreset,
+  resolveBackdropAccent,
+  resolveMotionProfile,
+  resolveCinematic3DConfig,
+  SIMULATION_TONE_COLORS,
+  resolveActiveStateVariant,
+} from './backdrop.js';
 
 function normalizeCoord(coord, base) {
   if (coord === undefined || coord === null) return '0%';
@@ -66,10 +74,14 @@ export class FocusFlowPlayer {
 
     this.elementsMap = new Map(); // id -> Element metadata & DOM reference
     this.calloutsMap = new Map(); // id -> DOM Element
+    this.secondaryElementsMap = new Map(); // Secondary MultiFocus viewport element registry
+    this.secondaryCalloutsMap = new Map(); // Secondary MultiFocus callout registry
 
     this.initialSceneIndex = typeof options.initialSceneIndex === 'number' && options.initialSceneIndex >= 0
       ? options.initialSceneIndex
       : 0;
+    this._runtimeVariantOverride = undefined;
+    this._activeVariant = null;
     this._activateRafOuter = null;
     this._activateRafInner = null;
     this._sceneTransitionToken = 0;
@@ -154,10 +166,32 @@ export class FocusFlowPlayer {
     this.updateStageLayout();
     
     // Initialize sub-engines
-    this.camera = new CameraKinematics(this.wrapEl, this.viewportWidth, this.viewportHeight, { disabled: this.disableCamera });
+    this.camera = new CameraKinematics(this.wrapEl, this.viewportWidth, this.viewportHeight, {
+      disabled: this.disableCamera,
+      meta: this.dsl?.meta,
+      motionProfile: resolveMotionProfile(this.dsl?.meta),
+      elementBoxes: this.dsl?.elements?.boxes || [],
+      viewportEl: this.viewportEl,
+      backdropLayerEl: this.backdropLayerEl,
+      calloutLayerEl: this.calloutLayerEl,
+      vignetteEl: this.vignetteEl,
+      sheenEl: this.sheenEl,
+    });
     this.geometry = new GeometryCalculator(this.svgEl, this.viewportWidth, this.viewportHeight);
     this.router = new BezierRouter(this.elementsMap, { debug: this.debug });
     this.animator = new MotionAnimator(this.elementsMap, this.calloutsMap, {
+      viewportWidth: this.viewportWidth,
+      viewportHeight: this.viewportHeight,
+    });
+    this.secondaryCamera = this.pipWrapEl
+      ? new CameraKinematics(this.pipWrapEl, this.viewportWidth, this.viewportHeight, {
+          disabled: this.disableCamera,
+          meta: { motionProfile: 'classic', cinematic3D: false },
+          motionProfile: 'classic',
+          elementBoxes: this.dsl?.elements?.boxes || [],
+        })
+      : null;
+    this.secondaryAnimator = new MotionAnimator(this.secondaryElementsMap, this.secondaryCalloutsMap, {
       viewportWidth: this.viewportWidth,
       viewportHeight: this.viewportHeight,
     });
@@ -272,6 +306,9 @@ export class FocusFlowPlayer {
             if (this.svgEl) {
               this.svgEl.setAttribute('viewBox', `0 0 ${natW} ${natH}`);
             }
+            if (this.pipSvgEl) {
+              this.pipSvgEl.setAttribute('viewBox', `0 0 ${natW} ${natH}`);
+            }
             if (this.geometry) {
               this.geometry.viewportWidth = natW;
               this.geometry.viewportHeight = natH;
@@ -279,6 +316,10 @@ export class FocusFlowPlayer {
             if (this.camera) {
               this.camera.baseWidth = natW;
               this.camera.baseHeight = natH;
+            }
+            if (this.secondaryCamera) {
+              this.secondaryCamera.baseWidth = natW;
+              this.secondaryCamera.baseHeight = natH;
             }
           }
         }
@@ -327,6 +368,9 @@ export class FocusFlowPlayer {
 
         <!-- 16:9 Target Aspect Viewport (Hard-locked to target ratio, handles letterbox/pillarbox and clipping) -->
         <div class="focusflow-viewport" id="_ff_viewport">
+          <!-- Layer -1: Studio Backdrop & Ambient Glow (Z=-80/-160px behind locked Z=0 diagram/SVG) -->
+          <div class="focusflow-backdrop-layer" id="_ff_backdrop" aria-hidden="true"></div>
+
           <!-- 3-Layer Visual Stack -->
           <div class="focusflow-wrap" id="_ff_wrap">
             <!-- Layer 0: Base Image -->
@@ -351,23 +395,109 @@ export class FocusFlowPlayer {
             <!-- Layer 2: Callout Text Layer -->
             <div class="focusflow-callout-layer" id="_ff_callouts"></div>
           </div>
+
+          <!-- Visual Anchor Dimming Vignette during Parabolic W-Curve Flight -->
+          <div class="focusflow-vignette-overlay" id="_ff_vignette" aria-hidden="true"></div>
+
+          <!-- Virtual Point-Light Specular Sheen during 2.5D Gimbal Flight -->
+          <div class="focusflow-specular-sheen" id="_ff_sheen" aria-hidden="true"></div>
+
+          <!-- Cross-Viewport MultiFocus Bridge Connector Overlay (Z=11) -->
+          <svg class="focusflow-multifocus-bridge" id="_ff_mf_bridge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+          <!-- Orthogonal Secondary MultiFocus Viewport (Z=12, immune to primary 3D tilt & DoF blur) -->
+          <div class="focusflow-pip-viewport" id="_ff_pip_viewport" aria-hidden="true" data-orthogonal="true">
+            <div class="focusflow-pip-badge" id="_ff_pip_badge"></div>
+            <div class="focusflow-wrap focusflow-pip-wrap" id="_ff_pip_wrap">
+              <img class="focusflow-img" id="_ff_pip_img" src="${assetUrl}" crossorigin="anonymous" alt="${this.dsl.meta?.title || 'Secondary Focus'}" />
+              <div class="focusflow-overlay-images" id="_ff_pip_overlay_images"></div>
+              <svg class="focusflow-svg" id="_ff_pip_svg" viewBox="0 0 ${this.viewportWidth} ${this.viewportHeight}" preserveAspectRatio="none">
+                <defs>
+                  <filter id="ff-glow-pip" filterUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+              </svg>
+              <div class="focusflow-callout-layer" id="_ff_pip_callouts"></div>
+            </div>
+          </div>
         </div>
       </div>
     `;
 
     this.stageEl = this.container.querySelector('.focusflow-stage');
     this.viewportEl = this.container.querySelector('#_ff_viewport');
+    this.backdropLayerEl = this.container.querySelector('#_ff_backdrop');
     this.wrapEl = this.container.querySelector('#_ff_wrap');
+    this.vignetteEl = this.container.querySelector('#_ff_vignette');
+    this.sheenEl = this.container.querySelector('#_ff_sheen');
+    this.mfBridgeSvgEl = this.container.querySelector('#_ff_mf_bridge');
+    this.pipViewportEl = this.container.querySelector('#_ff_pip_viewport');
+    this.pipBadgeEl = this.container.querySelector('#_ff_pip_badge');
+    this.pipWrapEl = this.container.querySelector('#_ff_pip_wrap');
+    this.pipImgEl = this.container.querySelector('#_ff_pip_img');
+    this.pipOverlayImagesLayerEl = this.container.querySelector('#_ff_pip_overlay_images');
+    this.pipSvgEl = this.container.querySelector('#_ff_pip_svg');
+    this.pipCalloutLayerEl = this.container.querySelector('#_ff_pip_callouts');
     this.imgEl = this.container.querySelector('#_ff_img');
     this.overlayImagesLayerEl = this.container.querySelector('#_ff_overlay_images');
     this.svgEl = this.container.querySelector('#_ff_svg');
     this.calloutLayerEl = this.container.querySelector('#_ff_callouts');
     this.progressFillEl = this.container.querySelector('#_ff_progress');
 
+    this.applyBackdrop();
+
     if (!this.showProgress) {
       const progressTrack = this.container.querySelector('.focusflow-progress-track');
       if (progressTrack) progressTrack.style.display = 'none';
     }
+  }
+
+  /**
+   * Apply Layer -1 Studio Backdrop preset & ambient glow accent from DSL meta.
+   */
+  applyBackdrop() {
+    const preset = resolveBackdropPreset(this.dsl?.meta);
+    const accent = resolveBackdropAccent(this.dsl);
+    this.backdropPreset = preset;
+
+    const curScene = this.stateMachine ? this.stateMachine.currentScene : this.dsl?.scenes?.[0];
+    const cinematic3DEnabled = resolveCinematic3DConfig(this.dsl?.meta, curScene).enabled;
+    const applyAttrs = (el) => {
+      if (!el) return;
+      el.setAttribute('data-backdrop', preset);
+      el.setAttribute('data-cinematic-3d', cinematic3DEnabled ? 'true' : 'false');
+      if (this.disableCamera) {
+        el.setAttribute('data-studio-mode', 'true');
+      } else {
+        el.removeAttribute('data-studio-mode');
+      }
+      el.style?.setProperty?.('--ff-backdrop-accent', accent);
+    };
+
+    applyAttrs(this.stageEl);
+    applyAttrs(this.viewportEl);
+    applyAttrs(this.backdropLayerEl);
+    if (this.container) {
+      this.container.setAttribute('data-backdrop', preset);
+    }
+  }
+
+  /**
+   * Programmatically switch Studio Backdrop preset at runtime.
+   * @param {'none' | 'obsidian' | 'frosted' | 'blueprint-dark' | 'light-studio'} preset
+   */
+  setBackdropPreset(preset) {
+    if (!this.dsl) return;
+    if (!this.dsl.meta) {
+      this.dsl.meta = { title: '', viewport: { width: this.viewportWidth, height: this.viewportHeight } };
+    }
+    this.dsl.meta.backdrop = preset;
+    this.applyBackdrop();
   }
 
   _initPlaybackIsland() {
@@ -408,12 +538,49 @@ export class FocusFlowPlayer {
   }
 
   renderElements() {
+    this._renderLayerElements({
+      svgEl: this.svgEl,
+      overlayImagesLayerEl: this.overlayImagesLayerEl,
+      calloutLayerEl: this.calloutLayerEl,
+      elementsMap: this.elementsMap,
+      calloutsMap: this.calloutsMap,
+      glowFilterId: 'ff-glow',
+      stageEl: this.viewportEl,
+    });
+
+    if (this.pipSvgEl && this.pipOverlayImagesLayerEl && this.pipCalloutLayerEl) {
+      this._renderLayerElements({
+        svgEl: this.pipSvgEl,
+        overlayImagesLayerEl: this.pipOverlayImagesLayerEl,
+        calloutLayerEl: this.pipCalloutLayerEl,
+        elementsMap: this.secondaryElementsMap,
+        calloutsMap: this.secondaryCalloutsMap,
+        glowFilterId: 'ff-glow-pip',
+        stageEl: this.pipWrapEl || this.pipViewportEl,
+      });
+    }
+
+    // 6. Sliding window on-demand predecode for initial scenes [0..2]
+    const curIdx = this.stateMachine ? this.stateMachine.currentIndex : (this.initialSceneIndex || 0);
+    this._predecodeWindowImages(curIdx);
+  }
+
+  _renderLayerElements({
+    svgEl,
+    overlayImagesLayerEl,
+    calloutLayerEl,
+    elementsMap,
+    calloutsMap,
+    glowFilterId,
+    stageEl,
+  }) {
+    if (!svgEl || !overlayImagesLayerEl || !calloutLayerEl) return;
     const elements = this.dsl.elements || { boxes: [], paths: [], dots: [] };
 
     // 1. Render Boxes (<rect>)
     (elements.boxes || []).forEach(box => {
       const rectEl = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rectEl.setAttribute('id', box.id);
+      rectEl.setAttribute('id', glowFilterId === 'ff-glow' ? box.id : `${box.id}__pip`);
       rectEl.setAttribute('class', 'ff-box');
       rectEl.setAttribute('x', box.x);
       rectEl.setAttribute('y', box.y);
@@ -430,26 +597,24 @@ export class FocusFlowPlayer {
       rectEl.setAttribute('stroke-width', strokeWidth);
 
       if (box.style?.glow !== false) {
-        rectEl.setAttribute('filter', 'url(#ff-glow)');
+        rectEl.setAttribute('filter', `url(#${glowFilterId})`);
       }
 
-      this.svgEl.appendChild(rectEl);
+      svgEl.appendChild(rectEl);
 
-      // Compute precise perimeter & set initial dash offset
       const perimeter = this.geometry.getBoxPerimeter(box);
       rectEl.style.strokeDasharray = `${perimeter}`;
       rectEl.style.strokeDashoffset = `${perimeter}`;
 
-      this.elementsMap.set(box.id, { data: box, dom: rectEl, type: 'box', perimeter });
+      elementsMap.set(box.id, { data: box, dom: rectEl, type: 'box', perimeter });
     });
 
     // 2. Render Paths (<path>)
     (elements.paths || []).forEach(pathData => {
       const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      pathEl.setAttribute('id', pathData.id);
+      pathEl.setAttribute('id', glowFilterId === 'ff-glow' ? pathData.id : `${pathData.id}__pip`);
       pathEl.setAttribute('class', 'ff-path');
 
-      // Auto-compute Bézier route if 'from' and 'to' are given without explicit 'd'
       const d = pathData.d || this.router.route(pathData.from, pathData.to);
       pathEl.setAttribute('d', d);
 
@@ -459,27 +624,26 @@ export class FocusFlowPlayer {
       pathEl.setAttribute('stroke-width', strokeWidth);
 
       if (pathData.style?.glow !== false) {
-        pathEl.setAttribute('filter', 'url(#ff-glow)');
+        pathEl.setAttribute('filter', `url(#${glowFilterId})`);
       }
 
       if (pathData.style?.flowSpeed) {
         pathEl.style.animationDuration = `${(1.5 / pathData.style.flowSpeed).toFixed(2)}s`;
       }
 
-      this.svgEl.appendChild(pathEl);
+      svgEl.appendChild(pathEl);
 
-      // Auto measure path length
-      const length = Math.ceil(pathEl.getTotalLength()) + 20;
+      const length = typeof pathEl.getTotalLength === 'function' ? Math.ceil(pathEl.getTotalLength()) + 20 : 200;
       pathEl.style.strokeDasharray = `${length}`;
       pathEl.style.strokeDashoffset = `${length}`;
 
-      this.elementsMap.set(pathData.id, { data: pathData, dom: pathEl, type: 'path', length, d });
+      elementsMap.set(pathData.id, { data: pathData, dom: pathEl, type: 'path', length, d });
     });
 
     // 3. Render Dots (<circle>)
     (elements.dots || []).forEach(dotData => {
       const circleEl = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      circleEl.setAttribute('id', dotData.id);
+      circleEl.setAttribute('id', glowFilterId === 'ff-glow' ? dotData.id : `${dotData.id}__pip`);
       circleEl.setAttribute('class', 'ff-dot');
       circleEl.setAttribute('cx', dotData.cx);
       circleEl.setAttribute('cy', dotData.cy);
@@ -487,27 +651,26 @@ export class FocusFlowPlayer {
       circleEl.setAttribute('fill', dotData.style?.fill || 'var(--ff-accent)');
 
       if (dotData.style?.glow !== false) {
-        circleEl.setAttribute('filter', 'url(#ff-glow)');
+        circleEl.setAttribute('filter', `url(#${glowFilterId})`);
       }
 
       if (dotData.style?.pulse === false) {
         circleEl.style.animation = 'none';
       }
 
-      this.svgEl.appendChild(circleEl);
-      this.elementsMap.set(dotData.id, { data: dotData, dom: circleEl, type: 'dot' });
+      svgEl.appendChild(circleEl);
+      elementsMap.set(dotData.id, { data: dotData, dom: circleEl, type: 'dot' });
     });
 
     // 4. Render Dynamic Overlay Images (<img>)
     (elements.images || []).forEach(imgData => {
       const overlayImg = document.createElement('img');
-      overlayImg.setAttribute('id', imgData.id);
+      overlayImg.setAttribute('id', glowFilterId === 'ff-glow' ? imgData.id : `${imgData.id}__pip`);
       overlayImg.setAttribute('class', `ff-overlay-img ${imgData.style?.animation || 'zoom-fade'}`);
       overlayImg.decoding = 'async';
       overlayImg.src = this.getAssetUrl(imgData.url);
       overlayImg.alt = imgData.id;
 
-      // Coordinate mapping relative to logical viewport
       const leftPct = ((imgData.x / this.viewportWidth) * 100).toFixed(4);
       const topPct = ((imgData.y / this.viewportHeight) * 100).toFixed(4);
       const widthPct = ((imgData.width / this.viewportWidth) * 100).toFixed(4);
@@ -534,20 +697,17 @@ export class FocusFlowPlayer {
         overlayImg.style.boxShadow = imgData.style.boxShadow;
       }
 
-      this.overlayImagesLayerEl.appendChild(overlayImg);
-      this.elementsMap.set(imgData.id, { data: imgData, dom: overlayImg, type: 'image' });
+      overlayImagesLayerEl.appendChild(overlayImg);
+      elementsMap.set(imgData.id, { data: imgData, dom: overlayImg, type: 'image' });
     });
 
     // 5. Render Callouts
-    const baseW = this.viewportWidth || this.dsl.meta?.viewport?.width || 1920;
-    const baseH = this.viewportHeight || this.dsl.meta?.viewport?.height || 1080;
     const boxes = this.dsl.elements?.boxes || [];
-
     (this.dsl.scenes || []).forEach(scene => {
       (scene.activeElements?.callouts || []).forEach(callout => {
-        if (!this.calloutsMap.has(callout.id)) {
+        if (!calloutsMap.has(callout.id)) {
           const cardEl = document.createElement('div');
-          cardEl.setAttribute('id', callout.id);
+          cardEl.setAttribute('id', glowFilterId === 'ff-glow' ? callout.id : `${callout.id}__pip`);
           cardEl.setAttribute('class', 'ff-callout');
           cardEl.style.width = 'max-content';
 
@@ -573,39 +733,40 @@ export class FocusFlowPlayer {
             <div class="ff-desc" ${descFs}>${desc}</div>
           `;
 
-          this.calloutLayerEl.appendChild(cardEl);
-          this.calloutsMap.set(callout.id, { data: callout, dom: cardEl });
-          this._positionCalloutElement(cardEl, callout, boxes);
+          calloutLayerEl.appendChild(cardEl);
+          calloutsMap.set(callout.id, { data: callout, dom: cardEl });
+          this._positionCalloutElement(cardEl, callout, boxes, stageEl);
         }
       });
     });
-
-    // 6. Sliding window on-demand predecode for initial scenes [0..2]
-    const curIdx = this.stateMachine ? this.stateMachine.currentIndex : (this.initialSceneIndex || 0);
-    this._predecodeWindowImages(curIdx);
   }
 
   /**
    * Resolves callout position using live DOM dimensions normalized from current stage pixel size back into DSL coordinate units.
    */
-  _positionCalloutElement(cardEl, callout, boxes = this.dsl?.elements?.boxes || []) {
+  _positionCalloutElement(
+    cardEl,
+    callout,
+    boxes = this.dsl?.elements?.boxes || [],
+    stageEl = this.viewportEl,
+  ) {
     if (!cardEl || !callout) return;
     const baseW = this.viewportWidth || this.dsl?.meta?.viewport?.width || 1920;
     const baseH = this.viewportHeight || this.dsl?.meta?.viewport?.height || 1080;
 
-    // In browser stage playback, .ff-callout renders in viewportEl CSS pixel space (fitW x fitH),
+    // In browser stage playback, .ff-callout renders in stageEl CSS pixel space,
     // whereas targetBox coordinates live in DSL space (baseW x baseH). Convert offsetWidth/Height into DSL units.
     const measuredStageW =
-      !this.disableCamera && this.viewportEl
-        ? (this.viewportEl.clientWidth > 0
-            ? this.viewportEl.clientWidth
-            : parseFloat(this.viewportEl.style?.width) || baseW)
+      !this.disableCamera && stageEl
+        ? (stageEl.clientWidth > 0
+            ? stageEl.clientWidth
+            : parseFloat(stageEl.style?.width) || baseW)
         : baseW;
     const measuredStageH =
-      !this.disableCamera && this.viewportEl
-        ? (this.viewportEl.clientHeight > 0
-            ? this.viewportEl.clientHeight
-            : parseFloat(this.viewportEl.style?.height) || baseH)
+      !this.disableCamera && stageEl
+        ? (stageEl.clientHeight > 0
+            ? stageEl.clientHeight
+            : parseFloat(stageEl.style?.height) || baseH)
         : baseH;
     const stageScaleX = measuredStageW > 0 && baseW > 0 ? measuredStageW / baseW : 1;
     const stageScaleY = measuredStageH > 0 && baseH > 0 ? measuredStageH / baseH : 1;
@@ -625,13 +786,21 @@ export class FocusFlowPlayer {
   }
 
   _repositionAllCallouts() {
-    if (!this.calloutsMap || this.calloutsMap.size === 0) return;
     const boxes = this.dsl?.elements?.boxes || [];
-    this.calloutsMap.forEach(({ data, dom }) => {
-      if (data?.docking?.mode === 'relative') {
-        this._positionCalloutElement(dom, data, boxes);
-      }
-    });
+    if (this.calloutsMap && this.calloutsMap.size > 0) {
+      this.calloutsMap.forEach(({ data, dom }) => {
+        if (data?.docking?.mode === 'relative') {
+          this._positionCalloutElement(dom, data, boxes, this.viewportEl);
+        }
+      });
+    }
+    if (this.secondaryCalloutsMap && this.secondaryCalloutsMap.size > 0) {
+      this.secondaryCalloutsMap.forEach(({ data, dom }) => {
+        if (data?.docking?.mode === 'relative') {
+          this._positionCalloutElement(dom, data, boxes, this.pipWrapEl || this.pipViewportEl);
+        }
+      });
+    }
   }
 
   /**
@@ -671,6 +840,333 @@ export class FocusFlowPlayer {
     }
   }
 
+  _mergeSceneElements(baseElements = {}, extraBoxes = [], extraPaths = []) {
+    const dedupe = (base = [], extra = []) => {
+      const merged = new Set((base || []).filter(Boolean));
+      for (const id of extra || []) {
+        if (id) merged.add(id);
+      }
+      return Array.from(merged);
+    };
+    return {
+      ...baseElements,
+      boxes: dedupe(baseElements.boxes, extraBoxes),
+      paths: dedupe(baseElements.paths, extraPaths),
+    };
+  }
+
+  _applyBridgePulseClasses(bridgePathIds = []) {
+    const activeSet = new Set(bridgePathIds || []);
+    const syncMap = (map) => {
+      if (!map) return;
+      map.forEach((meta, id) => {
+        if (meta?.type === 'path' && meta.dom) {
+          if (activeSet.has(id)) {
+            meta.dom.classList.add('ff-bridge-pulse');
+          } else {
+            meta.dom.classList.remove('ff-bridge-pulse');
+          }
+        }
+      });
+    };
+    syncMap(this.elementsMap);
+    syncMap(this.secondaryElementsMap);
+  }
+
+  _renderMultiFocusBridge(mfState, primaryCamState, secondaryCamState) {
+    if (!this.mfBridgeSvgEl) return;
+    if (!mfState?.enabled || !mfState.bridgePathIds || mfState.bridgePathIds.length === 0) {
+      this.mfBridgeSvgEl.innerHTML = '';
+      return;
+    }
+
+    const baseW = this.viewportWidth || 1920;
+    const baseH = this.viewportHeight || 1080;
+    const isSplit = mfState.layout === 'split-vertical';
+
+    const pPt = CameraKinematics.projectPointToViewportPercent(
+      mfState.primaryCenterPx || { x: baseW / 2, y: baseH / 2 },
+      primaryCamState || mfState.primaryCamera || { zoom: 1, x: 0, y: 0 },
+      baseW,
+      baseH,
+      isSplit ? 'split-left' : 'full',
+    );
+
+    let sPt;
+    if (isSplit) {
+      const sInner = CameraKinematics.projectPointToViewportPercent(
+        mfState.secondaryCenterPx || { x: baseW / 2, y: baseH / 2 },
+        secondaryCamState || mfState.secondaryCamera || { zoom: 1, x: 0, y: 0 },
+        baseW,
+        baseH,
+        'split-right',
+      );
+      sPt = sInner;
+    } else {
+      // Connect cleanly to the nearest corner/left edge of the bottom-right PIP card (left ~ 63.5%, top ~ 62.5%..96.5%)
+      sPt = {
+        x: pPt.x <= 63.5 ? 63.5 : 80.5,
+        y: pPt.y <= 62.5 ? 62.5 : 79.5,
+      };
+    }
+
+    const midX = (pPt.x + sPt.x) / 2;
+    const d = `M ${pPt.x.toFixed(2)} ${pPt.y.toFixed(2)} C ${midX.toFixed(2)} ${pPt.y.toFixed(2)}, ${midX.toFixed(2)} ${sPt.y.toFixed(2)}, ${sPt.x.toFixed(2)} ${sPt.y.toFixed(2)}`;
+    this.mfBridgeSvgEl.innerHTML = `
+      <path class="ff-mf-bridge-line" d="${d}" />
+      <circle class="ff-mf-bridge-node" cx="${pPt.x.toFixed(2)}" cy="${pPt.y.toFixed(2)}" r="0.85" />
+      <circle class="ff-mf-bridge-node" cx="${sPt.x.toFixed(2)}" cy="${sPt.y.toFixed(2)}" r="0.85" />
+    `;
+  }
+
+  _syncMultiFocusStage(mfState, scene) {
+    const enabled = Boolean(mfState?.enabled && !this.disableCamera);
+    if (this.viewportEl) {
+      this.viewportEl.setAttribute('data-multifocus', enabled ? 'true' : 'false');
+      this.viewportEl.setAttribute('data-multifocus-layout', mfState?.layout || 'pip-corner');
+      this.viewportEl.style?.setProperty?.('--ff-mf-blur', `${mfState?.glassBackdropBlurPx ?? 12}px`);
+    }
+    if (this.pipViewportEl) {
+      this.pipViewportEl.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+      this.pipViewportEl.setAttribute('data-orthogonal', 'true');
+    }
+    if (this.pipBadgeEl) {
+      const label =
+        scene?.multiFocus?.secondaryFocus?.label ||
+        scene?.multiFocus?.secondaryFocus?.boxId ||
+        'PIP';
+      this.pipBadgeEl.textContent = enabled ? String(label) : '';
+    }
+    if (!enabled) {
+      this._applyBridgePulseClasses([]);
+      if (this.mfBridgeSvgEl) {
+        this.mfBridgeSvgEl.innerHTML = '';
+      }
+    }
+  }
+
+  /**
+   * Apply Dual-State Simulation overrides strictly inside Z=0 SVG layer (ISSUE-16 Pillar 5).
+   * Restores pristine baseline styles/attributes when activeVariant is null.
+   */
+  _applySimulationVariantToStack({ variant, elementsMap, svgEl }) {
+    if (!elementsMap || !svgEl) return;
+
+    // 1. Clean previous Z=0 simulation badges and circuit-breaker markers
+    const staleNodes = Array.from(svgEl.children || []).filter(
+      (child) =>
+        child?.classList?.contains('ff-sim-badge') ||
+        child?.classList?.contains('ff-sim-cut-marker'),
+    );
+    staleNodes.forEach((node) => node.remove?.());
+
+    // 2. Restore baseline attributes and remove simulation classes
+    const simClasses = [
+      'ff-sim-effect-pulse',
+      'ff-sim-effect-alert-flash',
+      'ff-sim-effect-dim',
+      'ff-sim-flow-stream',
+      'ff-sim-flow-boost',
+      'ff-sim-flow-cut',
+      'ff-sim-flow-stalled',
+    ];
+    elementsMap.forEach((meta) => {
+      const dom = meta?.dom;
+      if (!dom) return;
+      dom.removeAttribute?.('data-sim-tone');
+      dom.removeAttribute?.('data-sim-flow');
+      dom.classList?.remove(...simClasses);
+      if (meta.type === 'box') {
+        dom.setAttribute?.('stroke', meta.data?.style?.stroke || 'var(--ff-accent)');
+      } else if (meta.type === 'path') {
+        dom.setAttribute?.('stroke', meta.data?.style?.stroke || 'var(--ff-accent)');
+        if (meta.data?.style?.flowSpeed) {
+          dom.style.animationDuration = `${(1.5 / meta.data.style.flowSpeed).toFixed(2)}s`;
+        } else {
+          dom.style.animationDuration = '';
+        }
+      } else if (meta.type === 'dot') {
+        dom.setAttribute?.('fill', meta.data?.style?.fill || 'var(--ff-accent)');
+      }
+    });
+
+    if (!variant) return;
+
+    const elemOverrideMap = new Map(
+      (variant.elementOverrides || []).map((ov) => [ov.elementId, ov]),
+    );
+    const pathOverrideMap = new Map(
+      (variant.pathOverrides || []).map((ov) => [ov.pathId, ov]),
+    );
+
+    const ns = 'http://www.w3.org/2000/svg';
+
+    // 3. Apply node (box / dot) state overrides & Z=0 corner badges
+    elementsMap.forEach((meta, id) => {
+      if (meta.type !== 'box' && meta.type !== 'dot') return;
+      const ov = elemOverrideMap.get(id);
+      if (!ov || !meta.dom) return;
+
+      const dom = meta.dom;
+      const toneColor = ov.tone ? SIMULATION_TONE_COLORS[ov.tone] : undefined;
+      if (ov.tone) {
+        dom.setAttribute?.('data-sim-tone', ov.tone);
+        if (toneColor) {
+          dom.setAttribute?.(meta.type === 'box' ? 'stroke' : 'fill', toneColor);
+        }
+      }
+      if (ov.effect && ov.effect !== 'none') {
+        dom.classList?.add(`ff-sim-effect-${ov.effect}`);
+      }
+      // Ensure overridden nodes remain visible in simulation state
+      dom.classList?.add('active');
+      if (meta.type === 'box') {
+        dom.style.strokeDasharray = 'none';
+        dom.style.strokeDashoffset = '0';
+      }
+      if (ov.effect !== 'dim') {
+        dom.style.opacity = '0.98';
+      }
+
+      if (ov.badge && typeof document !== 'undefined') {
+        const group = document.createElementNS(ns, 'g');
+        group.setAttribute('class', 'ff-sim-badge');
+        group.setAttribute('data-element-id', id);
+        if (ov.tone) group.setAttribute('data-sim-tone', ov.tone);
+        if (toneColor) {
+          group.style?.setProperty?.('--ff-sim-badge-color', toneColor);
+        }
+
+        const badgeText = String(ov.badge);
+        const badgeW = Math.max(68, badgeText.length * 10 + 22);
+        const badgeH = 26;
+        const bx =
+          meta.type === 'box'
+            ? (Number(meta.data.x) || 0) + (Number(meta.data.width) || 0) - badgeW - 6
+            : (Number(meta.data.cx) || 0) + 12;
+        const by =
+          meta.type === 'box'
+            ? Math.max(4, (Number(meta.data.y) || 0) - badgeH / 2)
+            : Math.max(4, (Number(meta.data.cy) || 0) - badgeH - 4);
+
+        const bgRect = document.createElementNS(ns, 'rect');
+        bgRect.setAttribute('class', 'ff-sim-badge-bg');
+        bgRect.setAttribute('x', String(Math.round(bx)));
+        bgRect.setAttribute('y', String(Math.round(by)));
+        bgRect.setAttribute('width', String(Math.round(badgeW)));
+        bgRect.setAttribute('height', String(badgeH));
+        bgRect.setAttribute('rx', '8');
+        if (toneColor) bgRect.setAttribute('stroke', toneColor);
+
+        const labelEl = document.createElementNS(ns, 'text');
+        labelEl.setAttribute('class', 'ff-sim-badge-text');
+        labelEl.setAttribute('x', String(Math.round(bx + 11)));
+        labelEl.setAttribute('y', String(Math.round(by + badgeH / 2)));
+        labelEl.textContent = badgeText;
+        if (toneColor) labelEl.setAttribute('fill', toneColor);
+
+        group.appendChild(bgRect);
+        group.appendChild(labelEl);
+        svgEl.appendChild(group);
+      }
+    });
+
+    // 4. Apply path flow overrides (stream / boost / cut / stalled) & midpoint circuit-breaker markers
+    elementsMap.forEach((meta, id) => {
+      if (meta.type !== 'path') return;
+      const pov = pathOverrideMap.get(id);
+      if (!pov || !meta.dom) return;
+
+      const dom = meta.dom;
+      const flowMode = pov.flowMode || 'stream';
+      const toneColor = pov.tone
+        ? SIMULATION_TONE_COLORS[pov.tone]
+        : flowMode === 'cut'
+          ? SIMULATION_TONE_COLORS.danger
+          : flowMode === 'boost'
+            ? SIMULATION_TONE_COLORS.positive
+            : flowMode === 'stalled'
+              ? SIMULATION_TONE_COLORS.warning
+              : undefined;
+
+      dom.setAttribute?.('data-sim-flow', flowMode);
+      if (pov.tone) {
+        dom.setAttribute?.('data-sim-tone', pov.tone);
+      }
+      if (toneColor) {
+        dom.setAttribute?.('stroke', toneColor);
+      }
+
+      dom.classList?.remove('ff-stream', 'ff-path-pulse');
+      dom.classList?.add('active', `ff-sim-flow-${flowMode}`);
+      if (flowMode === 'stream') {
+        dom.classList?.add('ff-stream');
+      }
+      dom.style.strokeDashoffset = '0';
+
+      if (flowMode === 'cut' && typeof document !== 'undefined' && this.router) {
+        const midpoint = this.router.resolvePathMidpoint(meta.data, dom);
+        const markerGroup = document.createElementNS(ns, 'g');
+        markerGroup.setAttribute('class', 'ff-sim-cut-marker');
+        markerGroup.setAttribute('data-path-id', id);
+
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('class', 'ff-sim-cut-marker-bg');
+        circle.setAttribute('cx', String(Math.round(midpoint.x)));
+        circle.setAttribute('cy', String(Math.round(midpoint.y)));
+        circle.setAttribute('r', '18');
+        if (toneColor) circle.setAttribute('stroke', toneColor);
+
+        const cross = document.createElementNS(ns, 'path');
+        cross.setAttribute('class', 'ff-sim-cut-marker-cross');
+        cross.setAttribute('d', this.router.buildCutBreakPath(midpoint, 9));
+        if (toneColor) cross.setAttribute('stroke', toneColor);
+
+        markerGroup.appendChild(circle);
+        markerGroup.appendChild(cross);
+        svgEl.appendChild(markerGroup);
+      }
+    });
+  }
+
+  _applySimulationVariantToScene(scene) {
+    const variant = resolveActiveStateVariant(this.dsl?.meta, scene, this._runtimeVariantOverride);
+    this._activeVariant = variant;
+
+    if (this.viewportEl) {
+      this.viewportEl.setAttribute('data-variant-id', variant ? variant.id : 'baseline');
+    }
+    this._applySimulationVariantToStack({
+      variant,
+      elementsMap: this.elementsMap,
+      svgEl: this.svgEl,
+    });
+    if (this.pipSvgEl && this._activeMultiFocusState?.enabled) {
+      this._applySimulationVariantToStack({
+        variant,
+        elementsMap: this.secondaryElementsMap,
+        svgEl: this.pipSvgEl,
+      });
+    }
+    return variant;
+  }
+
+  setActiveVariant(variantId) {
+    this._runtimeVariantOverride = variantId === null ? 'baseline' : variantId;
+    const curScene = this.stateMachine ? this.stateMachine.currentScene : this.dsl?.scenes?.[0];
+    const resolved = this._applySimulationVariantToScene(curScene);
+    this.emit('variantChange', resolved);
+    return resolved;
+  }
+
+  getActiveVariant() {
+    return this._activeVariant;
+  }
+
+  getVariants() {
+    return Array.isArray(this.dsl?.meta?.variants) ? this.dsl.meta.variants : [];
+  }
+
   applyScene(index, scene, animate = true) {
     // 0. Cancel any pending RAF activations from previous scene transitions
     this._cancelPendingActivations();
@@ -679,8 +1175,39 @@ export class FocusFlowPlayer {
     // Trigger sliding-window predecoding for [index .. index + 2]
     this._predecodeWindowImages(index);
 
-    // 1. Camera Transition
-    this.camera.apply(scene.camera, animate);
+    const boxes = this.dsl?.elements?.boxes || [];
+    const mfState = !this.disableCamera
+      ? CameraKinematics.resolveMultiFocusCameras(scene, {
+          boxes,
+          baseWidth: this.viewportWidth,
+          baseHeight: this.viewportHeight,
+        })
+      : { enabled: false, layout: 'pip-corner', glassBackdropBlurPx: 12, bridgePathIds: [] };
+
+    this._activeMultiFocusState = mfState;
+    this._syncMultiFocusStage(mfState, scene);
+
+    const primaryCam = mfState.enabled && mfState.primaryCamera ? mfState.primaryCamera : scene.camera;
+    const primaryElements = mfState.enabled
+      ? this._mergeSceneElements(
+          scene.activeElements,
+          mfState.primaryFocus?.boxId ? [mfState.primaryFocus.boxId] : [],
+          mfState.bridgePathIds,
+        )
+      : scene.activeElements;
+    const secondaryElements = mfState.enabled
+      ? this._mergeSceneElements(
+          scene.activeElements,
+          mfState.secondaryFocus?.boxId ? [mfState.secondaryFocus.boxId] : [],
+          mfState.bridgePathIds,
+        )
+      : null;
+
+    // 1. Camera Transition (primary + strictly orthogonal secondary)
+    this.camera.apply(primaryCam, animate, scene);
+    if (this.secondaryCamera && mfState.enabled && mfState.secondaryCamera) {
+      this.secondaryCamera.apply(mfState.secondaryCamera, animate, null);
+    }
 
     // 2. Reset Animated Elements (retain shared images & hold exiting images beneath cross-fade)
     const nextImageIds = new Set(scene?.activeElements?.images || []);
@@ -690,11 +1217,30 @@ export class FocusFlowPlayer {
       viewportWidth: this.viewportWidth,
       viewportHeight: this.viewportHeight,
     });
+    if (this.secondaryAnimator) {
+      this.secondaryAnimator.resetAll({
+        keepImageIds: mfState.enabled ? nextImageIds : new Set(),
+        deferExitingImages: mfState.enabled ? animate : false,
+        viewportWidth: this.viewportWidth,
+        viewportHeight: this.viewportHeight,
+      });
+    }
 
     // 3. Staggered Activation
-    // If animate is false (e.g. headless deterministic frame stepping or seek), activate immediately without RAF delay
+    const activateBoth = (opts) => {
+      this.animator.activate(primaryElements, opts);
+      if (this.secondaryAnimator && secondaryElements) {
+        this.secondaryAnimator.activate(secondaryElements, opts);
+      }
+      this._applyBridgePulseClasses(mfState.enabled ? mfState.bridgePathIds : []);
+      if (mfState.enabled) {
+        this._renderMultiFocusBridge(mfState, primaryCam, mfState.secondaryCamera);
+      }
+      this._applySimulationVariantToScene(scene);
+    };
+
     if (!animate) {
-      this.animator.activate(scene.activeElements, {
+      activateBoth({
         cameraDuration: 0,
         animate: false,
         viewportWidth: this.viewportWidth,
@@ -709,10 +1255,9 @@ export class FocusFlowPlayer {
           this._activateRafInner = null;
           if (this._sceneTransitionToken !== currentToken) return;
 
-          // If animate is true, or if camera has a defined duration > 0, wait for camera stabilization
-          const rawDuration = scene.camera?.duration !== undefined ? scene.camera.duration : 1.2;
+          const rawDuration = primaryCam?.duration !== undefined ? primaryCam.duration : 1.2;
           const cameraDuration = rawDuration > 0 ? rawDuration : 0;
-          this.animator.activate(scene.activeElements, {
+          activateBoth({
             cameraDuration,
             animate: true,
             viewportWidth: this.viewportWidth,
@@ -721,9 +1266,9 @@ export class FocusFlowPlayer {
         });
       });
     } else {
-      const rawDuration = scene.camera?.duration !== undefined ? scene.camera.duration : 1.2;
+      const rawDuration = primaryCam?.duration !== undefined ? primaryCam.duration : 1.2;
       const cameraDuration = rawDuration > 0 ? rawDuration : 0;
-      this.animator.activate(scene.activeElements, {
+      activateBoth({
         cameraDuration,
         animate: false,
         viewportWidth: this.viewportWidth,
@@ -830,24 +1375,64 @@ export class FocusFlowPlayer {
     const res = this.stateMachine.seekTo(timeMs);
     this._syncAudioTime(timeMs);
 
-    // 1. Synchronize frame-accurate camera interpolation
+    // 1. Synchronize frame-accurate camera interpolation (primary + orthogonal secondary MultiFocus)
     if (this.camera && !this.disableCamera && this.dsl.scenes && this.dsl.scenes.length > 0) {
       const curScene = this.dsl.scenes[res.index];
-      const targetCam = curScene?.camera || { zoom: 1, x: 0, y: 0, duration: 1.2 };
+      const boxes = this.dsl?.elements?.boxes || [];
+      const curMf = CameraKinematics.resolveMultiFocusCameras(curScene, {
+        boxes,
+        baseWidth: this.viewportWidth,
+        baseHeight: this.viewportHeight,
+      });
+      const targetCam =
+        curMf.enabled && curMf.primaryCamera
+          ? curMf.primaryCamera
+          : (curScene?.camera || { zoom: 1, x: 0, y: 0, duration: 1.2 });
+
       const prevScene = res.index > 0 ? this.dsl.scenes[res.index - 1] : null;
-      const prevCam = prevScene ? (prevScene.camera || { zoom: 1, x: 0, y: 0 }) : targetCam;
-      const camDurMs = (targetCam.duration !== undefined ? targetCam.duration : 1.2) * 1000;
+      const prevMf = prevScene
+        ? CameraKinematics.resolveMultiFocusCameras(prevScene, {
+            boxes,
+            baseWidth: this.viewportWidth,
+            baseHeight: this.viewportHeight,
+          })
+        : null;
+      const prevCam = prevScene
+        ? (prevMf?.enabled && prevMf.primaryCamera ? prevMf.primaryCamera : (prevScene.camera || { zoom: 1, x: 0, y: 0 }))
+        : targetCam;
+      const camDurMs = this.camera.resolveDurationMs(prevCam, targetCam);
 
       if (prevScene && camDurMs > 0 && res.localOffset < camDurMs) {
         const progress = Math.min(1, Math.max(0, res.localOffset / camDurMs));
-        this.camera.applyInterpolated(prevCam, targetCam, progress);
+        this.camera.applyInterpolated(prevCam, targetCam, progress, { scene: curScene });
       } else {
-        this.camera.apply(targetCam, false);
+        this.camera.apply(targetCam, false, curScene);
+      }
+
+      if (curMf.enabled && this.secondaryCamera && curMf.secondaryCamera) {
+        if (prevScene && prevMf?.enabled && prevMf.secondaryCamera && camDurMs > 0 && res.localOffset < camDurMs) {
+          const progress = Math.min(1, Math.max(0, res.localOffset / camDurMs));
+          this.secondaryCamera.applyInterpolated(prevMf.secondaryCamera, curMf.secondaryCamera, progress, {
+            motionProfile: 'classic',
+            cinematic3D: false,
+          });
+        } else {
+          this.secondaryCamera.apply(curMf.secondaryCamera, false, null);
+        }
+        this._renderMultiFocusBridge(
+          curMf,
+          this.camera.getCurrentCamera(),
+          this.secondaryCamera.getCurrentCamera(),
+        );
       }
     }
 
     // 2. Offline deterministic Cross-Fade image interpolation (DESIGN-76 §4.6 / XFADE-05)
     this._interpolateCrossFadeImages(res);
+
+    // 3. Deterministic Dual-State Simulation overrides at exact virtual timestamp
+    const activeScene = this.dsl.scenes?.[res.index];
+    this._applySimulationVariantToScene(activeScene);
 
     return res;
   }
@@ -1119,9 +1704,20 @@ export class FocusFlowPlayer {
       this.svgEl.style.width = '100%';
       this.svgEl.style.height = '100%';
     }
+    if (this.pipImgEl) {
+      this.pipImgEl.style.width = '100%';
+      this.pipImgEl.style.height = '100%';
+    }
+    if (this.pipSvgEl) {
+      this.pipSvgEl.style.width = '100%';
+      this.pipSvgEl.style.height = '100%';
+    }
 
     if (this.camera && !this.disableCamera) {
-      this.camera.apply(this.camera.getCurrentCamera(), false);
+      this.camera.apply(this.camera.getCurrentCamera(), false, this.stateMachine?.currentScene || null);
+    }
+    if (this.secondaryCamera && !this.disableCamera && this._activeMultiFocusState?.enabled) {
+      this.secondaryCamera.apply(this.secondaryCamera.getCurrentCamera(), false, null);
     }
     this._repositionAllCallouts();
   }
@@ -1130,25 +1726,42 @@ export class FocusFlowPlayer {
     if (this.animator) {
       this.animator.clearAllTimers();
     }
+    if (this.secondaryAnimator) {
+      this.secondaryAnimator.clearAllTimers();
+    }
     if (this._decodedImageIds) {
       this._decodedImageIds.clear();
     }
-    if (this.svgEl) {
-      const children = Array.from(this.svgEl.children);
+    const clearSvg = (svg) => {
+      if (!svg) return;
+      const children = Array.from(svg.children);
       children.forEach(child => {
         if (child.tagName.toLowerCase() !== 'defs') {
           child.remove();
         }
       });
+    };
+    clearSvg(this.svgEl);
+    clearSvg(this.pipSvgEl);
+    if (this.mfBridgeSvgEl) {
+      this.mfBridgeSvgEl.innerHTML = '';
     }
     if (this.overlayImagesLayerEl) {
       this.overlayImagesLayerEl.innerHTML = '';
     }
+    if (this.pipOverlayImagesLayerEl) {
+      this.pipOverlayImagesLayerEl.innerHTML = '';
+    }
     if (this.calloutLayerEl) {
       this.calloutLayerEl.innerHTML = '';
     }
+    if (this.pipCalloutLayerEl) {
+      this.pipCalloutLayerEl.innerHTML = '';
+    }
     this.elementsMap.clear();
     this.calloutsMap.clear();
+    this.secondaryElementsMap.clear();
+    this.secondaryCalloutsMap.clear();
   }
 
   setLanguage(lang) {
@@ -1172,10 +1785,21 @@ export class FocusFlowPlayer {
     if (this.animator) {
       this.animator.clearAllTimers();
     }
+    if (this.secondaryAnimator) {
+      this.secondaryAnimator.clearAllTimers();
+    }
     if (this._decodedImageIds) {
       this._decodedImageIds.clear();
     }
     this.dsl = newDSL;
+    this.applyBackdrop();
+    if (this.camera) {
+      this.camera.setMeta(newDSL?.meta);
+      this.camera.setElementBoxes(newDSL?.elements?.boxes || []);
+    }
+    if (this.secondaryCamera) {
+      this.secondaryCamera.setElementBoxes(newDSL?.elements?.boxes || []);
+    }
     this.audioTracks = newDSL.audio?.tracks || [];
     this.initAudio();
     if (this.stateMachine) {
@@ -1194,6 +1818,9 @@ export class FocusFlowPlayer {
     this._cancelPendingActivations();
     if (this.animator) {
       this.animator.clearAllTimers();
+    }
+    if (this.secondaryAnimator) {
+      this.secondaryAnimator.clearAllTimers();
     }
     if (this._decodedImageIds) {
       this._decodedImageIds.clear();
@@ -1214,6 +1841,8 @@ export class FocusFlowPlayer {
     this.events.unbind();
     this.stateMachine.destroy();
     if (this.hud) this.hud.destroy();
+    if (this.camera?.destroy) this.camera.destroy();
+    if (this.secondaryCamera?.destroy) this.secondaryCamera.destroy();
     if (this.audioEl) {
       this._pendingSeekSec = undefined;
       this.audioEl.pause();

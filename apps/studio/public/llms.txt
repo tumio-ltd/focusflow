@@ -1,0 +1,10 @@
+# FocusFlow Studio (by Tumio Soft)
+
+> Pure frontend 60fps spatial camera workbench that transforms static system architecture diagrams, technical topologies, and UI mockups into cinematic interactive stories, standalone offline HTML bundles, and 4K/1080p narrative videos.
+
+- Application Entry: https://focusflow.tumio.site/
+- Official Product Overview & Docs: https://www.tumio.site/en/about
+- Commercial Plans & Pricing: https://www.tumio.site/en/pricing?product=focusflow
+- Terms, Privacy & Refund Policies: https://www.tumio.site/en/policies/terms/focusflow/latest
+- Complete Studio & Multi-Product LLM Context: https://www.tumio.site/llms-full.txt
+- Support Contact: support@tumio.site

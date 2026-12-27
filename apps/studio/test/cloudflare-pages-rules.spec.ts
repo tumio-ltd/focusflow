@@ -39,20 +39,41 @@ async function testHeadersConfiguration(): Promise<void> {
   assert(content.includes('/assets/*'), 'Missing /assets/* rule in _headers');
   assert(content.includes('immutable'), '/assets/* must have immutable cache header');
 
-  // Verify production SEO is not blocked
+  // Verify root entry remains indexable while private/billing/Phase 1 share routes enforce noindex
+  const rootHeaderBlock = content.split('\n# Route-Level Search Index Isolation')[0] ?? '';
   assert(
-    !content.includes('noindex'),
-    'Production _headers must not contain noindex tag so search engines can index landing pages',
+    !rootHeaderBlock.includes('noindex'),
+    'Root /* and /index.html _headers blocks must not emit noindex so search engines can index /',
   );
+  for (const noindexRoute of [
+    '/login*',
+    '/register*',
+    '/billing*',
+    '/pricing*',
+    '/checkout*',
+    '/share/*',
+    '/p/*',
+    '/embed/*',
+    '/s/*',
+  ]) {
+    assert(
+      content.includes(`${noindexRoute}\n  X-Robots-Tag: noindex, nofollow`),
+      `Missing X-Robots-Tag: noindex, nofollow header rule for ${noindexRoute}`,
+    );
+  }
 }
 
 async function testDistArtifactsPreservation(): Promise<void> {
-  // If dist exists, check that _headers and _redirects are properly copied
+  // If dist exists, check that _headers, _redirects, robots.txt, and llms.txt are properly copied
   if (fs.existsSync(DIST_DIR)) {
     const distRedirects = path.join(DIST_DIR, '_redirects');
     const distHeaders = path.join(DIST_DIR, '_headers');
+    const distRobots = path.join(DIST_DIR, 'robots.txt');
+    const distLlms = path.join(DIST_DIR, 'llms.txt');
     assert(fs.existsSync(distRedirects), 'Vite build must preserve _redirects in dist/');
     assert(fs.existsSync(distHeaders), 'Vite build must preserve _headers in dist/');
+    assert(fs.existsSync(distRobots), 'Vite build must copy robots.txt to dist/');
+    assert(fs.existsSync(distLlms), 'Vite build must copy llms.txt to dist/');
   }
 }
 

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "title": "Light Minimal Bento Showcase",
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "aspectRatio": "16:9"
+    },
+    "theme": {
+      "mode": "light",
+      "accent": "#2563eb"
+    },
+    "motionProfile": "smooth",
+    "backdrop": "light-studio",
+    "autoplay": false,
+    "loop": false
+  },
+  "asset": {
+    "type": "image",
+    "url": "./assets/bento-minimal-stage.svg",
+    "width": 1920,
+    "height": 1080
+  },
+  "elements": {
+    "boxes": [
+      {
+        "id": "box-latency",
+        "x": 160,
+        "y": 152,
+        "width": 520,
+        "height": 376,
+        "style": {
+          "stroke": "#2563eb",
+          "strokeWidth": 3,
+          "borderRadius": 24,
+          "opacity": 0.9
+        }
+      },
+      {
+        "id": "box-camera",
+        "x": 716,
+        "y": 152,
+        "width": 632,
+        "height": 376,
+        "style": {
+          "stroke": "#18181b",
+          "strokeWidth": 3,
+          "borderRadius": 24,
+          "opacity": 0.85
+        }
+      },
+      {
+        "id": "box-queue",
+        "x": 160,
+        "y": 564,
+        "width": 588,
+        "height": 396,
+        "style": {
+          "stroke": "#d97706",
+          "strokeWidth": 3,
+          "borderRadius": 24,
+          "opacity": 0.85
+        }
+      },
+      {
+        "id": "box-parity",
+        "x": 784,
+        "y": 564,
+        "width": 564,
+        "height": 396,
+        "style": {
+          "stroke": "#059669",
+          "strokeWidth": 3,
+          "borderRadius": 24,
+          "opacity": 0.85
+        }
+      },
+      {
+        "id": "box-export",
+        "x": 1384,
+        "y": 152,
+        "width": 376,
+        "height": 808,
+        "style": {
+          "stroke": "#2563eb",
+          "strokeWidth": 3,
+          "borderRadius": 24,
+          "opacity": 0.85
+        }
+      }
+    ],
+    "paths": [
+      {
+        "id": "route-latency-camera",
+        "from": "box-latency.right",
+        "to": "box-camera.left",
+        "d": "M 680 340 L 716 340",
+        "style": {
+          "stroke": "#2563eb",
+          "strokeWidth": 3,
+          "mode": "draw"
+        }
+      },
+      {
+        "id": "route-camera-export",
+        "from": "box-camera.right",
+        "to": "box-export.left",
+        "d": "M 1348 340 L 1384 340",
+        "style": {
+          "stroke": "#18181b",
+          "strokeWidth": 3,
+          "mode": "draw"
+        }
+      }
+    ],
+    "dots": [],
+    "images": []
+  },
+  "scenes": [
+    {
+      "id": "scene-0-overview",
+      "title": "01 Overview",
+      "duration": 1200,
+      "camera": {
+        "zoom": 1.0,
+        "x": 0,
+        "y": 0,
+        "duration": 0.6,
+        "transitionCurve": "parabolic"
+      },
+      "activeElements": {
+        "boxes": []
+      }
+    },
+    {
+      "id": "scene-1-latency",
+      "title": "02 Settle Latency",
+      "duration": 1800,
+      "camera": {
+        "zoom": 1.48,
+        "x": -28.1,
+        "y": -18.5,
+        "duration": 0.85,
+        "transitionCurve": "parabolic"
+      },
+      "activeElements": {
+        "boxes": ["box-latency"]
+      }
+    },
+    {
+      "id": "scene-2-camera",
+      "title": "03 Camera Trajectory",
+      "duration": 2000,
+      "camera": {
+        "zoom": 1.45,
+        "x": 3.8,
+        "y": -18.5,
+        "duration": 0.9,
+        "transitionCurve": "parabolic"
+      },
+      "activeElements": {
+        "boxes": ["box-latency", "box-camera"],
+        "paths": ["route-latency-camera"]
+      }
+    },
+    {
+      "id": "scene-3-parity",
+      "title": "04 Deterministic Seek",
+      "duration": 1800,
+      "camera": {
+        "zoom": 1.45,
+        "x": 5.5,
+        "y": 20.6,
+        "duration": 0.9,
+        "transitionCurve": "parabolic"
+      },
+      "activeElements": {
+        "boxes": ["box-parity"]
+      }
+    },
+    {
+      "id": "scene-4-export",
+      "title": "05 Vector Output",
+      "duration": 1600,
+      "camera": {
+        "zoom": 1.0,
+        "x": 0,
+        "y": 0,
+        "duration": 0.85,
+        "transitionCurve": "parabolic"
+      },
+      "activeElements": {
+        "boxes": ["box-export"],
+        "paths": ["route-camera-export"]
+      }
+    }
+  ]
+}

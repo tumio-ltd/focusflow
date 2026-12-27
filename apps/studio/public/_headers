@@ -21,3 +21,23 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*.svg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Route-Level Search Index Isolation (Private Auth, Billing & Phase 1 Share/Embed Routes)
+/login*
+  X-Robots-Tag: noindex, nofollow
+/register*
+  X-Robots-Tag: noindex, nofollow
+/billing*
+  X-Robots-Tag: noindex, nofollow
+/pricing*
+  X-Robots-Tag: noindex, nofollow
+/checkout*
+  X-Robots-Tag: noindex, nofollow
+/share/*
+  X-Robots-Tag: noindex, nofollow
+/p/*
+  X-Robots-Tag: noindex, nofollow
+/embed/*
+  X-Robots-Tag: noindex, nofollow
+/s/*
+  X-Robots-Tag: noindex, nofollow

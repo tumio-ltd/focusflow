@@ -70,16 +70,249 @@ export interface ProjectBrandingMeta {
 }
 
 /**
+ * 空间运镜与电影质感总控档位 (ISS-PH4-DEC 契约)
+ * - classic: 纯 2D 正交直线运镜 (历史工程默认兜底)
+ * - smooth: W-Curve 防眩晕抛物线运镜 + Studio Backdrop (新建工程与新模板默认)
+ * - cinematic: 在 smooth 基础上叠加受控 2.5D/3D 云台微倾角、Z 轴视差与 Pull Focus
+ */
+export type DslMotionProfile = 'classic' | 'smooth' | 'cinematic';
+
+/**
+ * 演播室底框与环境氛围光预设 (ISSUE-16 支柱二)
+ * - none: 原生纯黑舞台 (classic 模式缺省)
+ * - obsidian: 黑曜石大厂暗黑 + 动态边缘氛围光 (smooth/cinematic 默认)
+ * - frosted: 16px 圆角悬浮磨砂亚克力板 + 24px 柔和投影
+ * - blueprint-dark: 白底架构图一键工程蓝图反色 + 科技灰蓝网格底板
+ * - light-studio: 浅色极简 Apple/iOS 柔光画廊底框 + 克制阴影 (适配浅色 Bento 示范)
+ */
+export type DslBackdropPreset = 'none' | 'obsidian' | 'frosted' | 'blueprint-dark' | 'light-studio';
+
+/**
+ * 2.5D / 3D 电影级云台与 Z 轴视差声明式配置 (ISSUE-15 模块三/四)
+ */
+export interface DslCinematic3DConfig {
+  enabled?: boolean; // 显式开启/关闭 2.5D 云台与视差（缺省随 motionProfile === 'cinematic' 激活）
+  maxTiltAngle?: number; // 最大云台俯仰/侧倾封顶角度 (deg, 0 ~ 6, 默认 4.5)
+  parallaxStrength?: number; // Z 轴三层视差强度系数 (0.0 ~ 1.5, 默认 1.0)
+  enableDoF?: boolean; // 是否启用飞越中段动态拉焦虚化 (<= 3px)
+  enableSpecularSheen?: boolean; // 是否启用随相机同动的虚拟点光源高光
+}
+
+export interface ResolvedCinematic3DConfig {
+  enabled: boolean;
+  maxTiltAngle: number;
+  parallaxStrength: number;
+  enableDoF: boolean;
+  enableSpecularSheen: boolean;
+}
+
+/**
  * 项目与视口全局元数据配置
  */
+/**
+ * 通用双态/多情景动态推演协议 (ISSUE-16 支柱五 · Dual-State Simulation View)
+ */
+export type SimulationTone = 'neutral' | 'positive' | 'warning' | 'danger' | 'accent' | 'muted';
+export type SimulationElementEffect = 'none' | 'pulse' | 'alert-flash' | 'dim';
+export type SimulationFlowMode = 'stream' | 'boost' | 'cut' | 'stalled';
+export type SimulationPreset = 'failover-drill' | 'before-after' | 'peak-load' | 'custom';
+
+export interface SimulationElementOverride {
+  elementId: string;
+  tone?: SimulationTone;
+  effect?: SimulationElementEffect;
+  badge?: string;
+}
+
+export interface SimulationPathOverride {
+  pathId: string;
+  flowMode: SimulationFlowMode;
+  tone?: SimulationTone;
+}
+
+export interface StateVariant {
+  id: string;
+  name: string;
+  preset?: SimulationPreset;
+  elementOverrides: SimulationElementOverride[];
+  pathOverrides: SimulationPathOverride[];
+}
+
 export interface DslMeta {
   title: string;
   viewport: DslViewport;
   theme?: DslTheme;
   controls?: DslControls;
   branding?: ProjectBrandingMeta;
+  motionProfile?: DslMotionProfile;
+  backdrop?: DslBackdropPreset;
+  cinematic3D?: boolean | DslCinematic3DConfig;
+  variants?: StateVariant[];
+  activeVariantId?: string;
 }
 export type DSLMeta = DslMeta;
+
+/**
+ * 解析当前生效的推演态快照：
+ * 优先级：runtimeOverrideId > scene.variantId > meta.activeVariantId；
+ * 若显式为 'baseline' 或未命中，则回退为 null（纯基准态）。
+ */
+export function resolveActiveStateVariant(
+  meta?: Pick<DslMeta, 'variants' | 'activeVariantId'>,
+  scene?: Pick<DslScene, 'variantId'>,
+  runtimeOverrideId?: string | null,
+): StateVariant | null {
+  if (runtimeOverrideId === 'baseline') {
+    return null;
+  }
+  const candidateId = runtimeOverrideId ?? scene?.variantId ?? meta?.activeVariantId;
+  if (!candidateId || candidateId === 'baseline') {
+    return null;
+  }
+  const list = Array.isArray(meta?.variants) ? meta.variants : [];
+  return list.find((variant) => variant && variant.id === candidateId) ?? null;
+}
+
+/**
+ * 根据 ISS-PH4-DEC 契约解析生效的全局动效档位：
+ * 缺省或非法值回退为 'classic'，保障老工程 100% 向后兼容。
+ */
+export function resolveMotionProfile(meta?: Pick<DslMeta, 'motionProfile'>): DslMotionProfile {
+  const profile = meta?.motionProfile;
+  if (profile === 'smooth' || profile === 'cinematic' || profile === 'classic') {
+    return profile;
+  }
+  return 'classic';
+}
+
+/**
+ * 统一解析生效的 2.5D / 3D 合成配置 (Scene 覆写优先于 Meta 工程配置，缺省在 cinematic 档位自动开启)
+ */
+export function resolveCinematic3DConfig(
+  meta?: Pick<DslMeta, 'motionProfile' | 'cinematic3D'>,
+  scene?: Pick<DslScene, 'cinematic3D' | 'maxTiltAngle' | 'parallaxStrength'>,
+): ResolvedCinematic3DConfig {
+  const metaObj = typeof meta?.cinematic3D === 'object' && meta.cinematic3D !== null ? meta.cinematic3D : undefined;
+  const sceneObj = typeof scene?.cinematic3D === 'object' && scene.cinematic3D !== null ? scene.cinematic3D : undefined;
+
+  let enabled: boolean;
+  if (scene?.cinematic3D === false || sceneObj?.enabled === false) {
+    enabled = false;
+  } else if (scene?.cinematic3D === true || sceneObj?.enabled === true) {
+    enabled = true;
+  } else if (meta?.cinematic3D === false || metaObj?.enabled === false) {
+    enabled = false;
+  } else if (meta?.cinematic3D === true || metaObj?.enabled === true) {
+    enabled = true;
+  } else {
+    enabled = resolveMotionProfile(meta) === 'cinematic';
+  }
+
+  const rawMaxTilt = scene?.maxTiltAngle ?? sceneObj?.maxTiltAngle ?? metaObj?.maxTiltAngle ?? 4.5;
+  const rawParallax = scene?.parallaxStrength ?? sceneObj?.parallaxStrength ?? metaObj?.parallaxStrength ?? 1.0;
+
+  return {
+    enabled,
+    maxTiltAngle: Math.max(0, Math.min(6, Number.isFinite(rawMaxTilt) ? Number(rawMaxTilt) : 4.5)),
+    parallaxStrength: Math.max(0, Math.min(1.5, Number.isFinite(rawParallax) ? Number(rawParallax) : 1.0)),
+    enableDoF: (sceneObj?.enableDoF ?? metaObj?.enableDoF) !== false,
+    enableSpecularSheen: (sceneObj?.enableSpecularSheen ?? metaObj?.enableSpecularSheen) !== false,
+  };
+}
+
+const VALID_BACKDROP_PRESETS = new Set<DslBackdropPreset>([
+  'none',
+  'obsidian',
+  'frosted',
+  'blueprint-dark',
+  'light-studio',
+]);
+
+/**
+ * 根据 ISS-PH4-DEC 契约统一解析生效的 Studio Backdrop 预设：
+ * 1. 若显式指定 meta.backdrop，优先使用；
+ * 2. 若 motionProfile 为 smooth 或 cinematic，默认开启 'obsidian'；
+ * 3. 老工程缺省或 classic 模式回退为 'none'。
+ */
+export function resolveBackdropPreset(meta?: Pick<DslMeta, 'motionProfile' | 'backdrop'>): DslBackdropPreset {
+  if (meta?.backdrop && VALID_BACKDROP_PRESETS.has(meta.backdrop)) {
+    return meta.backdrop;
+  }
+  if (meta?.motionProfile === 'smooth' || meta?.motionProfile === 'cinematic') {
+    return 'obsidian';
+  }
+  return 'none';
+}
+
+/**
+ * 液态多焦点协同视口布局模式 (ISSUE-16 支柱七 / ISS-PH4-DEC 默认 'pip-corner')
+ */
+export type MultiFocusLayout = 'split-vertical' | 'pip-corner';
+
+export interface MultiFocusRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface MultiFocusTarget {
+  boxId?: string;
+  rect?: MultiFocusRect;
+  label?: string;
+}
+
+export interface MultiFocusSecondaryTarget extends MultiFocusTarget {
+  glassBackdropBlurPx?: number; // 默认 12px 亚克力磨砂隔离 (0 ~ 32)
+}
+
+/**
+ * 液态多焦点毛玻璃协同视口配置 (MultiFocusViewport)
+ */
+export interface MultiFocusViewport {
+  enabled: boolean;
+  layout?: MultiFocusLayout;
+  primaryFocus?: MultiFocusTarget;
+  secondaryFocus?: MultiFocusSecondaryTarget;
+  bridgePathIds?: string[];
+}
+
+export interface ResolvedMultiFocusConfig {
+  enabled: boolean;
+  layout: MultiFocusLayout;
+  primaryFocus?: MultiFocusTarget;
+  secondaryFocus?: MultiFocusSecondaryTarget;
+  glassBackdropBlurPx: number;
+  bridgePathIds: string[];
+}
+
+/**
+ * 统一解析生效的多焦点协同视口配置：默认 layout 为 'pip-corner'，默认毛玻璃模糊度为 12px
+ */
+export function resolveMultiFocusConfig(
+  scene?: Pick<DslScene, 'multiFocus'>,
+): ResolvedMultiFocusConfig {
+  const mf = scene?.multiFocus;
+  const enabled = Boolean(mf?.enabled);
+  const layout: MultiFocusLayout = mf?.layout === 'split-vertical' ? 'split-vertical' : 'pip-corner';
+  const rawBlur = mf?.secondaryFocus?.glassBackdropBlurPx;
+  const glassBackdropBlurPx =
+    typeof rawBlur === 'number' && Number.isFinite(rawBlur)
+      ? Math.max(0, Math.min(32, rawBlur))
+      : 12;
+  const bridgePathIds = Array.isArray(mf?.bridgePathIds)
+    ? Array.from(new Set(mf.bridgePathIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)))
+    : [];
+
+  return {
+    enabled,
+    layout,
+    primaryFocus: mf?.primaryFocus,
+    secondaryFocus: mf?.secondaryFocus,
+    glassBackdropBlurPx,
+    bridgePathIds,
+  };
+}
 
 /**
  * 项目底图资产定义
@@ -280,13 +513,21 @@ export interface DslElements {
 export type DSLElements = DslElements;
 
 /**
+ * 运镜过渡轨迹曲线覆盖选项 (ISSUE-15 模块二 / ISS-PH4-DEC)
+ * - parabolic: 强制/优先启用 Van Wijk & Nuij 抛物线拱形变焦 (W-Curve)
+ * - linear: 显式覆写为传统直线缓动 (即使全局处于 smooth/cinematic 档位)
+ */
+export type DslCameraTransitionCurve = 'parabolic' | 'linear';
+
+/**
  * 分幕运镜摄像机构造
  */
 export interface DslCamera {
   zoom: number; // 缩放倍率 (1.0 ~ 3.0)
   x: number; // 水平偏移百分比 (-50 ~ 50)
   y: number; // 垂直偏移百分比 (-50 ~ 50)
-  duration?: number; // 运镜过渡时长 (秒，默认 1.2s)
+  duration?: number; // 运镜过渡时长 (秒，默认 1.2s 或 W-Curve 自适应 0.6s~2.0s)
+  transitionCurve?: DslCameraTransitionCurve;
 }
 
 /**
@@ -314,6 +555,11 @@ export interface DslScene {
   voiceoverScriptI18n?: Record<string, string>; // 多语言配音脚本
   voiceoverAudio?: SceneVoiceoverAudio; // 专属物理音频实体
   camera: DslCamera;
+  cinematic3D?: boolean | DslCinematic3DConfig;
+  maxTiltAngle?: number;
+  parallaxStrength?: number;
+  multiFocus?: MultiFocusViewport;
+  variantId?: string;
   activeElements: {
     boxes?: string[]; // 激活的高亮选框 ID 列表
     paths?: string[]; // 激活的动画流光飞线 ID 列表

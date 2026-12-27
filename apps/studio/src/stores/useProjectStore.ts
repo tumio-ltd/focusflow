@@ -13,20 +13,45 @@ import type {
   SceneVoiceoverAudio,
   WatermarkMode,
   CustomBrandingBadge,
+  DslBackdropPreset,
+  DslMotionProfile,
+  DslCinematic3DConfig,
+  SimulationPreset,
+  StateVariant,
 } from '@focusflow/dsl';
+import { buildSimulationPresetVariant } from '@/utils/simulationPresets';
 import type { ImageMeta } from '@/utils/imageDecoder';
 import { stopWebSpeech, clearAudioDecodeCache, removeSceneAudioBlob } from '@/services/audio';
 import { microservicesTemplate } from '@/templates/tpl-microservices';
+import { localizeTemplateDsl } from '@/utils/localizeDsl';
 import { generateHeuristicAutoTourFromUrl } from '@/services/autoTour/heuristicTourGenerator';
 import { compressImageForVision } from '@/services/autoTour/imageCompressor';
 import { createVisionAdapter } from '@/services/autoTour/adapters';
 
 const MAX_HISTORY = 50;
 
+const DEFAULT_MICROSERVICES_TITLES = {
+  zh: '微服务高可用电商中台演进架构',
+  en: 'Cloud-Native High-Availability Microservices Topology',
+};
+
+function resolveInitialUiLang(): 'zh' | 'en' {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('focusflow_locale') || document.documentElement?.lang || 'zh';
+    if (saved.startsWith('en')) return 'en';
+  }
+  return 'zh';
+}
+
 /**
- * 官方 4K 矢量微服务架构标杆工程作为新用户初访默认体验草稿 (深拷贝防篡改)
+ * 官方 4K 矢量微服务架构标杆工程作为新用户初访默认体验草稿 (深拷贝 + 语言初始化防篡改)
  */
-const defaultInitialDSL: FocusFlowDSL = JSON.parse(JSON.stringify(microservicesTemplate));
+const defaultInitialDSL: FocusFlowDSL = localizeTemplateDsl(
+  microservicesTemplate,
+  resolveInitialUiLang(),
+  undefined,
+  DEFAULT_MICROSERVICES_TITLES,
+);
 
 /**
  * 清洗 DSL 中可能存在的悬空路径或失效引用（拓扑完整性自愈机制）
@@ -45,8 +70,15 @@ export interface ProjectState {
 
   // Actions
   loadProjectDSL: (projectId: string | null, dsl: FocusFlowDSL) => void;
+  syncDefaultDraftLocale: (lang: string) => void;
   resetHistory: () => void;
   setDSL: (dsl: FocusFlowDSL) => void;
+  setBackdropPreset: (backdrop: DslBackdropPreset) => void;
+  setMotionProfile: (motionProfile: DslMotionProfile) => void;
+  updateCinematic3DConfig: (config: Partial<DslCinematic3DConfig>) => void;
+  setActiveVariantId: (variantId?: string) => void;
+  setSceneVariantId: (sceneIndex: number, variantId?: string) => void;
+  applySimulationPresetVariant: (preset: Exclude<SimulationPreset, 'custom'>, sceneIndex?: number) => void;
   ingestNewAsset: (meta: ImageMeta, newProjectId?: string) => void;
   updateMetaTitle: (title: string) => void;
   setWatermarkMode: (mode: WatermarkMode, custom?: CustomBrandingBadge) => void;
@@ -162,6 +194,19 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       isDirty: false,
     })),
 
+  syncDefaultDraftLocale: (lang) =>
+    set((state) => {
+      if (state.isDirty || state.activeProjectId !== null) {
+        return state;
+      }
+      if (state.dsl.asset?.url !== microservicesTemplate.asset?.url) {
+        return state;
+      }
+      return {
+        dsl: localizeTemplateDsl(microservicesTemplate, lang, undefined, DEFAULT_MICROSERVICES_TITLES),
+      };
+    }),
+
   resetHistory: () =>
     set(() => ({
       past: [],
@@ -210,6 +255,99 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       return pushHistory(state, nextDSL);
     }),
 
+  setBackdropPreset: (backdrop) =>
+    set((state) => {
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          backdrop,
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
+  setMotionProfile: (motionProfile) =>
+    set((state) => {
+      const existingCfg =
+        typeof state.dsl.meta.cinematic3D === 'object' && state.dsl.meta.cinematic3D !== null
+          ? state.dsl.meta.cinematic3D
+          : {};
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          motionProfile,
+          cinematic3D:
+            motionProfile === 'cinematic'
+              ? { maxTiltAngle: 4.5, parallaxStrength: 1.0, enableDoF: true, enableSpecularSheen: true, ...existingCfg, enabled: true }
+              : { ...existingCfg, enabled: false },
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
+  updateCinematic3DConfig: (config) =>
+    set((state) => {
+      const existingCfg =
+        typeof state.dsl.meta.cinematic3D === 'object' && state.dsl.meta.cinematic3D !== null
+          ? state.dsl.meta.cinematic3D
+          : { enabled: state.dsl.meta.motionProfile === 'cinematic' || state.dsl.meta.cinematic3D === true };
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          cinematic3D: {
+            ...existingCfg,
+            ...config,
+          },
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
+  setActiveVariantId: (variantId) =>
+    set((state) => {
+      const normalized = variantId && variantId !== 'baseline' ? variantId : undefined;
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          activeVariantId: normalized,
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
+  setSceneVariantId: (sceneIndex, variantId) =>
+    set((state) => {
+      const normalized = variantId && variantId !== 'baseline' ? variantId : undefined;
+      const scenes = state.dsl.scenes.map((scene, idx) =>
+        idx === sceneIndex ? { ...scene, variantId: normalized } : scene,
+      );
+      return pushHistory(state, { ...state.dsl, scenes });
+    }),
+
+  applySimulationPresetVariant: (preset, sceneIndex = 0) =>
+    set((state) => {
+      const generated: StateVariant = buildSimulationPresetVariant(preset, state.dsl, sceneIndex);
+      const existing = Array.isArray(state.dsl.meta.variants) ? state.dsl.meta.variants : [];
+      const hasExisting = existing.some((v) => v.id === generated.id);
+      const nextVariants = hasExisting
+        ? existing.map((v) => (v.id === generated.id ? generated : v))
+        : [...existing, generated];
+
+      const nextDSL: FocusFlowDSL = {
+        ...state.dsl,
+        meta: {
+          ...state.dsl.meta,
+          variants: nextVariants,
+          activeVariantId: generated.id,
+        },
+      };
+      return pushHistory(state, nextDSL);
+    }),
+
   ingestNewAsset: (meta, newProjectId) =>
     set(() => {
       const nextDSL: FocusFlowDSL = {
@@ -218,6 +356,8 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
           viewport: { width: meta.width, height: meta.height },
           theme: { mode: 'dark' },
           controls: { showHUDButton: true, autoplay: false, interval: 4000 },
+          motionProfile: 'smooth',
+          backdrop: 'obsidian',
         },
         asset: {
           url: meta.url,

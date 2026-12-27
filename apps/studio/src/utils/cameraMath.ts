@@ -1,8 +1,44 @@
+import { CameraKinematics } from '@focusflow/player';
+import type { DslScene } from '@focusflow/dsl';
+
 export interface CameraConfig {
   zoom: number;
   x: number; // 相对底图中心点的百分比偏移 (-100 ~ 100)
   y: number; // 相对底图中心点的百分比偏移 (-100 ~ 100)
   duration?: number;
+}
+
+export interface CursorBoxBounds {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CursorSample {
+  timeMs: number;
+  canvasX: number;
+  canvasY: number;
+  velocityPxPerSec: number;
+  dwellMs: number;
+  isPointerDown?: boolean;
+  targetBoxId?: string;
+  isOutside?: boolean;
+}
+
+export interface CursorTrajectoryCondenseOptions {
+  baseWidth: number;
+  baseHeight: number;
+  boxes?: CursorBoxBounds[];
+  minSceneDurationMs?: number;
+  titlePrefix?: string;
+  /**
+   * Keyframe extraction strategy:
+   * - 'clicks-only' (default): Only explicit left-clicks become scenes (zero hover/dwell noise).
+   * - 'dwell-and-clicks': Clicks plus sustained dwell segments (>= 1000ms).
+   */
+  mode?: 'clicks-only' | 'dwell-and-clicks';
 }
 
 export interface FrustumRect {
@@ -155,4 +191,165 @@ export function captureCanvasToCamera(
     y: clamped.y,
     duration,
   };
+}
+
+/**
+ * 复用 @focusflow/player CameraKinematics 计算光标自适应缩放 LookAt 目标 ([1.0, 1.5])
+ */
+export function resolveCursorLookAtCamera(
+  sample: Omit<CursorSample, 'timeMs'>,
+  boxes: CursorBoxBounds[] = [],
+  naturalWidth = 1920,
+  naturalHeight = 1080,
+): CameraConfig & { targetBoxId?: string } {
+  return CameraKinematics.resolveCursorLookAtTarget(sample, boxes, naturalWidth, naturalHeight);
+}
+
+/**
+ * 将高采样光标轨迹压缩抽稀并反推为符合 @focusflow/dsl 校验规范的离散 DslScene[] 关键帧序列
+ */
+export function condenseCursorTrajectoryToScenes(
+  samples: CursorSample[],
+  options: CursorTrajectoryCondenseOptions,
+): DslScene[] {
+  const baseW = options.baseWidth > 0 ? options.baseWidth : 1920;
+  const baseH = options.baseHeight > 0 ? options.baseHeight : 1080;
+  const boxes = options.boxes || [];
+  const validBoxIds = new Set(boxes.map((b) => b.id));
+  const minDurMs = Math.max(800, options.minSceneDurationMs ?? 1500);
+  const titlePrefix = (options.titlePrefix || 'Cursor Focus').trim();
+  const mode = options.mode ?? 'clicks-only';
+
+  const fallbackOverview = (): DslScene[] => [
+    {
+      id: 'scene-cursor-01',
+      title: `01 Overview`,
+      duration: 3000,
+      camera: { zoom: 1.0, x: 0, y: 0, duration: 1.2, transitionCurve: 'linear' },
+      activeElements: { boxes: [], paths: [], callouts: [] },
+    },
+  ];
+
+  if (!Array.isArray(samples) || samples.length === 0) {
+    return fallbackOverview();
+  }
+
+  const sourceSamples =
+    mode === 'clicks-only'
+      ? samples.filter((s) => !!s.isPointerDown && !s.isOutside)
+      : samples.filter((s) => !s.isOutside);
+
+  if (sourceSamples.length === 0) {
+    return fallbackOverview();
+  }
+
+  interface CandidateSegment {
+    startMs: number;
+    endMs: number;
+    zoom: number;
+    x: number;
+    y: number;
+    targetBoxId?: string;
+    hasClick: boolean;
+  }
+
+  const segments: CandidateSegment[] = [];
+
+  for (const s of sourceSamples) {
+    const cam = resolveCursorLookAtCamera(s, boxes, baseW, baseH);
+    const boundedZoom = Math.max(1.0, Math.min(3.0, Math.round(cam.zoom * 100) / 100));
+    const boundedX = Math.max(-50, Math.min(50, cam.x));
+    const boundedY = Math.max(-50, Math.min(50, cam.y));
+    const boxId = cam.targetBoxId && validBoxIds.has(cam.targetBoxId) ? cam.targetBoxId : undefined;
+    const hasClick = !!s.isPointerDown;
+
+    const last = segments[segments.length - 1];
+    if (!last) {
+      segments.push({
+        startMs: s.timeMs,
+        endMs: s.timeMs + minDurMs,
+        zoom: boundedZoom,
+        x: boundedX,
+        y: boundedY,
+        targetBoxId: boxId,
+        hasClick,
+      });
+      continue;
+    }
+
+    const sameBox = !!(last.targetBoxId && boxId && last.targetBoxId === boxId);
+    const nearFocus =
+      !last.targetBoxId &&
+      !boxId &&
+      Math.hypot(last.x - boundedX, last.y - boundedY) < 6.0;
+
+    if (sameBox || nearFocus) {
+      last.endMs = Math.max(last.endMs, s.timeMs + 350);
+      last.hasClick = last.hasClick || hasClick;
+      if (boundedZoom > last.zoom) {
+        last.zoom = boundedZoom;
+        last.x = boundedX;
+        last.y = boundedY;
+      }
+      if (!last.targetBoxId && boxId) {
+        last.targetBoxId = boxId;
+      }
+    } else {
+      segments.push({
+        startMs: s.timeMs,
+        endMs: s.timeMs + minDurMs,
+        zoom: boundedZoom,
+        x: boundedX,
+        y: boundedY,
+        targetBoxId: boxId,
+        hasClick,
+      });
+    }
+  }
+
+  // Strict intent filtering in dwell-and-clicks mode (never keep transient zoom spikes!)
+  const filtered =
+    mode === 'clicks-only'
+      ? segments
+      : segments.filter((seg) => seg.hasClick || (!!seg.targetBoxId && seg.endMs - seg.startMs >= 1000));
+
+  const finalSegments = filtered.length > 0 ? filtered : fallbackSegmentsFromFirst(segments);
+
+  function fallbackSegmentsFromFirst(list: CandidateSegment[]): CandidateSegment[] {
+    return list.length > 0
+      ? [{ ...list[0], zoom: 1.0, x: 0, y: 0, targetBoxId: undefined }]
+      : [];
+  }
+
+  if (finalSegments.length === 0) {
+    return fallbackOverview();
+  }
+
+  return finalSegments.map((seg, idx) => {
+    const seq = String(idx + 1).padStart(2, '0');
+    const prev = idx > 0 ? finalSegments[idx - 1] : null;
+    const distNorm = prev ? Math.hypot((seg.x - prev.x) / 100, (seg.y - prev.y) / 100) : 0;
+    const next = idx < finalSegments.length - 1 ? finalSegments[idx + 1] : null;
+    const spanMs = next ? Math.max(minDurMs, next.startMs - seg.startMs) : Math.max(minDurMs, seg.endMs - seg.startMs);
+    const durationMs = Math.max(minDurMs, Math.min(8000, Math.round(spanMs)));
+    const label = seg.targetBoxId ? `${seq} ${seg.targetBoxId}` : seg.zoom <= 1.05 ? `${seq} Overview` : `${seq} ${titlePrefix}`;
+
+    return {
+      id: `scene-cursor-${seq}`.slice(0, 64),
+      title: label.slice(0, 128),
+      duration: durationMs,
+      camera: {
+        zoom: seg.zoom,
+        x: seg.x,
+        y: seg.y,
+        duration: distNorm > 0.35 ? 1.4 : 1.0,
+        transitionCurve: distNorm > 0.35 ? 'parabolic' : 'linear',
+      },
+      activeElements: {
+        boxes: seg.targetBoxId ? [seg.targetBoxId] : [],
+        paths: [],
+        callouts: [],
+      },
+    };
+  });
 }

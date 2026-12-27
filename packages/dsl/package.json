@@ -1,8 +1,26 @@
 {
   "name": "@focusflow/dsl",
   "version": "1.0.2",
+  "description": "Declarative AST schema, Zod runtime validator, and job contracts for FocusFlow spatial canvas presentations",
   "license": "MIT",
   "author": "Tumio Soft Technology Co., Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tumio-ltd/focusflow.git",
+    "directory": "packages/dsl"
+  },
+  "keywords": ["focusflow", "dsl", "architecture-diagram", "storyboard", "zod"],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "dsl-schema.json",
+    "schema"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -23,6 +41,7 @@
     "build": "tsc && node scripts/export-schema.mjs",
     "dev": "tsc --watch",
     "export:schema": "tsc && node scripts/export-schema.mjs",
+    "prepublishOnly": "npm run build",
     "test": "node dist/test-validator.js && node dist/test-migration.js",
     "typecheck": "tsc --noEmit"
   },

@@ -475,7 +475,7 @@ function BottomTimelineComponent({
                     <span
                       onDoubleClick={(e) => handleStartEditing(idx, scene.title, e)}
                       className="truncate text-xs font-medium hover:text-primary"
-                      title="双击就地修改标题"
+                      title={t('renameScene')}
                     >
                       {scene.title}
                     </span>

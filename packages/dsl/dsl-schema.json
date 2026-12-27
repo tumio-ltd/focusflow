@@ -131,6 +131,174 @@
             "mode"
           ],
           "additionalProperties": false
+        },
+        "motionProfile": {
+          "type": "string",
+          "enum": [
+            "classic",
+            "smooth",
+            "cinematic"
+          ]
+        },
+        "backdrop": {
+          "type": "string",
+          "enum": [
+            "none",
+            "obsidian",
+            "frosted",
+            "blueprint-dark",
+            "light-studio"
+          ]
+        },
+        "cinematic3D": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "maxTiltAngle": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "parallaxStrength": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.5
+                },
+                "enableDoF": {
+                  "type": "boolean"
+                },
+                "enableSpecularSheen": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "failover-drill",
+                  "before-after",
+                  "peak-load",
+                  "custom"
+                ]
+              },
+              "elementOverrides": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "elementId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "neutral",
+                        "positive",
+                        "warning",
+                        "danger",
+                        "accent",
+                        "muted"
+                      ]
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "pulse",
+                        "alert-flash",
+                        "dim"
+                      ]
+                    },
+                    "badge": {
+                      "type": "string",
+                      "maxLength": 48
+                    }
+                  },
+                  "required": [
+                    "elementId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "pathOverrides": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pathId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "flowMode": {
+                      "type": "string",
+                      "enum": [
+                        "stream",
+                        "boost",
+                        "cut",
+                        "stalled"
+                      ]
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "neutral",
+                        "positive",
+                        "warning",
+                        "danger",
+                        "accent",
+                        "muted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "pathId",
+                    "flowMode"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "elementOverrides",
+              "pathOverrides"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "activeVariantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         }
       },
       "required": [
@@ -550,6 +718,13 @@
               "duration": {
                 "type": "number",
                 "minimum": 0
+              },
+              "transitionCurve": {
+                "type": "string",
+                "enum": [
+                  "parabolic",
+                  "linear"
+                ]
               }
             },
             "required": [
@@ -558,6 +733,167 @@
               "y"
             ],
             "additionalProperties": false
+          },
+          "cinematic3D": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "maxTiltAngle": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 6
+                  },
+                  "parallaxStrength": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1.5
+                  },
+                  "enableDoF": {
+                    "type": "boolean"
+                  },
+                  "enableSpecularSheen": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxTiltAngle": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "parallaxStrength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1.5
+          },
+          "multiFocus": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "split-vertical",
+                  "pip-corner"
+                ]
+              },
+              "primaryFocus": {
+                "type": "object",
+                "properties": {
+                  "boxId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "rect": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "height": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "width",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              },
+              "secondaryFocus": {
+                "type": "object",
+                "properties": {
+                  "boxId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "rect": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "height": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "width",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "glassBackdropBlurPx": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 32
+                  }
+                },
+                "additionalProperties": false
+              },
+              "bridgePathIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              }
+            },
+            "required": [
+              "enabled"
+            ],
+            "additionalProperties": false
+          },
+          "variantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "activeElements": {
             "type": "object",

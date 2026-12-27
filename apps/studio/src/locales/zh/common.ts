@@ -182,6 +182,12 @@ export default {
   loginRequiredForRender: '发起云端 4K 压制前请先登录您的账号',
   loginRequiredForUpgrade: '请先登录或注册您的账号，随后即可直接完成套餐订阅',
   loginRequiredForAddon: '请先登录或注册您的账号，随后即可直接完成加油包加购',
+  cursorAutoZoomLabel: '光标自动运镜跟随中',
+  cursorAutoZoomTip: '开启/关闭光标驻留与点击自动放大跟随 (录制后可提取关键帧)',
+  cursorAutoZoomExtractBtn: '提取为分幕关键帧',
+  cursorAutoZoomExtractedToast: '已从光标轨迹固化 {{count}} 幕关键帧至时间轴',
+  frustumDragAdjust: '拖拽微调',
+  frustumDragAdjustTip: '按住边框拖拽微调镜头',
 } as const;
 
 

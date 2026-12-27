@@ -1,5 +1,5 @@
 // packages/dsl/src/test-validator.ts
-import { validateDSL, FocusFlowDslSchema, type FocusFlowDSL } from './index.js';
+import { validateDSL, FocusFlowDslSchema, resolveBackdropPreset, resolveMotionProfile, resolveCinematic3DConfig, resolveMultiFocusConfig, resolveActiveStateVariant, type FocusFlowDSL } from './index.js';
 
 function assert(desc: string, condition: boolean) {
   if (!condition) {
@@ -311,6 +311,210 @@ export function runValidatorTests() {
   };
   const invalidImageStyleResult = validateDSL(invalidImageStyleDsl);
   assert("Negative delay and float zIndex on image are rejected", invalidImageStyleResult.valid === false);
+
+  // 11. Studio Backdrop & motionProfile contract (ISS-16-A / ISS-PH4-DEC)
+  for (const preset of ["none", "obsidian", "frosted", "blueprint-dark", "light-studio"] as const) {
+    const backdropDsl: FocusFlowDSL = {
+      ...validDsl,
+      meta: {
+        ...validDsl.meta,
+        motionProfile: "smooth",
+        backdrop: preset,
+      },
+    };
+    const res = validateDSL(backdropDsl);
+    assert(`Backdrop preset '${preset}' passes validation`, res.valid === true);
+    assert(`Validated DSL preserves backdrop '${preset}'`, res.data?.meta.backdrop === preset);
+  }
+
+  const invalidBackdropResult = validateDSL({
+    ...validDsl,
+    meta: {
+      ...validDsl.meta,
+      backdrop: "neon-disco",
+    },
+  });
+  assert("Unknown backdrop preset is rejected", invalidBackdropResult.valid === false);
+
+  assert("Legacy meta without motionProfile/backdrop resolves to 'none'", resolveBackdropPreset(validDsl.meta) === "none");
+  assert("Legacy meta without motionProfile resolves to 'classic'", resolveMotionProfile(validDsl.meta) === "classic");
+  assert("smooth profile without explicit backdrop defaults to 'obsidian'", resolveBackdropPreset({ motionProfile: "smooth" }) === "obsidian");
+  assert("cinematic profile without explicit backdrop defaults to 'obsidian'", resolveBackdropPreset({ motionProfile: "cinematic" }) === "obsidian");
+  assert("explicit backdrop='none' overrides smooth default", resolveBackdropPreset({ motionProfile: "smooth", backdrop: "none" }) === "none");
+
+  // 12. Camera transitionCurve override contract (ISS-15-B)
+  const wCurveDsl: FocusFlowDSL = {
+    ...validDsl,
+    meta: { ...validDsl.meta, motionProfile: "smooth" },
+    scenes: [
+      {
+        ...validDsl.scenes[0],
+        camera: { ...validDsl.scenes[0].camera, transitionCurve: "parabolic" },
+      },
+      {
+        ...validDsl.scenes[0],
+        id: "scene-linear-override",
+        camera: { zoom: 1.8, x: 20, y: -10, transitionCurve: "linear" },
+      },
+    ],
+  };
+  const wCurveResult = validateDSL(wCurveDsl);
+  assert("Camera transitionCurve parabolic & linear pass validation", wCurveResult.valid === true);
+  assert("Validated camera preserves transitionCurve override", wCurveResult.data?.scenes[1]?.camera.transitionCurve === "linear");
+
+  const invalidCurveResult = validateDSL({
+    ...validDsl,
+    scenes: [
+      {
+        ...validDsl.scenes[0],
+        camera: { ...validDsl.scenes[0].camera, transitionCurve: "spiral" },
+      },
+    ],
+  });
+  assert("Invalid camera transitionCurve is rejected", invalidCurveResult.valid === false);
+
+  // 13. Cinematic 3D GPU compositor & parallax DSL schema contract (ISS-15-D)
+  const cinematicDsl: FocusFlowDSL = {
+    ...validDsl,
+    meta: {
+      ...validDsl.meta,
+      motionProfile: "cinematic",
+      cinematic3D: { enabled: true, maxTiltAngle: 4.0, parallaxStrength: 1.2, enableDoF: true },
+    },
+    scenes: [
+      {
+        ...validDsl.scenes[0],
+        cinematic3D: false,
+      },
+      {
+        ...validDsl.scenes[0],
+        id: "scene-3d-override",
+        maxTiltAngle: 3.5,
+        parallaxStrength: 0.8,
+      },
+    ],
+  };
+  const cinematicRes = validateDSL(cinematicDsl);
+  assert("Cinematic 3D meta and per-scene overrides pass validation", cinematicRes.valid === true);
+
+  const cfgDefaultOff = resolveCinematic3DConfig({ motionProfile: "smooth" });
+  assert("smooth profile keeps cinematic3D disabled by default", cfgDefaultOff.enabled === false);
+  const cfgCinematic = resolveCinematic3DConfig(cinematicDsl.meta, cinematicDsl.scenes[1]);
+  assert("cinematic profile resolves enabled=true and honors per-scene tilt/parallax", cfgCinematic.enabled === true && cfgCinematic.maxTiltAngle === 3.5 && cfgCinematic.parallaxStrength === 0.8);
+  const cfgSceneDisabled = resolveCinematic3DConfig(cinematicDsl.meta, cinematicDsl.scenes[0]);
+  assert("per-scene cinematic3D=false overrides global cinematic profile", cfgSceneDisabled.enabled === false);
+
+  // 14. Liquid MultiFocus dual-viewport schema contract (ISS-16-G)
+  const multiFocusDsl: FocusFlowDSL = {
+    ...validDsl,
+    scenes: [
+      {
+        ...validDsl.scenes[0],
+        id: "scene-multifocus-pip",
+        multiFocus: {
+          enabled: true,
+          primaryFocus: { boxId: "box-gateway" },
+          secondaryFocus: {
+            rect: { x: 2400, y: 1200, width: 640, height: 320 },
+            glassBackdropBlurPx: 12,
+          },
+          bridgePathIds: ["path-gw-to-api"],
+        },
+      },
+      {
+        ...validDsl.scenes[0],
+        id: "scene-multifocus-split",
+        multiFocus: {
+          enabled: true,
+          layout: "split-vertical",
+          primaryFocus: { boxId: "box-gateway" },
+          secondaryFocus: { boxId: "box-db" },
+          bridgePathIds: ["path-gw-to-api"],
+        },
+      },
+    ],
+  };
+  const multiFocusRes = validateDSL(multiFocusDsl);
+  assert("Liquid MultiFocus pip-corner and split-vertical scenes pass validation", multiFocusRes.valid === true);
+
+  const mfDefaultResolved = resolveMultiFocusConfig(multiFocusDsl.scenes[0]);
+  assert("Liquid MultiFocus defaults layout to 'pip-corner' and blur to 12px", mfDefaultResolved.enabled === true && mfDefaultResolved.layout === "pip-corner" && mfDefaultResolved.glassBackdropBlurPx === 12);
+
+  const invalidMultiFocusRes = validateDSL({
+    ...validDsl,
+    scenes: [
+      {
+        ...validDsl.scenes[0],
+        multiFocus: {
+          enabled: true,
+          layout: "quad-grid",
+          secondaryFocus: {
+            rect: { x: 0, y: 0, width: -100, height: 200 },
+          },
+        },
+      },
+    ],
+  });
+  assert("Invalid MultiFocus layout or negative rect width is rejected", invalidMultiFocusRes.valid === false);
+
+  // 15. Dual-State Simulation variants schema & resolver contract (ISS-16-E)
+  const simulationDsl: FocusFlowDSL = {
+    ...validDsl,
+    meta: {
+      ...validDsl.meta,
+      variants: [
+        {
+          id: "failover-drill",
+          name: "AZ1 Failover Drill",
+          preset: "failover-drill",
+          elementOverrides: [
+            { elementId: "box-gateway", tone: "danger", effect: "alert-flash", badge: "AZ1 DOWN" },
+          ],
+          pathOverrides: [
+            { pathId: "path-gw-to-api", flowMode: "cut", tone: "danger" },
+          ],
+        },
+        {
+          id: "after-optimization",
+          name: "Cache Enabled",
+          preset: "before-after",
+          elementOverrides: [
+            { elementId: "box-gateway", tone: "positive", effect: "pulse", badge: "P99: 12ms" },
+          ],
+          pathOverrides: [
+            { pathId: "path-gw-to-api", flowMode: "boost", tone: "positive" },
+          ],
+        },
+      ],
+    },
+    scenes: [
+      { ...validDsl.scenes[0], id: "scene-baseline" },
+      { ...validDsl.scenes[0], id: "scene-drill", variantId: "failover-drill" },
+    ],
+  };
+  const simulationRes = validateDSL(simulationDsl);
+  assert("Dual-State Simulation variants and scene variantId pass validation", simulationRes.valid === true);
+
+  assert("Legacy DSL without variants resolves active state variant to null", resolveActiveStateVariant(validDsl.meta, validDsl.scenes[0]) === null);
+  assert("Scene variantId resolves matching StateVariant", resolveActiveStateVariant(simulationDsl.meta, simulationDsl.scenes[1])?.id === "failover-drill");
+  assert("Runtime override takes precedence over scene variantId", resolveActiveStateVariant(simulationDsl.meta, simulationDsl.scenes[1], "after-optimization")?.id === "after-optimization");
+  assert("Explicit 'baseline' runtime override falls back cleanly to null", resolveActiveStateVariant(simulationDsl.meta, simulationDsl.scenes[1], "baseline") === null);
+
+  const invalidSimulationRes = validateDSL({
+    ...validDsl,
+    meta: {
+      ...validDsl.meta,
+      variants: [
+        {
+          id: "bad-variant",
+          name: "Bad",
+          elementOverrides: [{ elementId: "box-gateway", tone: "ultraviolet" }],
+          pathOverrides: [{ pathId: "path-gw-to-api", flowMode: "teleport" }],
+        },
+      ],
+    },
+  });
+  assert("Invalid simulation tone and flowMode are rejected", invalidSimulationRes.valid === false);
 
   console.log("=== ALL FOCUSFLOW DSL VALIDATOR TESTS PASSED PERFECTLY ===");
 }

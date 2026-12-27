@@ -1,0 +1,44 @@
+# Robots.txt for FocusFlow Studio (https://focusflow.tumio.site)
+User-agent: *
+Allow: /$
+Allow: /llms.txt
+Disallow: /login
+Disallow: /register
+Disallow: /billing
+Disallow: /pricing
+Disallow: /checkout
+Disallow: /api/
+
+# AI Search & Reference Bots (GEO)
+User-agent: OAI-SearchBot
+Allow: /$
+Allow: /llms.txt
+Disallow: /login
+Disallow: /register
+Disallow: /billing
+Disallow: /pricing
+Disallow: /checkout
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /$
+Allow: /llms.txt
+Disallow: /login
+Disallow: /register
+Disallow: /billing
+Disallow: /pricing
+Disallow: /checkout
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /$
+Allow: /llms.txt
+Disallow: /login
+Disallow: /register
+Disallow: /billing
+Disallow: /pricing
+Disallow: /checkout
+Disallow: /api/
+
+# Unified Tumio Domain Sitemap
+Sitemap: https://www.tumio.site/sitemap.xml

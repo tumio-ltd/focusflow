@@ -1,0 +1,49 @@
+{
+  "name": "@focusflow/mcp-server",
+  "version": "2.0.0",
+  "description": "Official Model Context Protocol (MCP) server for FocusFlow Phase 4 spatial presentations and standalone HTML/video export",
+  "license": "MIT",
+  "author": "Tumio Soft Technology Co., Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tumio-ltd/focusflow.git",
+    "directory": "packages/mcp-server"
+  },
+  "keywords": ["focusflow", "mcp", "model-context-protocol", "ai-agent", "architecture-diagram"],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "focusflow-mcp": "./bin/focusflow-mcp.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build",
+    "start": "node ./bin/focusflow-mcp.js",
+    "test": "node --test dist/**/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@focusflow/dsl": "workspace:^",
+    "@focusflow/player": "workspace:^",
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "zod": "^3.24.2 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@focusflow/config-typescript": "workspace:*",
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.3"
+  }
+}

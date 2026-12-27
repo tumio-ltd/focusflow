@@ -4,8 +4,8 @@
 
 # FocusFlow Architecture Overview & DSL Data Contract Guide
 
-> **Document Version**: 1.0.0  
-> **Updated**: 2026-09-24  
+> **Document Version**: 1.1.0  
+> **Updated**: 2026-12-14  
 > **Archive Path**: `docs/02_ARCHITECTURE_AND_DSL_GUIDE.md`  
 > **Target Modules**: `@focusflow/dsl`, `@focusflow/player`, `apps/studio`, `apps/api`, `apps/render-worker`  
 > **Source Files**: `packages/dsl/src/schema.ts`, `packages/dsl/src/validator.ts`, `packages/dsl/src/json-schema.ts`, `packages/dsl/src/migrations/`, `packages/dsl/src/jobs.ts`
@@ -177,3 +177,38 @@ export class RenderVideoConsumer extends WorkerHost {
 | **Data Flow** | Unidirectionally imported (`apps/* -> @focusflow/dsl`) | ❌ Never reverse-import upper applications |
 | **AST Evolution** | Add fields backward-compatibly and register in `migrations/` | ❌ Never remove or break existing required fields directly |
 | **Statefulness** | Pure stateless functional library | ❌ Never maintain global mutable singletons or caches |
+
+---
+
+## 5. Phase 4 Spatial Motion, Studio Backdrop & Collaborative Playback Extensions
+
+While preserving 100% backward compatibility for legacy projects (omitted fields fall back to `'classic'` 2D linear motion and `'none'` stage backdrop), [`schema.ts`](../packages/dsl/src/schema.ts) and [`validator.ts`](../packages/dsl/src/validator.ts) define the following Phase 4 declarative extensions:
+
+### 5.1 Global Metadata Extensions (`DslMeta`)
+
+| Field | Type / Values | Default / Fallback | Description |
+| :--- | :--- | :--- | :--- |
+| **`motionProfile`** | `'classic' \| 'smooth' \| 'cinematic'` | `'classic'` fallback (`'smooth'` for new Studio assets) | Global kinematics tier: `'classic'` (2D linear), `'smooth'` (W-Curve + `'obsidian'` backdrop), `'cinematic'` (adds 2.5D gimbal tilt, Z-parallax & DoF) |
+| **`backdrop`** | `'none' \| 'obsidian' \| 'frosted' \| 'blueprint-dark'` | `'obsidian'` when `smooth`/`cinematic`, else `'none'` | Layer -1 Studio Backdrop preset (`'blueprint-dark'` applies dark blueprint inversion to the base image) |
+| **`cinematic3D`** | `boolean \| DslCinematic3DConfig` | Enabled when `motionProfile === 'cinematic'` | 2.5D gimbal & parallax config: `maxTiltAngle` (`0~6`, default `4.5`), `parallaxStrength` (`0~1.5`, default `1.0`), `enableDoF`, `enableSpecularSheen` |
+| **`variants`** | `StateVariant[]` | `undefined` (baseline) | Dual-state simulation variants (`id`, `name`, `preset?`: `'failover-drill' \| 'before-after' \| 'peak-load' \| 'custom'`, `elementOverrides`, `pathOverrides`) |
+| **`activeVariantId`** | `string` (1~64 chars) | `undefined` (baseline) | Project-level active simulation variant ID |
+
+### 5.2 Scene & Camera Extensions (`DslScene` & `DslCamera`)
+
+| Field | Type / Values | Bounds / Default | Description |
+| :--- | :--- | :--- | :--- |
+| **`camera.transitionCurve`** | `'parabolic' \| 'linear'` | Optional (auto `'parabolic'` when `dist > 0.35` in `smooth`/`cinematic`) | Per-scene trajectory override: `'parabolic'` enables W-Curve (`dist > 0.05`); `'linear'` forces linear easing |
+| **`scene.cinematic3D`** | `boolean \| DslCinematic3DConfig` | Optional (overrides `meta.cinematic3D`) | Per-scene override for 2.5D gimbal tilt, DoF, and specular sheen |
+| **`scene.maxTiltAngle`** | `number` | `0 ~ 6` (default `4.5`) | Per-scene gimbal tilt ceiling in degrees |
+| **`scene.parallaxStrength`** | `number` | `0 ~ 1.5` (default `1.0`) | Per-scene Z-axis 3-layer parallax multiplier |
+| **`scene.multiFocus`** | `MultiFocusViewport` | Optional (`layout` default `'pip-corner'`, blur `12px` in `0~32`) | Dual-viewport focus config: `enabled`, `layout` (`'pip-corner' \| 'split-vertical'`), `primaryFocus`, `secondaryFocus`, `bridgePathIds` |
+| **`scene.variantId`** | `string` (1~64 chars) | Optional (overrides `meta.activeVariantId`) | Binds a simulation state variant to a specific scene |
+
+### 5.3 Simulation Overrides & Player Runtime API
+
+- **Element Overrides (`SimulationElementOverride`)**: `elementId`, `tone?` (`'neutral' | 'positive' | 'warning' | 'danger' | 'accent' | 'muted'`), `effect?` (`'none' | 'pulse' | 'alert-flash' | 'dim'`), `badge?` (up to 48 chars, rendered as an SVG corner badge in `Z=0`).
+- **Path Overrides (`SimulationPathOverride`)**: `pathId`, `flowMode` (`'stream' | 'boost' | 'cut' | 'stalled'`), `tone?` (`'cut'` renders a red midpoint circuit-breaker `×` marker).
+- **`FocusFlowPlayer` Runtime Methods**:
+  - `player.setBackdropPreset(preset)`: Switches the Studio Backdrop preset live during playback;
+  - `player.setActiveVariant(variantId | null)` / `getActiveVariant()` / `getVariants()`: Switches between baseline and simulation variants live and emits `'variantChange'`.

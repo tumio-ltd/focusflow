@@ -36,7 +36,7 @@ import { uploadBlobToCloud, isUserAuthenticated } from '@/services/storage';
 import { RequestPresignedUploadDtoType } from '@/api/model/requestPresignedUploadDtoType';
 import { useEditorStore, useProjectStore, useStorageStore, useAuthStore } from '@/stores';
 import { type ImageMeta, parseImageUrl } from '@/utils/imageDecoder';
-import { type ArchitectureTemplate, getTemplateTitle, getSceneVoiceoverScript, getCalloutTitle, getCalloutDesc } from '@/templates';
+import { type ArchitectureTemplate, getTemplateTitle, getSceneVoiceoverScript, localizeTemplateDsl } from '@/templates';
 import { captureCanvasToCamera } from '@/utils/cameraMath';
 import { generateHeuristicAutoTourFromUrl } from '@/services/autoTour/heuristicTourGenerator';
 import { globalEdgeSnapper } from '@/utils/edgeSnapper';
@@ -52,6 +52,7 @@ import {
 } from '@/services/audio';
 import { startCleanScreenRecording, downloadVideoBlob, type RecordingSession } from '@/services/screenRecorder';
 import type { TTSPreviewInfo } from '@/components/layout/RightInspector';
+import { applyRouteSeo, resolveRouteSeo } from '@/utils/routeSeo';
 import '@focusflow/player/styles.css';
 
 function StudioWorkbench() {
@@ -371,17 +372,19 @@ function StudioWorkbench() {
     }
   }, [activeSceneIndex, isPlaying]);
 
-  // 3.3 当工程图元或场景激活配置变动时，实时同步刷新画布上的图元呈现
+  // 3.3 当工程图元、场景或舞台元数据配置变动时，实时同步刷新画布上的呈现
   useEffect(() => {
     if (playerRef.current) {
       const currentLang = (i18n.language || 'zh').startsWith('en') ? 'en' : 'zh';
       playerRef.current.updateDSL(dsl, { lang: currentLang });
+      playerRef.current.setActiveVariant?.(dsl.meta.activeVariantId ?? 'baseline');
     }
-  }, [dsl.elements, dsl.scenes, dsl.audio]);
+  }, [dsl.elements, dsl.scenes, dsl.audio, dsl.meta]);
 
-  // 3.3.1 当多语言切换时，同步刷新播放器内部图元与 Callout 双语呈现
+  // 3.3.1 当多语言切换时，同步刷新播放器内部图元、Callout 双语及未改动默认草稿的语种标题
   useEffect(() => {
     const currentLang = (i18n.language || 'zh').startsWith('en') ? 'en' : 'zh';
+    useProjectStore.getState().syncDefaultDraftLocale(currentLang);
     playerRef.current?.setLanguage?.(currentLang);
   }, [i18n.language]);
 
@@ -881,53 +884,8 @@ function StudioWorkbench() {
     const currentLang = (i18n.language || 'zh').startsWith('en') ? 'en' : 'zh';
     const initialTitle = getTemplateTitle(tpl, currentLang);
 
-    // 智能多语言克隆：当前语种为对应语言时初始化 scene.title、scene.voiceoverScript 与 callouts，找不到时以英文 title/desc 兜底，同时完整保留原始 *I18n 字典
-    const clonedScenes = tpl.dsl.scenes.map((scene) => {
-      const clonedCallouts = scene.activeElements?.callouts?.map((co) => ({
-        ...co,
-        title: getCalloutTitle(co, currentLang),
-        desc: getCalloutDesc(co, currentLang),
-      }));
-
-      const activeElements = {
-        ...scene.activeElements,
-        ...(clonedCallouts ? { callouts: clonedCallouts } : {}),
-      };
-
-      if (currentLang === 'en') {
-        return {
-          ...scene,
-          title: scene.titleI18n?.en || scene.title,
-          voiceoverScript: scene.voiceoverScriptI18n?.en || scene.voiceoverScript,
-          activeElements,
-        };
-      }
-      return {
-        ...scene,
-        title: scene.titleI18n?.zh || scene.title,
-        voiceoverScript: scene.voiceoverScriptI18n?.zh || scene.voiceoverScript,
-        activeElements,
-      };
-    });
-
-    // 根据当前语种解析对应的底图资源路径 (支持模板 asset.urlI18n 智能多语言回退)
-    const targetAssetUrl =
-      (currentLang === 'en' && tpl.dsl.asset?.urlI18n?.en)
-        ? tpl.dsl.asset.urlI18n.en
-        : (tpl.dsl.asset?.urlI18n?.[currentLang] || tpl.dsl.asset?.url);
-
-    const clonedDSL: FocusFlowDSL = {
-      ...tpl.dsl,
-      meta: {
-        ...tpl.dsl.meta,
-        title: initialTitle,
-      },
-      asset: {
-        ...tpl.dsl.asset,
-        url: targetAssetUrl,
-      },
-      scenes: clonedScenes,
-    };
+    // 智能多语言克隆：当前语种为对应语言时初始化 scene.title、scene.voiceoverScript 与 callouts，同时保留原始 *I18n 字典
+    const clonedDSL = localizeTemplateDsl(tpl.dsl, currentLang, initialTitle);
 
     // 2. 先创建新工程获得 ID，再用 loadProjectDSL 初始化为全新工程并彻底重置历史栈
     const newProjectId = await createProject(initialTitle, clonedDSL);
@@ -1583,6 +1541,9 @@ function StudioWorkbench() {
 }
 
 export default function App() {
+  const [locationKey, setLocationKey] = useState<string>(() =>
+    typeof window === 'undefined' ? '/' : `${window.location.pathname}${window.location.search}`,
+  );
   const [routeInfo, setRouteInfo] = useState<{
     view: 'workbench' | 'share' | 'embed' | 'shortlink' | 'pricing' | 'billing' | 'login' | 'register';
     paramId?: string;
@@ -1617,11 +1578,22 @@ export default function App() {
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const seoConfig = resolveRouteSeo({
+      pathname: window.location.pathname,
+      search: window.location.search,
+      hostname: window.location.hostname,
+    });
+    applyRouteSeo(seoConfig, document);
+  }, [routeInfo, locationKey]);
+
+  useEffect(() => {
     // 静默水合用户认证与工作空间上下文 (若无 token 则 0ms 维持访客态)
     useAuthStore.getState().initializeAuth();
 
     const handlePopState = () => {
       const path = window.location.pathname;
+      setLocationKey(`${path}${window.location.search}`);
       if (path === '/login' || path.startsWith('/login/')) {
         setRouteInfo({ view: 'login' });
       } else if (path === '/register' || path.startsWith('/register/')) {
